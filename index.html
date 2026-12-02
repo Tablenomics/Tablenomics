@@ -1,0 +1,1431 @@
+<!doctype html><html><head><meta charset=utf-8><title>Tablenomics</title><meta name="description" content="Healthy family dinners planned around this week's grocery sales and your budget."><meta name="theme-color" content="#1c6a42"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,800&display=swap">
+<style>
+/* Layout: phone-first app shell — top bar, one scrolling view at a time, fixed bottom tab bar; centered 560px column on large screens */
+:root{
+  --bg:#f3f6f2; --card:#ffffff; --ink:#132019; --muted:#56645b; --line:#e0e7e1;
+  --accent:#1c6a42; --accent-ink:#ffffff; --soft:#e2efe6;
+  --warm:#d9692a; --warm-soft:#fcebdd;
+  --bad:#b0291e; --bad-bg:#fbe4e1; --unk:#56645b; --unk-bg:#eceff0;
+  --shadow:0 1px 2px rgba(19,32,25,.06),0 6px 20px rgba(19,32,25,.06);
+  --f-display:"Bricolage Grotesque",ui-sans-serif,system-ui,sans-serif;
+  --f-body:"Atkinson Hyperlegible",ui-sans-serif,system-ui,sans-serif;
+  --nav-h:72px;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0e1411; --card:#18211c; --ink:#eef4f0; --muted:#a9b9af; --line:#2a362f;
+  --accent:#6fd39e; --accent-ink:#0b1a12; --soft:#1b3125;
+  --warm:#f5a46b; --warm-soft:#3a2617;
+  --bad:#ff958a; --bad-bg:#3b1b18; --unk:#a9b9af; --unk-bg:#252e29;
+  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1411; --card:#18211c; --ink:#eef4f0; --muted:#a9b9af; --line:#2a362f;
+  --accent:#6fd39e; --accent-ink:#0b1a12; --soft:#1b3125;
+  --warm:#f5a46b; --warm-soft:#3a2617;
+  --bad:#ff958a; --bad-bg:#3b1b18; --unk:#a9b9af; --unk-bg:#252e29;
+  --shadow:0 1px 2px rgba(0,0,0,.4); color-scheme:dark}
+*{box-sizing:border-box}
+[hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:18px;line-height:1.5;-webkit-tap-highlight-color:transparent}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);z-index:10;background:var(--bg)}
+button{font:inherit;color:inherit}
+button,a,summary,input,select{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+.app{max-width:560px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 calc(var(--nav-h) + 28px + env(safe-area-inset-bottom,0px))}
+/* top bar */
+.top{position:sticky;top:env(safe-area-inset-top,0px);z-index:5;background:var(--bg);display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:14px 10px}
+.logo{font-family:var(--f-display);font-weight:800;font-size:22px;letter-spacing:-.02em;display:flex;align-items:center;gap:8px}
+.logo svg{width:26px;height:26px}
+.wk{font-size:15px;font-weight:700;color:var(--accent);background:var(--soft);padding:6px 12px;border-radius:99px;white-space:nowrap}
+/* views */
+.view{display:flex;flex-direction:column;gap:16px;animation:in .25s ease}
+@keyframes in{from{opacity:.4;transform:translateY(6px)}to{opacity:1;transform:none}}
+h1{font-family:var(--f-display);font-weight:800;font-size:32px;line-height:1.1;letter-spacing:-.02em;margin:4px 0 0;text-wrap:balance}
+h2{font-family:var(--f-display);font-weight:800;font-size:22px;margin:0;letter-spacing:-.01em}
+.sub{color:var(--muted);margin:0}
+.card{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:12px}
+.eyebrow{font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--accent)}
+.muted{color:var(--muted)}
+.small{font-size:15px;color:var(--muted)}
+/* stat tiles */
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.stat{background:var(--card);border-radius:20px;padding:14px 12px;box-shadow:var(--shadow);display:flex;flex-direction:column;align-items:flex-start;gap:6px;border:0;text-align:left;cursor:pointer;min-width:0}
+.stat b{font-family:var(--f-display);font-size:24px;line-height:1;font-variant-numeric:tabular-nums}
+.stat span{font-size:14px;color:var(--muted);line-height:1.25}
+.ring{width:44px;height:44px}
+.ring circle{fill:none;stroke-width:6}
+.ring .bgc{stroke:var(--line)}
+.ring .fg{stroke:var(--accent);stroke-linecap:round;transition:stroke-dashoffset .5s}
+.ring.over .fg{stroke:var(--bad)}
+.flame{width:44px;height:44px;border-radius:50%;background:var(--warm-soft);display:grid;place-items:center;color:var(--warm)}
+.flame svg,.coin svg{width:24px;height:24px}
+.coin{width:44px;height:44px;border-radius:50%;background:var(--soft);display:grid;place-items:center;color:var(--accent)}
+/* hero */
+.hero{background:var(--accent);color:var(--accent-ink);border-radius:26px;padding:20px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}
+.hero .eyebrow{color:var(--accent-ink);opacity:.85}
+.hero h2{font-size:28px;line-height:1.15;text-wrap:balance}
+.meta{display:flex;flex-wrap:wrap;gap:8px}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:15px;font-weight:700;padding:5px 11px;border-radius:99px;background:rgba(255,255,255,.18)}
+.card .pill{background:var(--soft);color:var(--accent)}
+.plates{display:flex;flex-direction:column;gap:6px;font-size:16px}
+.plates div{background:rgba(255,255,255,.12);border-radius:14px;padding:8px 12px}
+.card .plates div{background:var(--bg)}
+.plates b{font-weight:700}
+.cal{opacity:.8;white-space:nowrap}
+.row2{display:flex;gap:10px;flex-wrap:wrap}
+.row2 .btn{min-width:140px}
+.btn{flex:1;min-height:52px;border-radius:16px;border:0;font-weight:700;font-size:18px;cursor:pointer;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 16px;text-decoration:none;text-align:center}
+.btn.pri{background:var(--accent);color:var(--accent-ink)}
+.btn.sec{background:var(--soft);color:var(--accent)}
+.hero .btn.pri{background:var(--accent-ink);color:var(--accent)}
+.hero .btn.sec{background:rgba(255,255,255,.18);color:var(--accent-ink)}
+.btn.done{background:var(--warm);color:#fff}
+.btn svg{width:20px;height:20px}
+.pop{animation:pop .45s ease}
+@keyframes pop{0%{transform:scale(1)}40%{transform:scale(1.06)}100%{transform:scale(1)}}
+.tile{display:flex;gap:14px;align-items:center;background:var(--card);border-radius:20px;padding:14px 16px;box-shadow:var(--shadow);border:0;text-align:left;width:100%;cursor:pointer}
+.tile .ic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
+.tile .ic svg{width:22px;height:22px}
+.tile .ic.warm{background:var(--warm-soft);color:var(--warm)}
+.tile b{display:block;font-size:17px}
+.tile span{font-size:15px;color:var(--muted)}
+.tile .chev{margin-left:auto;color:var(--muted);flex:none}
+.bar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);border-radius:99px;transition:width .4s}
+.bar.warm i{background:var(--warm)}
+/* day strip */
+.days{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 6px;scrollbar-width:none;margin-inline:-2px}
+.days::-webkit-scrollbar{display:none}
+.day{flex:none;width:62px;border:0;border-radius:18px;background:var(--card);box-shadow:var(--shadow);padding:10px 0;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer}
+.day b{font-family:var(--f-display);font-size:20px;line-height:1}
+.day span{font-size:13px;color:var(--muted)}
+.day[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.day[aria-pressed="true"] span{color:var(--accent-ink);opacity:.85}
+.day .dot{width:6px;height:6px;border-radius:50%;background:transparent}
+.day .dot.on{background:var(--warm)}
+.day .dot.today{background:currentColor}
+.week{display:flex;flex-direction:column}
+.wrow{display:flex;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line);background:none;border-left:0;border-right:0;border-top:0;text-align:left;cursor:pointer;width:100%}
+.wrow:last-child{border-bottom:0}
+.wrow .d{flex:none;width:64px;font-family:var(--f-display);font-weight:800}
+.wrow .d small{display:block;font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--muted)}
+.wrow .t{flex:1;min-width:0;font-weight:700;font-size:16px;line-height:1.3}
+.wrow .ck{flex:none;color:var(--warm)}
+.wrow.today .d{color:var(--accent)}
+/* segmented */
+.seg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--card);border-radius:18px;padding:5px;gap:4px;box-shadow:var(--shadow)}
+.seg button{border:0;background:none;border-radius:14px;padding:10px 6px;font-weight:700;font-size:15px;cursor:pointer;color:var(--muted);line-height:1.2}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.reco .big{font-family:var(--f-display);font-weight:800;font-size:26px;line-height:1.15}
+.split{border:2px dashed var(--warm);background:var(--warm-soft);border-radius:20px;padding:14px 16px;display:flex;flex-direction:column;gap:10px}
+.items{display:flex;flex-direction:column}
+.alexa textarea{width:100%;min-height:120px;font:inherit;font-size:17px;padding:12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink);resize:vertical;margin:8px 0}
+.mine .tabs2{display:flex;gap:6px;flex-wrap:wrap;margin:6px 0 4px}
+.mine .tabs2 button{border:2px solid var(--line);background:var(--card);color:var(--ink);border-radius:99px;padding:6px 12px;font-size:15px;font-weight:700;cursor:pointer}
+.mine .tabs2 button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.mine .mi{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.mine .mi b{display:block;font-size:17px;line-height:1.3}
+.mine .mi .q{font-size:15px;color:var(--muted)}
+.mine .mi .acts{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
+.mine .mi .acts button{border:0;border-radius:12px;padding:9px 12px;font-weight:700;font-size:15px;cursor:pointer;background:var(--soft);color:var(--accent);white-space:nowrap}
+.mine .mi .acts button.on{background:var(--accent);color:var(--accent-ink)}
+.mine .mi .acts button.ghost{color:var(--muted)}
+.fresh{font-size:14px;background:var(--card);border-radius:14px;padding:10px 14px;box-shadow:var(--shadow);line-height:1.5}
+.fresh.old{background:var(--warm-soft)}
+.bulk .bi{border:1px solid var(--line);border-radius:16px;margin:10px 0;background:var(--card)}
+.bulk .bi>summary{list-style:none;cursor:pointer;padding:12px 14px;display:flex;justify-content:space-between;gap:10px;align-items:center}
+.bulk .bi>summary::-webkit-details-marker{display:none}
+.bulk .bi>summary b{display:block;font-size:17px;line-height:1.3}
+.bulk .bi .bd{padding:0 14px 14px}
+.vchip{font-size:13px;font-weight:800;border-radius:99px;padding:4px 10px;white-space:nowrap;text-align:center}
+.vchip.yes{background:var(--accent);color:var(--accent-ink)}
+.vchip.coupon{background:var(--warm);color:#fff}
+.vchip.no,.vchip.spoil{background:#f3dcda;color:#8c1d18}
+.vchip.need{background:var(--soft);color:var(--muted)}
+.bgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:8px 0}
+.bgrid label{display:flex;flex-direction:column;justify-content:flex-end;gap:3px;font-size:13px;font-weight:700;color:var(--muted);min-width:0}
+.bgrid input{width:100%;box-sizing:border-box;font:inherit;font-size:16px;padding:8px 10px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.bgrid .chk{flex-direction:row;align-items:center;gap:8px;grid-column:span 2}
+.bgrid .chk input{width:22px;height:22px}
+.bh{font-size:13px;font-weight:800;text-transform:uppercase;letter-spacing:.04em;color:var(--muted);margin-top:10px}
+.bwhy{list-style:none;padding:0;margin:10px 0;font-size:15px}
+.bwhy li{padding:3px 0}
+.bsum{background:var(--soft);border-radius:14px;padding:12px 14px;font-size:15px;margin:10px 0}
+.bulk select{font:inherit;padding:9px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.seg3{display:inline-flex;background:var(--soft);border-radius:12px;padding:3px;gap:2px}
+.seg3 button{border:0;background:none;border-radius:10px;padding:8px 10px;font-weight:700;font-size:14px;cursor:pointer;color:var(--muted);white-space:nowrap}
+.seg3 button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+.seg3 button[aria-pressed="true"].low{background:var(--warm);color:#fff}
+.seg3 button[aria-pressed="true"].out{background:#b3261e;color:#fff}
+.mine .mi .side{display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.mine .need{background:var(--warm-soft);border-radius:14px;padding:10px 12px;font-size:15px;margin:8px 0}
+.yb{font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 5px;margin-left:4px;white-space:nowrap}
+.rot .rr{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:10px 0;border-bottom:1px solid var(--line)}
+.rot .rr b{font-size:16px;line-height:1.3}
+.rot .rr button{border:0;border-radius:12px;padding:8px 12px;font-weight:700;cursor:pointer;background:var(--soft);color:var(--muted)}
+.rot .add select{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.star{border:0;background:var(--soft);color:var(--accent);border-radius:14px;padding:10px 14px;font-weight:700;font-size:16px;cursor:pointer;width:100%;margin-top:8px}
+.star.on{background:var(--warm-soft);color:var(--ink)}
+.mine form{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:8px;margin-top:12px;padding:14px;border-radius:16px;background:var(--soft)}
+.mine form label{display:flex;flex-direction:column;gap:4px;font-size:14px;font-weight:700;color:var(--muted)}
+.mine form label{min-width:0}
+.mine form input,.mine form select{width:100%;box-sizing:border-box;font:inherit;font-size:17px;padding:10px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0}
+.mine form .full{grid-column:1/-1}
+.mine form .row2{grid-column:1/-1}
+.alexa ol{margin:6px 0 4px;padding-left:22px;font-size:15px;color:var(--muted)}
+.alexa .res{font-size:15px;background:var(--soft);border-radius:12px;padding:10px 12px;margin-top:10px}
+.item .xrm{font-weight:700;font-size:15px;color:var(--muted);background:var(--soft);border:0;border-radius:12px;padding:9px 12px;cursor:pointer}
+.item .acts{display:flex;gap:6px}
+.atag{font-size:12px;font-weight:700;color:var(--accent);border:1px solid var(--accent);border-radius:6px;padding:0 5px;margin-left:4px}
+.grp{font-family:var(--f-display);font-weight:800;font-size:17px;padding:14px 0 4px;color:var(--muted)}
+.item{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:12px;align-items:center;padding:12px 0;border-bottom:1px solid var(--line)}
+.item input{width:28px;height:28px;accent-color:var(--accent);cursor:pointer}
+.item .nm{font-weight:700;line-height:1.3;font-size:17px}
+.item .q{font-size:15px;color:var(--muted)}
+.item.done .nm{text-decoration:line-through;color:var(--muted)}
+.item a{font-weight:700;font-size:15px;color:var(--accent);text-decoration:none;background:var(--soft);border-radius:12px;padding:9px 12px;white-space:nowrap}
+.est{font-size:12px;font-weight:700;color:var(--muted);border:1px solid var(--line);border-radius:6px;padding:0 5px;margin-left:4px}
+details.more{background:var(--card);border-radius:20px;box-shadow:var(--shadow)}
+details.more summary{cursor:pointer;list-style:none;padding:16px 18px;font-weight:700;display:flex;justify-content:space-between;gap:10px}
+details.more summary::-webkit-details-marker{display:none}
+details.more summary::after{content:"+";font-size:24px;line-height:1;color:var(--accent)}
+details.more[open] summary::after{content:"−"}
+details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:10px}
+.cmp .r{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 14px;border-radius:16px;border:2px solid var(--line);background:var(--card);cursor:pointer;width:100%;text-align:left;margin-bottom:8px}
+.cmp .r[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}
+.cmp .r b.p{font-size:20px;font-variant-numeric:tabular-nums}
+.tag{font-size:12px;font-weight:700;color:var(--accent-ink);background:var(--accent);border-radius:99px;padding:1px 8px;margin-left:6px;vertical-align:2px}
+.deal{display:flex;justify-content:space-between;gap:12px;padding:10px 0;border-bottom:1px solid var(--line);font-size:16px}
+.deal .p{font-weight:700;white-space:nowrap}
+.chip{display:inline-block;font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px}
+.chip.good{background:var(--soft);color:var(--accent)}.chip.bad{background:var(--bad-bg);color:var(--bad)}.chip.unk{background:var(--unk-bg);color:var(--unk)}
+/* insights */
+.ins{display:flex;flex-direction:column;gap:12px}
+.ins > div{background:var(--card);border-radius:22px;padding:16px 18px;box-shadow:var(--shadow)}
+.ins h3{margin:0 0 8px;font-size:19px;font-family:var(--f-display);display:flex;align-items:center;gap:10px}
+.ins h3 i{font-style:normal;flex:none;width:30px;height:30px;border-radius:10px;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-size:15px}
+.ins ul{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:16px}
+.ins .lead{color:var(--muted);margin:0}
+/* me */
+.ctl{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.ctl .lbl{font-weight:700}
+.ctl .lbl small{display:block;font-weight:400;font-size:15px;color:var(--muted)}
+.stepper{display:flex;align-items:center;gap:8px}
+.stepper button{width:48px;height:48px;border-radius:14px;border:0;background:var(--soft);color:var(--accent);font-size:26px;font-weight:700;cursor:pointer;line-height:1}
+.stepper output{min-width:72px;text-align:center;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.sw{display:flex;align-items:center;justify-content:space-between;gap:14px;font-size:17px;cursor:pointer;padding:6px 0}
+.sw input{appearance:none;flex:none;width:52px;height:32px;border-radius:99px;background:var(--line);position:relative;cursor:pointer;transition:background .2s}
+.sw input::after{content:"";position:absolute;top:3px;left:3px;width:26px;height:26px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.25);transition:left .2s}
+.sw input:checked{background:var(--accent)}
+.sw input:checked::after{left:23px}
+.mem{display:flex;flex-direction:column;gap:10px;padding:14px 0;border-bottom:1px solid var(--line)}
+.mem:last-of-type{border-bottom:0}
+.mrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.mrow input[type=text]{flex:1;min-width:0;font:inherit;font-weight:700;font-size:19px;padding:8px 12px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.mrow select{font:inherit;font-size:16px;padding:9px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.tog{border:2px solid var(--line);background:var(--card);color:var(--muted);border-radius:99px;padding:7px 12px;font-size:15px;cursor:pointer}
+.tog[aria-pressed="true"]{border-color:var(--accent);background:var(--soft);color:var(--accent);font-weight:700}
+.goal{background:var(--bg);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:10px}
+.wt{display:flex;gap:10px;flex-wrap:wrap}
+.wt label{display:flex;flex-direction:column;font-size:14px;color:var(--muted);gap:2px}
+.wt input{width:110px;font:inherit;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--card);color:var(--ink)}
+.rm{border:0;background:none;color:var(--bad);font-size:15px;cursor:pointer;text-decoration:underline;padding:0;width:fit-content}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chips button{border:2px solid var(--line);background:var(--card);border-radius:99px;padding:6px 12px;font-size:16px;cursor:pointer}
+.chips button::after{content:"  ×";color:var(--muted)}
+.add{display:flex;gap:8px}
+.add input{flex:1;min-width:0;font:inherit;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.add button{border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:10px 18px;cursor:pointer}
+/* bottom nav */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--nav-h)}
+nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;position:relative}
+nav.tabs button svg{width:26px;height:26px}
+nav.tabs button[aria-current="page"]{color:var(--accent)}
+nav.tabs button[aria-current="page"]::before{content:"";position:absolute;top:6px;width:52px;height:34px;border-radius:99px;background:var(--soft);z-index:-1}
+nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;height:20px;border-radius:99px;background:var(--warm);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+/* sheet */
+.scrim{position:fixed;inset:0;background:rgba(10,18,14,.45);z-index:20;display:flex;align-items:flex-end;justify-content:center}
+.sheet{background:var(--card);width:100%;max-width:560px;max-height:88vh;overflow:auto;border-radius:26px 26px 0 0;padding:10px max(18px,env(safe-area-inset-left,0px)) calc(24px + env(safe-area-inset-bottom,0px)) max(18px,env(safe-area-inset-right,0px));animation:up .25s ease}
+@keyframes up{from{transform:translateY(40px);opacity:.6}to{transform:none;opacity:1}}
+.grab{width:44px;height:5px;border-radius:99px;background:var(--line);margin:0 auto 12px}
+.sheet h2{font-size:26px}
+.sheet h4{margin:14px 0 6px;font-size:18px}
+.sheet ul,.sheet ol{margin:0;padding-left:22px;display:flex;flex-direction:column;gap:6px}
+.toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + 16px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:12px 18px;border-radius:14px;font-weight:700;z-index:30;max-width:calc(100% - 32px);text-align:center}
+.banner{background:var(--warm-soft);border-radius:16px;padding:12px 14px;font-size:16px}
+.nchips{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.nchip{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--accent)}
+.hero .nchip{background:rgba(255,255,255,.2);color:var(--accent-ink)}
+.nchip.over{background:var(--bad-bg);color:var(--bad)}
+.tog.alg[aria-pressed="true"]{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
+.nchip.adj{background:var(--warm-soft);color:var(--warm)}
+.hero .nchip.adj{background:rgba(255,255,255,.92);color:#8a3d10}
+.hero .nchip.over{background:var(--warm);color:#fff}
+
+/* first-run setup */
+.setup{display:flex;flex-direction:column;gap:16px;padding-top:6px}
+.setup .prog{display:flex;gap:6px}
+.setup .prog i{flex:1;height:6px;border-radius:99px;background:var(--line)}
+.setup .prog i.on{background:var(--accent)}
+.setup .step{font-size:14px;font-weight:700;color:var(--muted)}
+.setup .opts{display:flex;flex-wrap:wrap;gap:8px}
+.setup .opts .tog{font-size:16px;padding:10px 14px}
+.setup .opts .tog.big{flex:1 1 100%;text-align:left;border-radius:16px;padding:14px 16px}
+.setup .opts .tog.big small{display:block;font-weight:400;color:var(--muted)}
+.setup input[type=range]{width:100%;accent-color:var(--accent);height:32px}
+.setup .bigval{font-family:var(--f-display);font-weight:800;font-size:40px;text-align:center}
+.setup .nav2{display:flex;gap:10px;margin-top:4px}
+.setup .skip{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:16px;cursor:pointer;padding:8px;align-self:center}
+.setup .sum li{margin:4px 0}
+.setup .add input{font-size:17px}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+
+<div class="app">
+  <header class="top">
+    <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--accent)"/><path d="M9 17h14M11 17c0 4 2.5 6 5 6s5-2 5-6" stroke="var(--accent-ink)" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M16 8v5" stroke="var(--warm)" stroke-width="2.6" stroke-linecap="round"/></svg>Tablenomics</div>
+    <div class="wk" id="wkChip"></div>
+  </header>
+  <main id="view" aria-live="polite"></main>
+</div>
+
+<nav class="tabs" aria-label="Main">
+  <div class="in">
+    <button data-tab="today"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Today</button>
+    <button data-tab="week"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="3"/><path d="M3 10h18M8 3v4M16 3v4"/></svg>Week</button>
+    <button data-tab="shop"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>Shop<span class="badge" id="shopBadge" hidden></span></button>
+    <button data-tab="insights"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>Insights</button>
+    <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Me</button>
+  </div>
+</nav>
+<div class="scrim" id="scrim" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet" tabindex="-1"></div></div>
+<div class="toast" id="toast" hidden></div>
+
+<script>
+const P = [
+ // Weekly ad, Nov 13–19
+ {id:'salmon',name:"Nature's Promise Fresh Salmon Fillets",src:'ad',price:8.99,unit:'lb',deal:'$8.99/lb',whole:true,prefer:true,cat:'Seafood'},
+ {id:'shrimpRaw',name:"Stop & Shop Extra Jumbo Raw Shrimp",src:'ad',price:7.99,unit:'lb',deal:'$7.99/lb',whole:true,cat:'Seafood'},
+ {id:'porkLoin',name:"Stop & Shop Half Pork Loin",src:'ad',price:2.29,unit:'lb',deal:'$2.29/lb',whole:true,cat:'Meat'},
+ {id:'groundBeef',name:"Stop & Shop 80% Lean Ground Beef",src:'ad',price:3.49,unit:'lb',deal:'$3.49/lb',whole:true,notLean:true,cat:'Meat'},
+ {id:'turkeyBreast',name:"Frozen Whole Turkey Breast",src:'ad',price:1.99,unit:'lb',deal:'$1.99/lb',label:null,cat:'Meat',note:'May contain added solution; label not online'},
+ {id:'broccoli',name:"Broccoli Crowns",src:'ad',price:1.49,unit:'lb',deal:'$1.49/lb',whole:true,prefer:true,cat:'Produce'},
+ {id:'salad',name:"Nature's Promise Organic Salad Blend",src:'ad',price:2.79,unit:'ea',deal:'$2.79',whole:true,prefer:true,cat:'Produce'},
+ {id:'avocado',name:"Hass Avocados",src:'ad',price:0.99,unit:'ea',deal:'99¢ ea',whole:true,cat:'Produce'},
+ {id:'campari',name:"Taste of Inspirations Campari Tomatoes",src:'ad',price:2.99,unit:'ea',deal:'$2.99',whole:true,cat:'Produce'},
+ {id:'berries',name:"Blueberries or Driscoll's Raspberries",src:'ad',price:4.99,unit:'ea',deal:'Buy 2 get 1',b2g1:true,est:true,whole:true,prefer:true,cat:'Produce',note:'Ad shows the deal but not the price'},
+ {id:'steamBroc',name:"Birds Eye Steamfresh Broccoli Florets",src:'ad',price:2.50,reg:null,unit:'ea',deal:'2/$5',cat:'Frozen',
+   label:{ingr:'Broccoli.',na:20,sug:0,trans:0,fiber:2}},
+ {id:'steamSauced',name:"Birds Eye Steamfresh Sauced Cheesy Broccoli",src:'ad',price:2.50,unit:'ea',deal:'2/$5',label:null,cat:'Frozen'},
+ {id:'wgPasta',name:"Barilla Whole Grain Rotini, 16 oz",src:'ad',price:1.25,unit:'ea',deal:'4/$5',grain:true,prefer:true,cat:'Pasta & Grains',
+   label:{ingr:'Whole Grain Durum Wheat Flour.',na:0,sug:0,trans:0,fiber:7}},
+ {id:'whitePasta',name:"Barilla Penne (regular)",src:'ad',price:1.25,unit:'ea',deal:'4/$5',grain:true,cat:'Pasta & Grains',
+   label:{ingr:'Semolina (wheat), durum wheat flour, niacin, iron, thiamine mononitrate, riboflavin, folic acid.',na:0,sug:0,trans:0,fiber:3,refined:true}},
+ {id:'chobani',name:"Chobani Non Fat Plain Greek Yogurt, 5.3 oz",src:'ad',price:1.00,unit:'ea',deal:'5/$5',prefer:true,cat:'Dairy & Eggs',
+   label:{ingr:'Cultured nonfat milk. Live and active cultures.',na:55,sug:0,trans:0,fiber:0}},
+ {id:'garb',name:"Nature's Promise Organic Low Sodium Garbanzo Beans",src:'ad',price:1.25,reg:1.49,unit:'ea',deal:'4/$5',prefer:true,cat:'Canned & Beans',
+   label:{ingr:'Prepared organic garbanzo beans, water, sea salt.',na:120,sug:0,trans:0,fiber:4}},
+ {id:'dkb',name:"Dave's Killer Bread 21 Whole Grains & Seeds",src:'ad',price:4.99,unit:'ea',deal:'$4.99',grain:true,cat:'Bread',
+   label:{ingr:'Organic whole wheat, water, organic cane sugar, organic 21 whole grains and seeds mix…',na:170,sug:4,trans:0,fiber:4}},
+ {id:'oliveOil',name:"Bertolli Olive Oil",src:'ad',price:5.99,unit:'ea',deal:'$5.99',label:null,cat:'Pantry'},
+ {id:'jasmine',name:"Carolina Jasmine Rice",src:'ad',price:5.99,unit:'ea',deal:'$5.99',label:null,cat:'Pasta & Grains'},
+ {id:'friedChicken',name:"8-Piece Dark Meat Fried Chicken",src:'ad',price:5.99,unit:'ea',deal:'$5.99',label:null,fried:true,cat:'Deli'},
+ {id:'hamDeli',name:"Boar's Head Sweet Slice Dinner Ham",src:'ad',price:8.99,unit:'lb',deal:'$8.99/lb (with coupon)',processedMeat:true,cat:'Deli'},
+ // Deal Lock, through Dec 3
+ {id:'blackNSA',name:"Nature's Promise Organic No Salt Added Black Beans",src:'lock',price:1.25,reg:1.49,unit:'ea',deal:'$1.25',label:null,prefer:true,cat:'Canned & Beans'},
+ {id:'cannellini',name:"Nature's Promise Organic Low Sodium Cannellini Beans",src:'lock',price:1.25,reg:1.49,unit:'ea',deal:'$1.25',label:null,prefer:true,cat:'Canned & Beans'},
+ {id:'tuna',name:"Bumble Bee Chunk Light Tuna in Water",src:'lock',price:1.25,unit:'ea',deal:'$1.25',label:null,prefer:true,cat:'Canned & Beans'},
+ {id:'collards',name:"Pre-Washed Collard Greens",src:'lock',price:2.50,reg:2.99,unit:'ea',deal:'$2.50',whole:true,prefer:true,cat:'Produce'},
+ {id:'fireTom',name:"Hunt's Fire Roasted Diced Tomatoes",src:'lock',price:1.50,reg:1.99,unit:'ea',deal:'$1.50',label:null,cat:'Canned & Beans'},
+ {id:'teddie',name:"Teddie All Natural Peanut Butter",src:'lock',price:3.49,reg:4.49,unit:'ea',deal:'$3.49',label:null,cat:'Pantry'},
+ {id:'muffins',name:"Stop & Shop Original English Muffins, 6 ct",src:'lock',price:1.50,reg:1.99,unit:'ea',deal:'$1.50',label:null,grain:true,cat:'Bread'},
+ // Digital coupons
+ {id:'shrimpCooked',name:"Stop & Shop Extra Large Cooked Shrimp",src:'coupon',price:9.99,unit:'lb',deal:'$9.99/lb',exp:'11/19',whole:true,cat:'Seafood'},
+ {id:'pom',name:"Pomegranate",src:'coupon',price:2.99,unit:'ea',deal:'$2.99',exp:'11/19',whole:true,cat:'Produce'},
+ {id:'grapes',name:"Red or Black Seedless Grapes",src:'coupon',price:2.49,unit:'lb',deal:'$2.49/lb',exp:'11/19',whole:true,cat:'Produce'},
+ {id:'chuck',name:"Nature's Promise Grass Fed Chuck Roast",src:'coupon',price:12.99,unit:'ea',deal:'$12.99',exp:'11/19',whole:true,notLean:true,cat:'Meat'},
+ {id:'buitoni',name:"Buitoni Filled Pasta, 10 oz",src:'coupon',price:2.99,unit:'ea',deal:'$2.99',exp:'11/19',label:null,grain:true,cat:'Pasta & Grains'},
+ {id:'progresso',name:"Progresso Soup",src:'coupon',price:2.00,unit:'ea',deal:'$2 off 2',exp:'11/19',label:null,cat:'Canned & Beans'},
+ {id:'bacon',name:"Kayem Sliced Bacon",src:'coupon',price:4.99,unit:'ea',deal:'$4.99',exp:'11/19',processedMeat:true,cat:'Meat'},
+ // Everyday staples: prices not read yet (placeholders)
+ {id:'sweetPot',name:"Sweet potatoes",src:'staple',price:1.29,unit:'lb',est:true,whole:true,cat:'Produce'},
+ {id:'onions',name:"Yellow onions, 3 lb bag",src:'staple',price:3.49,unit:'ea',est:true,whole:true,cat:'Produce'},
+ {id:'lemons',name:"Lemons",src:'staple',price:0.79,unit:'ea',est:true,whole:true,cat:'Produce'},
+ {id:'bananas',name:"Bananas",src:'staple',price:0.69,unit:'lb',est:true,whole:true,cat:'Produce'},
+ {id:'eggs',name:"Large eggs, dozen",src:'staple',price:3.29,unit:'ea',est:true,whole:true,cat:'Dairy & Eggs'},
+ {id:'oats',name:"Old-fashioned oats, 42 oz",src:'staple',price:4.49,unit:'ea',est:true,whole:true,prefer:true,cat:'Pasta & Grains'},
+ {id:'brownRice',name:"Brown rice, 2 lb",src:'staple',price:2.79,unit:'ea',est:true,whole:true,cat:'Pasta & Grains'},
+];
+const byId = Object.fromEntries(P.map(p=>[p.id,p]));
+const SRC = {ad:'Weekly ad',lock:'Deal Lock',coupon:'Coupon',staple:'Everyday'};
+
+/* ---------- Label engine ---------- */
+function judge(p, r){
+  if(p.processedMeat && r.pm!==false) return {v:'fail',why:['Processed or cured meat']};
+  if(p.whole){ const w=['Whole food']; if(p.notLean) w.push('not a lean cut'); return {v:'pass',why:w}; }
+  if(!p.label) return {v:'unk',why:[p.note||'Label not available online'], flags:p.fried?['Fried, seed-oil heavy']:[]};
+  const L=p.label, ing=L.ingr.toLowerCase(), fails=[], flags=[];
+  if(r.trans!==false && (/partially hydrogenated/.test(ing) || L.trans>0)) fails.push('Trans fat or partially hydrogenated oil');
+  if(r.hfcs!==false && /high[- ]fructose/.test(ing)) fails.push('High-fructose corn syrup');
+  if(L.sug>r.sug) fails.push(`${L.sug} g added sugar (limit ${r.sug})`);
+  const first3 = ing.split(/,(?![^()]*\))/).slice(0,3).join(',');
+  if(r.sug3!==false && /\bsugar|syrup|dextrose|honey|molasses/.test(first3)) fails.push('Sugar in the first 3 ingredients');
+  if(r.flour!==false && p.grain && (L.refined || (/enriched|white flour|bleached|semolina/.test(ing.split(',')[0]) && !/whole/.test(ing.split(',')[0])))) fails.push('Refined flour is the first ingredient');
+  if(L.na>r.na) fails.push(`${L.na} mg sodium (limit ${r.na})`);
+  if(/sucralose|aspartame|acesulfame|saccharin/.test(ing)) flags.push('Artificial sweetener');
+  if(/red 40|yellow 5|yellow 6|blue 1/.test(ing)) flags.push('Artificial color');
+  if(p.fried) flags.push('Fried, seed-oil heavy');
+  if(fails.length) return {v:'fail',why:fails};
+  if(flags.length) return {v:'flag',why:flags};
+  const why=L.inferred?['Ingredients show no added salt or sugar']:[`${L.na} mg sodium`, `${L.sug} g added sugar`]; if(L.fiber>=3) why.push(`${L.fiber} g fiber`);
+  return {v:'pass',why};
+}
+const VLABEL={pass:'✓ Pass',fail:'✕ Fail',flag:'! Flag',unk:'? Not checked'};
+
+/* ---------- Recipes (per-person amounts in product units) ---------- */
+const R = [
+ {id:'salmon',name:'Sheet-pan salmon, sweet potatoes & broccoli',mins:25,stretch:'Halve: 1 lb salmon feeds 2',items:[['salmon',.4],['sweetPot',.4],['broccoli',.3],['lemons',.25]]},
+ {id:'shrimpCollard',name:'Garlic shrimp with white beans & collards',mins:20,stretch:'Halve: use 1 can beans',items:[['shrimpRaw',.3],['cannellini',.5],['collards',.25],['lemons',.25]]},
+ {id:'chickpeaPasta',name:'Whole-grain rotini with chickpeas, broccoli & garlic',mins:20,stretch:'Halve: half a box',items:[['wgPasta',.19],['garb',.5],['steamBroc',.5],['onions',.05]]},
+ {id:'beanBowl',name:'Black bean & sweet potato bowls with avocado',mins:30,stretch:'Halve: 2 cans beans → 1',items:[['blackNSA',.5],['sweetPot',.35],['avocado',.5],['brownRice',.06],['onions',.05]]},
+ {id:'pork',name:'Lemon-garlic pork medallions, roasted broccoli & salad',mins:25,stretch:'Halve: cut loin, freeze the rest',items:[['porkLoin',.35],['broccoli',.3],['salad',.25],['lemons',.25]]},
+ {id:'frittata',name:'Veggie frittata with tomatoes & greens',mins:25,stretch:'Halve: 6 eggs in a small pan',items:[['eggs',.25],['campari',.25],['steamBroc',.25],['salad',.25],['onions',.05]]},
+ {id:'tunaSalad',name:'No-cook tuna & white bean salad over greens',mins:10,stretch:'Halve: 2 cans tuna',items:[['tuna',1],['cannellini',.35],['salad',.35],['campari',.2],['lemons',.25]]},
+ {id:'stew',name:'Chickpea, tomato & sweet potato stew',mins:30,stretch:'Halve: freezes well',items:[['garb',.5],['fireTom',.5],['sweetPot',.3],['collards',.2],['onions',.08]]},
+ {id:'shrimpStir',name:'Shrimp & broccoli stir-fry over brown rice',mins:20,stretch:'Halve: 1 lb shrimp feeds 2–3',items:[['shrimpRaw',.3],['broccoli',.35],['brownRice',.07],['onions',.08]]},
+ {id:'shrimpPasta',name:'Lemon shrimp rotini with broccoli',mins:20,stretch:'Halve: half a box',items:[['shrimpRaw',.25],['wgPasta',.19],['steamBroc',.5],['lemons',.25]]},
+ {id:'chickpeaBowl',name:'Chickpea, avocado & tomato salad bowls',mins:10,stretch:'Halve: 1 can chickpeas',items:[['garb',.5],['avocado',.5],['salad',.3],['campari',.25],['lemons',.25]]},
+ {id:'groundBeef',name:'Beef & bean chili',mins:30,stretch:'Halve: freeze half',items:[['groundBeef',.3],['blackNSA',.4],['fireTom',.5],['onions',.08]]},
+];
+
+const DAYS=['Fri','Sat','Sun','Mon','Tue','Wed','Thu'];
+const FULL={Fri:'Friday',Sat:'Saturday',Sun:'Sunday',Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday'};
+const PACK=['Sun','Mon','Tue','Wed','Thu'];  // nights that cook extra for next-day lunch
+/* PRICE_STAMP: when each store's prices were last read. The daily refresh updates these. ad = Stop & Shop weekly ad dates (Fri–Thu). */
+const PRICE_STAMP={ss:{checked:'2026-11-17',ad:['2026-11-13','2026-11-19']},aldi:{checked:'2026-11-17'},target:{checked:'2026-11-13'},bj:{checked:'2026-11-23'}};
+const DATA_WEEK=new Date(PRICE_STAMP.ss.ad[0]+'T00:00:00');        // Friday the Stop & Shop ad prices start
+const $=id=>document.getElementById(id);
+const money=n=>'$'+n.toFixed(2);
+const fmt=d=>d.toLocaleDateString('en-US',{month:'short',day:'numeric'});
+const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,members:null,plan:[],seed:7,done:{},rules:{na:600,sug:6,pm:true,flour:true,sug3:true,hfcs:true,trans:true},avoid:[],like:[]};
+const TODAY_ISO=new Date().toISOString().slice(0,10);
+const DEF_MEMBERS=[
+ {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
+function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
+
+/* week math: Stop & Shop weeks run Friday to Thursday */
+const now=new Date(); const todayIdx=(now.getDay()+2)%7;
+const weekStart=new Date(now.getFullYear(),now.getMonth(),now.getDate()-todayIdx);
+const dayDate=i=>new Date(weekStart.getFullYear(),weekStart.getMonth(),weekStart.getDate()+i);
+const sameWeek=weekStart.toDateString()===DATA_WEEK.toDateString();
+
+/* avoid / like matching */
+const SYN={shellfish:'shrimp',seafood:'salmon|shrimp|tuna',fish:'salmon|tuna',dairy:'yogurt|chobani|cheese',meat:'pork|beef|chicken|turkey','red meat':'beef|pork',nuts:'peanut|walnut|almond',gluten:'pasta|rotini|bread|muffin',egg:'egg',eggs:'egg',beans:'bean|garbanzo|chickpea|cannellini',chickpeas:'chickpea|garbanzo'};
+const pat=w=>new RegExp(SYN[w.toLowerCase()]||w.toLowerCase().replace(/s$/,'').replace(/[^a-z ]/g,''),'i');
+const recipeText=r=>(r.name+' '+r.items.map(([id])=>byId[id].name).join(' ')).toLowerCase();
+const avoided=r=>S.avoid.some(w=>pat(w).test(recipeText(r)));
+const liked=r=>S.like.some(w=>pat(w).test(recipeText(r)));
+
+/* ---------- Stores ---------- */
+const STORES={
+ ss:{name:'Stop & Shop',mins:6,where:'',when:'Weekly ad Nov 13–19',home:'https://stopandshop.com/',find:q=>'https://stopandshop.com/product-search/'+encodeURIComponent(q)},
+ aldi:{name:'ALDI',mins:14,where:'',when:'Everyday prices read from aldi.us on Nov 17',home:'https://www.aldi.us/',find:q=>'https://www.aldi.us/store/aldi/s?k='+encodeURIComponent(q)},
+ target:{name:'Target',mins:5,where:'',when:'Everyday prices read from target.com on Nov 13',home:'https://www.target.com/',find:q=>'https://www.target.com/s?searchTerm='+encodeURIComponent(q)}};
+// size = recipe units per package (recipe units: lb for meat/produce sold by weight, or the Stop & Shop package)
+const ING=(ingr)=>({ingr,na:0,sug:0,trans:0,fiber:null,inferred:true}); // ingredient list shows no salt or sugar
+const OV={
+ aldi:{
+  salmon:{name:'Fresh Atlantic Salmon Side',price:8.69,unit:'lb',whole:true},
+  shrimpRaw:{name:'Fremont Fish Market Jumbo Raw Shrimp, 12 oz',price:6.49,size:.75,whole:true},
+  porkLoin:{name:'Half Pork Loin',price:2.09,unit:'lb',whole:true},
+  groundBeef:{name:'Simply Nature Organic 85% Lean Ground Beef, 1 lb',price:5.99,size:1,whole:true,notLean:true},
+  eggs:{name:'Goldhen Large Eggs, dozen',price:1.66,whole:true},
+  tuna:{name:'Northern Catch Chunk Light Tuna in Water',price:.95,label:null,note:'Ingredients list salt; sodium not shown online'},
+  wgPasta:{name:'Simply Nature Organic Whole Wheat Spaghetti, 16 oz',price:1.99,grain:true,label:ING('Organic Whole Wheat Flour.')},
+  brownRice:{name:'Earthly Grains 90 Second Brown Rice, 8.8 oz',price:1.29,size:.2,label:ING('Water, Long Grain Brown Rice, Canola and/or Soybean Oil, Soy Lecithin.')},
+  sweetPot:{name:'Sweet Potatoes, 3 lb bag',price:1.95,size:3,whole:true},
+  garb:{name:'Simply Nature Organic Chickpeas',price:.95,label:null,note:'Ingredients list sea salt; sodium not shown online'},
+  cannellini:{name:'ALDI Cannellini Beans',price:.85,label:null,note:'Label not available online'},
+  blackNSA:{name:'ALDI Black Beans',price:.85,label:null,note:'Ingredients list salt; sodium not shown online'},
+  broccoli:{name:'Broccoli Crowns',price:2.09,unit:'lb',whole:true},
+  steamBroc:{name:"Season's Choice Frozen Steamed Broccoli Florets, 12 oz",price:1.15,label:ING('Broccoli Florets.')},
+  salad:{name:'Little Salad Bar Spring Mix, 5 oz',price:2.69,whole:true},
+  campari:{name:'Grape Tomatoes, 10 oz',price:1.99,size:.83,whole:true},
+  fireTom:{name:'Happy Harvest Diced Tomatoes',price:.96,label:null,note:'Label not available online'},
+  avocado:{name:'Large Avocados',price:.49,whole:true},
+  onions:{name:'Fresh Yellow Onions, 3 lb',price:2.39,whole:true},
+  lemons:{name:'Lemons, 2 lb bag',price:3.69,size:6,whole:true},
+  bananas:{name:'Bananas',price:.40,unit:'lb',whole:true},
+  chobani:{name:'Friendly Farms Nonfat Plain Greek Yogurt, 32 oz',price:2.99,size:6,label:ING('Cultured Pasteurized Nonfat Milk. Live active cultures.')},
+  oats:{name:'Millville Old Fashioned Rolled Oats, 42 oz',price:3.99,label:ING('Whole Grain Rolled Oats.')}},
+ target:{
+  salmon:{name:'Good & Gather Atlantic Salmon Fillets, 16 oz',price:11.99,size:1,whole:true},
+  eggs:{name:'Good & Gather Large Eggs, dozen',price:1.69,whole:true},
+  brownRice:{name:'Good & Gather Long Grain Brown Rice',price:1.99,label:{ingr:'Long Grain Brown Rice.',na:5,sug:0,trans:0,fiber:1}},
+  blackNSA:{name:'Good & Gather Organic Low Sodium Black Beans',price:1.19,label:{ingr:'Prepared Organic Black Beans, Water, Sea Salt.',na:130,sug:0,trans:0,fiber:5}},
+  steamBroc:{name:'Good & Gather Frozen Broccoli Florets, 12 oz',price:1.29,label:{ingr:'Broccoli Florets.',na:10,sug:0,trans:0,fiber:3}},
+  salad:{name:'Good & Gather Organic Spring Mix',price:3.29,whole:true},
+  onions:{name:'Organic Yellow Onions, 2 lb',price:3.99,size:.67,whole:true},
+  chobani:{name:'Good & Gather Plain Nonfat Greek Yogurt, 32 oz',price:3.29,size:6,label:{ingr:'Cultured Pasteurized Grade A Nonfat Milk.',na:55,sug:0,trans:0,fiber:0}},
+  oats:{name:'Good & Gather Old Fashioned Oats (largest size)',price:4.39,label:ING('Whole grain rolled oats.')},
+  berries:{name:'Good & Gather Frozen Blueberries, 12 oz',price:2.49,whole:true}}
+};
+const _cache={};
+function itemAt(store,id){
+  const base=byId[id]; if(store==='ss') return base;
+  const key=store+'|'+id; if(_cache[key]) return _cache[key];
+  const o=OV[store]?.[id]; let it;
+  if(o) it={...base,...o,src:'store',deal:null,reg:null,exp:null,est:false,b2g1:false, whole:!!o.whole, label:o.label===undefined?null:o.label};
+  else it={...base,src:'store',deal:null,reg:null,exp:null,est:true,b2g1:false,label:base.whole?base.label:null,note:'Not priced at this store yet'};
+  return _cache[key]=it;
+}
+const here=id=>itemAt(S.store,id);
+const usable=p=>{const v=judge(p,S.rules).v; return v==='pass'||v==='flag'};
+const ok=r=>!avoided(r) && r.items.every(([id])=>usable(here(id)));
+const unitPrice=p=>p.price/(p.size||1);
+const cost1=r=>r.items.reduce((s,[id,q])=>s+unitPrice(here(id))*q,0);
+function rnd(){ S.seed=(S.seed*9301+49297)%233280; return S.seed/233280; }
+function planFor(store){
+  let seed=S.seed; const r1=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  const okAt=rec=>!avoided(rec)&&rec.items.every(([id])=>usable(itemAt(store,id)));
+  const pool=R.filter(okAt).map(rec=>({rec,s:rec.items.reduce((s,[id,q])=>s+unitPrice(itemAt(store,id))*q,0)-(rec.items.some(([id])=>byId[id].prefer)?.4:0)-(liked(rec)?3:0)+r1()*1.5})).sort((a,b)=>a.s-b.s).map(x=>x.rec);
+  return DAYS.map((d,i)=>pool.length?pool[i%pool.length]:null);
+}
+function buildPlan(){ S.plan=planFor(S.store); }
+/* ---------- Choosing a store by what matters this week ---------- */
+function storeSummaries(){ return myStores().map(k=>{ const plan=planFor(k), rows=list(k,plan);
+  return {k,plan,rows,total:rows.reduce((s,r)=>s+r.cost,0),mins:STORES[k].mins,est:rows.filter(r=>r.p.est).length,unk:rows.filter(r=>judge(r.p,S.rules).v==='unk').length}; }); }
+function pick(sums,mode){
+  const byCost=[...sums].sort((a,b)=>a.total-b.total), byTime=[...sums].sort((a,b)=>a.mins-b.mins||a.total-b.total);
+  if(mode==='price') return byCost[0];
+  if(mode==='time') return byTime[0];
+  const near=byCost.filter(x=>x.mins<=S.maxMin); return near[0]||byTime[0];
+}
+function applyMode(){ const w=pick(storeSummaries(),S.mode); S.store=w.k; S.plan=w.plan; S.split=null; }
+// two-store split: buy each item where it is cheaper, if a second stop saves real money
+function splitPlan(){
+  const A=S.store, need=needs(), best={other:null,save:0,rows:null};
+  const totalA=list(A).reduce((s,r)=>s+r.cost,0);
+  myStores().filter(k=>k!==A).forEach(B=>{
+    const rows=list(A).map(ra=>{ const id=ra.p.id, pb=itemAt(B,id);
+      const b=(!pb.est && usable(pb)) ? line(pb,need[id]) : null; return (b && b.cost < ra.cost-0.25) ? {...b,store:B} : ra; });
+    const save=totalA-rows.reduce((s,r)=>s+r.cost,0);
+    if(save>best.save) Object.assign(best,{other:B,save,rows});
+  });
+  return best;
+}
+/* ---------- Portions: everyone eats the same dinner, sized per person ---------- */
+const GROUP={salmon:'protein',shrimpRaw:'protein',porkLoin:'protein',groundBeef:'protein',eggs:'protein',tuna:'protein',
+ wgPasta:'starch',brownRice:'starch',sweetPot:'starch',garb:'beans',cannellini:'beans',blackNSA:'beans',
+ broccoli:'veg',steamBroc:'veg',collards:'veg',salad:'veg',campari:'veg',fireTom:'veg',avocado:'fat'};
+const FACT={maintain:{protein:1,starch:1,beans:1,veg:1,fat:1},
+            lose:{protein:.85,starch:.6,beans:.85,veg:1.4,fat:.5},
+            teen:{protein:1.15,starch:1.2,beans:1.1,veg:1,fat:1}};
+const kind=m=>m.age==='teen'?'teen':m.goal;
+const fx=(m,id)=>{ let f=FACT[kind(m)][GROUP[id]]??1; if((m.conds||[]).includes('diabetes')&&GROUP[id]==='starch') f=Math.min(f,.75); return f; }; // diabetes trims starches a little
+// approximate calories per store unit (USDA-style averages; estimates only)
+const KCAL={salmon:944,shrimpRaw:385,porkLoin:650,groundBeef:1150,eggs:864,tuna:110,wgPasta:1440,brownRice:3200,sweetPot:390,
+ garb:420,cannellini:350,blackNSA:385,broccoli:154,steamBroc:105,collards:145,salad:25,campari:61,fireTom:88,avocado:240,onions:545,lemons:17};
+const diners=i=>S.members.filter(m=>i<3?m.we:m.wk);
+const lunchers=i=>PACK.includes(DAYS[i])?S.members.filter(m=>m.lunch&&m.wk):[];
+function heads(i){ return {base:diners(i).length, extra:lunchers(i).length}; }
+const eaters=i=>[...diners(i),...lunchers(i)];
+const mult=(i,id,r)=>eaters(i).reduce((s,m)=>s+fxr(m,id,r||S.plan[i]),0);
+function plateCal(r,m){ return Math.round(r.items.reduce((s,[id,q])=>s+q*fxr(m,id,r)*(KCAL[id]||0),0)+(kind(m)==='lose'?30:60)); }
+function plateText(r,m){
+  const parts=[];
+  r.items.forEach(([id,q])=>{ const p=byId[id], f=fxr(m,id,r), g=GROUP[id];
+    if(g==='protein'){ if(id==='eggs') parts.push(`${Math.max(1,Math.round(q*f*12))} eggs`);
+      else if(id==='tuna') parts.push(`${nice(Math.round(q*f*4)/4)} can tuna`);
+      else parts.push(`${Math.round(q*f*16)} oz ${short(p.name).toLowerCase().replace(/^(extra jumbo raw |fresh |half )/,'').replace(/ fillets| loin/,'')}`); }
+    else if(g==='starch'||g==='beans'){ const w=f<.8?'small':f>1.1?'large':'regular'; const nm={wgPasta:'pasta',brownRice:'rice',sweetPot:'sweet potato',garb:'chickpeas',cannellini:'beans',blackNSA:'beans'}[id]; if(!parts.some(x=>x.endsWith(nm))) parts.push(`${w} ${nm}`); }
+    else if(g==='fat') parts.push(f<1?'¼ avocado':'½ avocado'); });
+  if(r.items.some(([id])=>GROUP[id]==='veg'&&fxr(m,id,r)>1.1)) parts.push('extra veggies');
+  return parts.join(' · ');
+}
+function platesBox(r,i){
+  return `<div class="plates">${diners(i).map(m=>`<div><b>${esc(m.name)}:</b> ${plateText(r,m)}${S.cal?` <span class="cal">≈ ${plateCal(r,m)} cal</span>`:''}</div>`).join('')}
+   ${lunchers(i).map(m=>`<div><b>${esc(m.name)}'s lunch:</b> pack ${plateText(r,m)}${S.cal?` <span class="cal">≈ ${plateCal(r,m)} cal</span>`:''}</div>`).join('')}</div>`;
+}
+function needs(plan){
+  plan=plan||S.plan; const need={};
+  plan.forEach((r,i)=>{ if(!r) return; r.items.forEach(([id,q])=>need[id]=(need[id]||0)+q*mult(i,id,r)); });
+  const pw=S.members.reduce((s,m)=>s+(m.wk?4:0)+(m.we?3:0),0); [['chobani',pw*.5],['oats',1],['berries',3],['bananas',pw*.12]].forEach(([id,q])=>{ if(!S.avoid.some(w=>pat(w).test(byId[id].name))) need[id]=(need[id]||0)+q; });
+  return need;
+}
+function line(p,q){
+  if(p.unit==='lb'&&!p.size){ const n=Math.ceil(q*4)/4; return {p,qty:`${n} lb`,cost:n*p.price}; }
+  const n=Math.max(1,Math.ceil(q/(p.size||1)-.001)); const paid=p.b2g1?n-Math.floor(n/3):n; return {p,qty:`${n}`,cost:paid*p.price};
+}
+function list(store,plan){
+  store=store||S.store; const at=id=>itemAt(store,id);
+  const base=['chobani','oats','berries','bananas'];
+  return Object.entries(needs(plan)).filter(([id])=>!base.includes(id)||usable(at(id))).map(([id,q])=>{ const L=line(at(id),q), pref=prefForProduct(L.p);
+      if(pref){ const alt=matchProduct(mineLabel(pref),P); if(alt&&alt.id!==id){ const L2=line(at(alt.id),q); return {...L2,store,yours:pref,base:id}; }
+        if(!alt&&pref.brand&&!words(pref.brand).every(x=>words(L.p.name).includes(x))) return {...L,p:{...L.p,name:mineLabel(pref)+(pref.size?', '+pref.size:''),est:true},store,yours:pref,base:id}; return {...L,store,yours:pref,base:id}; }
+      return {...L,store,base:id}; })
+    .sort((a,b)=>a.p.cat.localeCompare(b.p.cat)||b.cost-a.cost);
+}
+function currentRows(){
+  if(S.split){ const sp=splitPlan(); if(sp.other===S.split&&sp.rows) return sp.rows.sort((a,b)=>(a.store===S.store?0:1)-(b.store===S.store?0:1)||a.p.cat.localeCompare(b.p.cat)); S.split=null; }
+  return list();
+}
+/* ---------- My items: preferred brands, as staples or one-time buys ---------- */
+if(!Array.isArray(S.mine)) S.mine=[];
+S.mine.forEach(m=>{ if(!m.type){ m.type=m.place==='Other'?'once':'staple'; delete m.place; } if(m.type==='staple'&&!m.status) m.status='have'; });
+const TYPES={staple:'Staples',once:'One-time'};
+const TYPE_HELP={staple:'Always keep on hand',once:'For a holiday, party or one recipe'};
+const STAT={have:'Have it',low:'Low',out:'Out'};
+let MINE_VIEW='all', MINE_EDIT=null;
+const mineLabel=m=>(m.brand?m.brand+' ':'')+m.name;
+const BSYN={pasta:['rotini','penne','spaghetti','macaroni','pasta','linguine','ziti'],rice:['rice'],chickpea:['chickpea','garbanzo'],tomato:['tomato','campari'],bean:['bean','cannellini','garbanzo'],greens:['salad','collard','spinach','greens']};
+function mineFor(name){ const w=words(name); if(!w.length) return null;
+  return S.mine.find(m=>{ const mw=words(m.name); return mw.length&&(mw.every(x=>w.includes(x))||w.every(x=>mw.includes(x))); })||null; }
+function prefForProduct(p){ if(!S.mine.length) return null; const pw=words(p.name);
+  return S.mine.find(m=>{ const mw=words(m.name); return mw.length&&mw.every(x=>pw.includes(x)||(BSYN[x]||[]).some(y=>pw.includes(sing(y)))); })||null; }
+const mineOnList=m=>S.extra.some(e=>e.mineId===m.id);
+const needCount=()=>S.mine.filter(m=>m.type==='staple'?m.status!=='have':mineOnList(m)).length;
+function putOnList(m,qty){ if(mineOnList(m)) return false;
+  const prod=matchProduct(mineLabel(m),P)||matchProduct(m.name,P);
+  S.extra.push({id:'x'+Date.now().toString(36)+Math.floor(Math.random()*1e4),name:mineLabel(m),qty:qty||1,pid:prod?prod.id:null,mineId:m.id,src:'mine'}); return true; }
+function takeOffList(m){ S.extra.filter(e=>e.mineId===m.id).forEach(e=>delete S.done[e.id]); S.extra=S.extra.filter(e=>e.mineId!==m.id); }
+function setStatus(m,st){ m.status=st; if(st==='have') takeOffList(m); else putOnList(m); }
+function mineRow(m){
+  const meta=`${m.brand?esc(m.brand):'Any brand'}${m.size?' · '+esc(m.size):''}${m.type==='once'&&m.occasion?' · for '+esc(m.occasion):''}`;
+  const ctl=m.type==='staple'
+    ? `<div class="seg3" role="group" aria-label="How much ${esc(m.name)} is at home">${Object.entries(STAT).map(([k,l])=>`<button class="${k}" data-mstat="${m.id}" data-v="${k}" aria-pressed="${m.status===k}">${l}</button>`).join('')}</div>`
+    : `<div class="acts"><button class="${mineOnList(m)?'on':''}" data-mlist="${m.id}" aria-pressed="${mineOnList(m)}">${mineOnList(m)?'✓ On list':'Add to list'}</button></div>`;
+  return `<div class="mi"><div><b>${esc(m.name)}</b><div class="q">${meta}</div>${m.note?`<div class="q">${esc(m.note)}</div>`:''}${m.type==='staple'&&m.status!=='have'?`<div class="q" style="color:var(--warm);font-weight:700">On your shopping list</div>`:''}</div>
+    <div class="side">${ctl}<div class="acts"><button class="ghost" data-medit="${m.id}" aria-label="Edit ${esc(m.name)}">Edit</button><button class="ghost" data-mdel="${m.id}" aria-label="Delete ${esc(m.name)}">✕</button></div></div></div>`; }
+function mineGroups(view){
+  return ['staple','once'].filter(t=>view==='all'||view===t||view==='need').map(t=>{
+    const its=S.mine.filter(m=>m.type===t&&(view!=='need'||(t==='staple'?m.status!=='have':mineOnList(m)))).sort((a,b)=>a.name.localeCompare(b.name));
+    return its.length?`<div class="grp">${TYPES[t]}<span class="small" style="font-weight:400"> · ${TYPE_HELP[t]}</span></div>${its.map(mineRow).join('')}`:''; }).join(''); }
+function mineForm(){ const m=MINE_EDIT?S.mine.find(x=>x.id===MINE_EDIT):null; const v=k=>m&&m[k]?esc(m[k]):''; const ty=m?m.type:(MINE_VIEW==='once'?'once':'staple');
+  return `<form id="mineForm" autocomplete="off"><div class="full" style="font-weight:800;color:var(--ink)">${m?'Edit item':'Add an item'}</div>
+    <label>What it is<input name="name" required placeholder="Peanut butter" value="${v('name')}"></label>
+    <label>Brand<input name="brand" placeholder="Teddie" value="${v('brand')}"></label>
+    <label>Size<input name="size" placeholder="16 oz" value="${v('size')}"></label>
+    <label>Type<select name="type"><option value="staple"${ty==='staple'?' selected':''}>Staple</option><option value="once"${ty==='once'?' selected':''}>One-time</option></select></label>
+    <label class="full">For (one-time items)<input name="occasion" placeholder="Christmas dinner" value="${v('occasion')}"></label>
+    <label class="full">Note (optional)<input name="note" placeholder="Natural, no added sugar" value="${v('note')}"></label>
+    <div class="row2"><button class="btn pri" type="submit">${m?'Save changes':'Save item'}</button>${m?'<button class="btn sec" type="button" id="mineCancel">Cancel</button>':''}</div></form>`; }
+function vMine(){
+  const nSt=S.mine.filter(m=>m.type==='staple').length, nOn=S.mine.length-nSt, need=needCount();
+  const views=[['all','All',S.mine.length],['staple','Staples',nSt],['once','One-time',nOn],['need','Need to buy',need]].filter(([k,,n])=>k==='all'||n);
+  const body=mineGroups(MINE_VIEW);
+  return `<section class="card mine" id="mine"><h2>My items</h2><p class="small"><b>Staples</b> are things you always keep at home. Mark one <b>Low</b> or <b>Out</b> and it goes on your shopping list in your brand. <b>One-time</b> items are for a holiday or a special recipe.</p>
+    ${S.mine.length?`<div class="tabs2" role="group" aria-label="Show">${views.map(([k,l,n])=>`<button data-mview="${k}" aria-pressed="${MINE_VIEW===k}">${l} ${n}</button>`).join('')}</div>${body||'<p class="small">Nothing here right now.</p>'}`:'<p class="small">No items yet. Add your first one below.</p>'}
+    ${mineForm()}</section>`; }
+
+/* ---------- Weekly rotation: dinners that are in every plan ---------- */
+if(!Array.isArray(S.rot)) S.rot=[];
+const inRot=id=>S.rot.includes(id);
+function toggleRot(id){ if(inRot(id)) S.rot=S.rot.filter(x=>x!==id); else S.rot.push(id); }
+function starBtn(r){ return `<button class="star${inRot(r.id)?' on':''}" data-rot="${r.id}" aria-pressed="${inRot(r.id)}">${inRot(r.id)?'★ In your weekly rotation':'☆ Add to my weekly rotation'}</button>`; }
+function rotWhere(r){ const at=Object.keys(STORES).filter(k=>planFor(k).includes(r));
+  return at.length?`Not at ${STORES[S.store].name} this week. It fits if you shop at ${at.map(k=>STORES[k].name).join(' or ')} (Shop → Compare stores).`:'Not in this week\'s plan: it doesn\'t fit your food standards, an allergy or a food you avoid.'; }
+function vRot(){
+  const blocked=S.rot.filter(id=>{ const r=R.find(x=>x.id===id); return r&&!S.plan.includes(r); });
+  const left=R.filter(r=>!inRot(r.id));
+  return `<section class="card rot"><h2>My weekly rotation</h2><p class="small">These dinners go into your plan every week. We fill the other nights with the best deals.</p>
+    ${S.rot.length?S.rot.map(id=>{ const r=R.find(x=>x.id===id); return r?`<div class="rr"><div><b>${r.name}</b>${blocked.includes(id)?`<div class="small" style="color:var(--warm)">${rotWhere(r)}</div>`:''}</div><button data-rot="${id}" aria-label="Take ${r.name} out of your rotation">Remove</button></div>`:''; }).join(''):'<p class="small">No dinners yet. Pick one below, or tap ☆ on any recipe.</p>'}
+    ${S.rot.length>7?'<p class="small">You have more than 7, so a few will rotate in on different weeks.</p>':''}
+    ${left.length?`<form class="add" id="rotForm" style="margin-top:12px"><select aria-label="Dinner to add">${left.map(r=>`<option value="${r.id}">${r.name}</option>`).join('')}</select><button>Add</button></form>`:''}</section>`; }
+
+/* ---------- BJ's Wholesale Club + bulk check ---------- */
+const BJ={name:"BJ's",full:"BJ's Wholesale Club",mins:12,where:'',home:'https://www.bjs.com/',find:q=>'https://www.bjs.com/search/'+encodeURIComponent(q),
+  when:'Prices read from bjs.com listings. They vary by club, so check the shelf tag.'};
+const MEMBER={none:{l:'No membership yet',fee:60,back:0},club:{l:'Club ($60/year)',fee:60,back:0},plus:{l:'Club+ ($120/year, 2% back)',fee:120,back:.02}};
+// Starter BJ's items. unit = what we compare by; reg(): the same amount at your regular store
+const BULK0=[
+ {id:'eggs',name:'Eggs',unit:'eggs',bjName:'Wellsley Farms Large White Eggs, 5 pk./12 ct.',bjPrice:7.99,bjSize:60,coupon:0,keeps:5,freeze:false,canFreeze:false,
+  reg:()=>({price:here('eggs').price,size:(here('eggs').size||1)*12}),use:()=>(needs().eggs||0)*12},
+ {id:'salmon',name:'Salmon',unit:'lb',bjName:'Wellsley Farms Skinless Atlantic Salmon Fillets, 2.5–3.5 lbs. ($10.99/lb)',bjPrice:32.97,bjSize:3,coupon:0,keeps:0.3,freeze:true,canFreeze:true,
+  reg:()=>{ const p=here('salmon'); return {price:p.price,size:p.unit==='lb'?1:(p.size||1)}; },use:()=>needs().salmon||0},
+ {id:'chobani',name:'Plain Greek yogurt',unit:'oz',bjName:'Chobani Non-Fat Greek Yogurt, Plain, 40 oz.',bjPrice:6.79,bjSize:40,coupon:0,keeps:2,freeze:false,canFreeze:false,
+  reg:()=>{ const p=here('chobani'); return {price:p.price,size:(p.size||1)*5.3}; },use:()=>(needs().chobani||0)*5.3},
+ {id:'oliveOil',name:'Olive oil',unit:'fl oz',bjName:'Bertolli Extra Virgin Olive Oil, 3L',bjPrice:33.99,bjSize:101,coupon:0,keeps:12,freeze:false,canFreeze:false,
+  reg:()=>({price:here('oliveOil').price,size:null}),use:()=>null}];
+if(!S.bulk||typeof S.bulk!=='object') S.bulk={};
+S.bulk.edit=S.bulk.edit||{}; S.bulk.custom=S.bulk.custom||[]; S.bulk.member=S.bulk.member||'none';
+let BULK_OPEN={}, BULK_SHOP=false;
+const num=v=>v===''||v==null||isNaN(+v)?null:+v;
+function bulkItems(){
+  const base=BULK0.map(b=>{ const r=b.reg(), u=b.use(); return {...b,regPrice:r.price,regSize:r.size,perWeek:u?Math.round(u*100)/100:null,regName:STORES[S.store].name,pid:b.id}; });
+  const taken=new Set(base.map(b=>b.name.toLowerCase()));
+  const fromMine=S.mine.filter(m=>m.type==='staple'&&!base.some(b=>mineFor(b.name)===m)).map(m=>{ const prod=matchProduct(mineLabel(m),P)||matchProduct(m.name,P), rp=prod?here(prod.id):null;
+    return {id:'m:'+m.id,name:mineLabel(m),unit:'each',bjName:'',bjPrice:null,bjSize:null,coupon:0,keeps:null,freeze:false,canFreeze:true,regPrice:rp?rp.price:null,regSize:rp?1:null,perWeek:null,regName:STORES[S.store].name,pid:prod?prod.id:null,mine:true}; });
+  const custom=S.bulk.custom.map(c=>({canFreeze:true,coupon:0,freeze:false,regName:STORES[S.store].name,...c,custom:true}));
+  return [...base,...fromMine,...custom].map(b=>({...b,...(S.bulk.edit[b.id]||{})}));
+}
+function bulkCalc(b){
+  const back=MEMBER[S.bulk.member].back, bp=num(b.bjPrice), bs=num(b.bjSize), cp=num(b.coupon)||0, rp=num(b.regPrice), rs=num(b.regSize), pw=num(b.perWeek);
+  const missing=[!bp&&"BJ's price",!bs&&"BJ's pack size",!rp&&'regular price',!rs&&'regular size'].filter(Boolean);
+  if(missing.length) return {v:'need',label:'Needs info',missing};
+  const keepW=(b.freeze&&b.canFreeze)?Math.max(num(b.keeps)||0,12):(num(b.keeps)||null);
+  const pay=Math.max(0,bp-cp), regU=rp/rs;
+  const usable=(pw&&keepW)?Math.min(bs,pw*keepW):bs, waste=bs-usable;
+  const eff=pay*(1-back)/usable, eff0=bp*(1-back)/usable;
+  const save=(regU-eff)*usable, save0=(regU-eff0)*usable;
+  const rawSave=(regU-pay*(1-back)/bs)*bs;
+  const weeks=pw?bs/pw:null, cycle=pw?Math.min(weeks,keepW||weeks):null;
+  const perYear=cycle&&save>0?save*52/cycle:null;
+  let v,label;
+  if(save>=0.5&&cp>0&&save0<0.5){v='coupon';label='Only with the coupon';}
+  else if(save>=0.5){v='yes';label='Worth it';}
+  else if(waste>0&&rawSave>=0.5){v='spoil';label='Too much to use';}
+  else {v='no';label='Not worth it';}
+  return {v,label,pay,regU,bjU:pay*(1-back)/bs,usable,waste,save,save0,weeks,keepW,perYear,pw};
+}
+const u2=(n,u)=>(n<0.1?'$'+n.toFixed(3):'$'+n.toFixed(2))+'/'+u.replace(/s$/,'').replace(/^each$/,'item');
+const amt=(n,u)=>`${Math.round(n*10)/10} ${u}`;
+function bulkWhy(b,c){
+  if(c.v==='need') return `<p class="small">Add the ${c.missing.join(', ')} to check this one. You'll find BJ's price and pack size on the shelf tag.</p>`;
+  const L=[];
+  L.push(`${BJ.name}: <b>${u2(c.bjU,b.unit)}</b>${num(b.coupon)?' after the coupon':''}${MEMBER[S.bulk.member].back?' and 2% back':''}. ${b.regName}: <b>${u2(c.regU,b.unit)}</b>.`);
+  if(c.pw){ const w=c.weeks;
+    if(c.waste>0) L.push(`You use about ${amt(c.pw,b.unit)} a week, so the pack lasts ${w<1?'under a week':Math.round(w)+' weeks'}. It keeps about ${c.keepW<1?Math.round(c.keepW*7)+' days':Math.round(c.keepW)+' weeks'}${b.canFreeze&&!b.freeze?' in the fridge':''}, so about <b>${amt(c.waste,b.unit)} would go bad</b>.${b.canFreeze&&!b.freeze?' Freezing it would fix that.':''}`);
+    else L.push(`You use about ${amt(c.pw,b.unit)} a week, so the pack lasts about ${Math.max(1,Math.round(c.weeks))} week${Math.round(c.weeks)===1?'':'s'}, before it goes bad.${b.freeze&&b.canFreeze?' (Freeze what you won\'t use this week.)':''}`); }
+  else L.push(`Tell us how much you use a week to check it won't go bad first.`);
+  if(c.save>=0.5) L.push(`You save <b>${money(c.save)}</b> a pack${c.perYear?`, about <b>${money(c.perYear)} a year</b>`:''}.${c.v==='coupon'?` Without the coupon you'd ${c.save0>0?'save only '+money(c.save0):'pay '+money(-c.save0)+' more'}.`:''}`);
+  else L.push(`It costs <b>${money(-c.save)} more</b> than buying the same amount at ${b.regName}${c.waste>0?' once you count what goes bad':''}.`);
+  L.push(`You pay ${money(c.pay)} up front.`);
+  return `<ul class="bwhy">${L.map(x=>`<li>${x}</li>`).join('')}</ul>`;
+}
+const onBj=b=>S.extra.some(e=>e.src==='bj'&&e.bulkId===b.id);
+function bulkCard(b){ const c=bulkCalc(b), f=(k,l,step,ph)=>`<label>${l}<input type="number" inputmode="decimal" min="0" step="${step||'any'}" data-bk="${b.id}" data-bf="${k}" value="${b[k]==null?'':b[k]}" placeholder="${ph||''}"></label>`;
+  return `<details class="bi"${BULK_OPEN[b.id]?' open':''} data-bopen="${b.id}"><summary><div><b>${esc(b.name)}</b><span class="small">${c.v==='need'?'Add BJ\'s price to check':c.save>=0.5?'Save '+money(c.save)+' a pack':c.v==='spoil'?'Cheaper, but some would go bad':'Cheaper at '+esc(b.regName)}</span></div><span class="vchip ${c.v}">${c.label}</span></summary><div class="bd">
+    ${b.bjName?`<div class="small">${esc(b.bjName)}</div>`:''}
+    ${bulkWhy(b,c)}
+    <div class="bh">At BJ's</div><div class="bgrid">${f('bjPrice','Pack price $','0.01')}${f('bjSize','Pack size ('+b.unit+')')}${f('coupon','Coupons $','0.01','0')}</div>
+    <div class="bh">At ${esc(b.regName)}</div><div class="bgrid">${f('regPrice','Price $','0.01')}${f('regSize','Size ('+b.unit+')')}</div>
+    <div class="bh">Your household</div><div class="bgrid">${f('perWeek','Use a week ('+b.unit+')')}${f('keeps','Keeps (weeks)')}${b.canFreeze?`<label class="chk"><input type="checkbox" data-bk="${b.id}" data-bf="freeze" ${b.freeze?'checked':''}>I'll freeze it</label>`:''}</div>
+    <div class="row2">${c.v!=='need'?`<button class="btn ${onBj(b)?'done':'pri'}" data-bjbuy="${b.id}">${onBj(b)?'✓ On your list at BJ\'s':'Buy at BJ\'s'}</button>`:''}<a class="btn sec" href="${BJ.find(b.bjName?b.bjName.replace(/,.*$/,''):b.name)}" target="_blank" rel="noopener">Find at BJ's</a></div>
+    ${b.custom?`<button class="star" data-bkdel="${b.id}">Remove this item</button>`:''}${S.bulk.edit[b.id]&&!b.custom?`<button class="star" data-bkreset="${b.id}">Go back to our numbers</button>`:''}
+  </div></details>`; }
+function vFresh(){
+  const d=k=>new Date(PRICE_STAMP[k].checked+'T12:00:00').toLocaleDateString('en-US',{weekday:'short',month:'short',day:'numeric'});
+  const ad=PRICE_STAMP.ss.ad, adEnd=new Date(ad[1]+'T23:59:59'), old=new Date()>adEnd;
+  const today=new Date().toISOString().slice(0,10), allToday=['ss','aldi','target','bj'].every(k=>PRICE_STAMP[k].checked===today);
+  const f=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  return `<div class="fresh${old?' old':''}"><b>${allToday?'✓ Prices checked this morning.':'Prices checked:'}</b> Stop & Shop ${d('ss')} (ad ${f(ad[0])}–${f(ad[1])}) · ALDI ${d('aldi')} · Target ${d('target')} · BJ's ${d('bj')}${old?'<br><b>Stop & Shop\'s ad has changed since then.</b> Sale prices here may be out of date.':''}</div>`; }
+function vBulk(){
+  const items=bulkItems(), calc=items.map(b=>[b,bulkCalc(b)]), good=calc.filter(([,c])=>c.v==='yes'||c.v==='coupon');
+  const year=good.reduce((s,[,c])=>s+(c.perYear||0),0), M=MEMBER[S.bulk.member];
+  const pays=year>=M.fee;
+  return `<details class="more bulk"${BULK_SHOP?' open':''} id="bulk"><summary>Bulk check: is BJ's worth it?${good.length?` <span class="small">${good.length} worth it</span>`:''}</summary><div class="in">
+    <p class="small">${BJ.full}, ${BJ.where}, about ${BJ.mins} min away. We compare the price per egg, ounce or pound after coupons, then check your household can use the pack before it goes bad.</p>
+    <div class="ctl"><div class="lbl">Your BJ's membership</div><select id="bjMember" aria-label="BJ's membership">${Object.entries(MEMBER).map(([k,m])=>`<option value="${k}"${S.bulk.member===k?' selected':''}>${m.l}</option>`).join('')}</select></div>
+    ${year?`<div class="bsum">The items marked <b>Worth it</b> would save you about <b>${money(year)} a year</b> if you keep buying them. ${S.bulk.member==='none'?(pays?`That covers a $60 Club membership.`:`A Club membership is $60 a year, so it wouldn't pay for itself yet. Add more of the staples you buy to see.`):(pays?`That covers your ${money(M.fee)} membership.`:`Your membership is ${money(M.fee)} a year, so these alone don't cover it yet.`)}</div>`:''}
+    ${items.map(bulkCard).join('')}
+    <form class="add" id="bulkAdd" style="margin-top:6px"><input placeholder="Check another item, like paper towels" aria-label="Item to check at BJ's"><button>Add</button></form>
+    <p class="small">${BJ.when} Shelf life is a rough guide. Change any number to match what you see.</p>
+  </div></details>`; }
+
+/* ---------- Items pasted from the Alexa shopping list ---------- */
+if(!Array.isArray(S.extra)) S.extra=[];
+const ALEXA_CAT='Extra items';
+const SKIP_LINE=/^(shopping( list)?|to-?do( list)?|lists?|add (an )?item|completed( items)?|items?|active|done|edit|share|show completed|alexa)$/i;
+const sing=w=>w.length>3&&/s$/.test(w)&&!/ss$/.test(w)?w.replace(/(ies)$/,'y').replace(/(oes)$/,'o').replace(/s$/,''):w;
+const words=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!/^(the|and|of|or|a|oz|lb|lbs|pack|pk|bag|box|can|cans|jar|bottle)$/.test(w)).map(sing);
+function parseAlexa(txt){
+  const out=[];
+  txt.split(/\r?\n|,|;/).forEach(raw=>{
+    let t=raw.replace(/^[\s\-–•*·☐□■▢✓✔◻︎\[\]x]*(\d+[.)]\s+)?/i,'').replace(/^\[\s?\]\s*/,'').trim();
+    if(!t||SKIP_LINE.test(t)||t.length>60) return;
+    let qty=1, m;
+    if((m=t.match(/^(\d+)\s*x?\s+(.+)$/i))&&+m[1]<50){ qty=+m[1]; t=m[2]; }
+    else if((m=t.match(/^(.+?)\s*(?:x\s*(\d+)|\((\d+)\))$/i))){ qty=+(m[2]||m[3]); t=m[1]; }
+    t=t.replace(/\s+/g,' ').trim(); if(!t) return;
+    t=t.charAt(0).toUpperCase()+t.slice(1);
+    const dup=out.find(o=>o.name.toLowerCase()===t.toLowerCase()); if(dup) dup.qty+=qty; else out.push({name:t,qty});
+  }); return out;
+}
+function matchProduct(name,pool){
+  const w=words(name); if(!w.length) return null;
+  const hits=pool.filter(p=>{ const pw=words(p.name); return w.every(x=>pw.includes(x)); });
+  return hits.sort((a,b)=>(b.prefer?1:0)-(a.prefer?1:0)||a.price-b.price)[0]||null;
+}
+function addAlexa(txt){
+  const items=parseAlexa(txt), plan=currentRows(), res={added:[],onList:[],dupe:[]};
+  items.forEach(it=>{
+    const pref=mineFor(it.name); if(pref){ if(mineOnList(pref)){ res.dupe.push(it.name); return; } it.name=mineLabel(pref); if(pref.type==='staple'&&pref.status==='have') pref.status='low'; }
+    const inPlan=matchProduct(pref?pref.name:it.name,plan.map(r=>r.p));
+    if(inPlan){ res.onList.push(`${it.name} (${short(inPlan.name)})`); return; }
+    if(S.extra.some(e=>e.name.toLowerCase()===it.name.toLowerCase())){ res.dupe.push(it.name); return; }
+    const prod=matchProduct(it.name,P)||(pref&&matchProduct(pref.name,P));
+    const id='x'+Date.now().toString(36)+Math.floor(Math.random()*1e4);
+    S.extra.push({id,name:it.name,qty:it.qty,pid:prod?prod.id:null,mineId:pref?pref.id:null,src:'alexa'}); res.added.push(it.name);
+  });
+  return {...res,count:items.length};
+}
+function extraRows(){
+  return [...S.extra].sort((a,b)=>(a.src==='bj')-(b.src==='bj')).map(e=>{
+    if(e.src==='bj') return {p:{id:e.id,name:e.name,cat:BJ.full,price:e.cost,unit:'ea',alexa:e.name,src2:'bj',bj:true},qty:'1 pack',cost:e.cost,store:S.store,extra:true};
+    const base=e.pid&&byId[e.pid]?itemAt(S.store,e.pid):null;
+    const p=base?{...base,id:e.id,cat:ALEXA_CAT,alexa:e.name,src2:e.src}:{id:e.id,name:e.name,cat:ALEXA_CAT,price:0,unit:'ea',alexa:e.name,noPrice:true,src2:e.src};
+    const cost=base?(base.unit==='lb'?base.price:base.price)*e.qty:0;
+    return {p,qty:base&&base.unit==='lb'?`${e.qty} lb`:`${e.qty}`,cost,store:S.store,extra:true};
+  });
+}
+let ALEXA_OPEN=false, MINE_SHOP=false;
+function vAlexa(){
+  const r=S.alexaMsg;
+  return `<details class="more alexa"${!S.extra.length||ALEXA_OPEN?' open':''}><summary>Add items from your Alexa list${S.extra.length?` <span class="small">${S.extra.length} added</span>`:''}</summary><div class="in">
+    <ol><li>Open your shopping list in the Alexa app (or on Amazon's website).</li><li>Copy the items, or just type them here, one per line. "2 avocados" or "milk x2" sets how many.</li><li>Tap <b>Add to my list</b>. Items your dinners already need won't be added twice.</li></ol>
+    <textarea id="alexaTxt" aria-label="Items from your Alexa shopping list" placeholder="Milk\n2 avocados\nPaper towels\nPeanut butter"></textarea>
+    <div class="row2"><button class="btn pri" id="alexaAdd">Add to my list</button>${S.extra.length?'<button class="btn sec" id="alexaClear">Remove extra items</button>':''}</div>
+    ${r?`<div class="res">${r.added.length?`<div><b>Added ${r.added.length}:</b> ${r.added.map(esc).join(', ')}</div>`:''}${r.onList.length?`<div><b>Already on your list:</b> ${r.onList.map(esc).join(', ')}</div>`:''}${r.dupe.length?`<div><b>Already added:</b> ${r.dupe.map(esc).join(', ')}</div>`:''}${!r.count?'<div>No items found. Put one item on each line.</div>':''}</div>`:''}
+    <p class="small">After you shop, clear the items in Alexa too, so they don't come back next week.</p>
+  </div></details>`;
+}
+const short=n=>n.replace(/^(Nature's Promise |Stop & Shop |Taste of Inspirations |Good & Gather )/,'');
+const term=p=>p.name.replace(/,.*$/,'').replace(/\b(or|&)\b.*$/,'').trim();
+const findUrl=(p,store)=>STORES[store||S.store].find(term(p));
+const lunchFrom=i=>{ const prev=(i+6)%7; return (i>=3 && PACK.includes(DAYS[prev]) && lunchers(prev).length && S.plan[prev]) ? S.plan[prev] : null; }; // Mon–Thu lunches from last night
+const fridayLunch=()=> lunchers(6).length && S.plan[6] ? S.plan[6] : null; // Thu dinner → next Fri lunch
+const esc=t=>t.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+
+/* ---------- Recipes: how to make each dinner ---------- */
+const HOW={
+ salmon:{pantry:'olive oil, garlic powder, salt, pepper',steps:['Heat the oven to 425°F and line a sheet pan.','Cut sweet potatoes into 1-inch cubes. Toss with 1 Tbsp oil, salt and pepper. Roast 10 minutes.','Push potatoes aside. Add broccoli florets and salmon fillets. Drizzle with oil, sprinkle garlic powder, salt and pepper.','Roast 12–15 minutes, until salmon flakes with a fork.','Squeeze lemon over everything. Pack the lunch portion before serving.']},
+ shrimpCollard:{pantry:'olive oil, 3 garlic cloves, red pepper flakes, salt',steps:['Strip collard leaves from the stems and chop. Rinse and drain the beans.','Heat 1 Tbsp oil in a large skillet. Cook sliced garlic 1 minute.','Add shrimp and cook 2–3 minutes until pink. Move to a plate.','Add collards and a splash of water. Cover and cook 5 minutes until tender.','Stir in beans, cook 3 minutes, then return the shrimp. Finish with lemon juice and pepper flakes.']},
+ chickpeaPasta:{pantry:'olive oil, 3 garlic cloves, red pepper flakes, salt, pepper',steps:['Boil the rotini in salted water as the box says. Save ½ cup pasta water before draining.','Microwave the Steamfresh broccoli in its bag.','Meanwhile, heat 2 Tbsp oil. Cook sliced onion and garlic 3 minutes.','Add rinsed chickpeas and cook 5 minutes until lightly crisp.','Toss pasta, broccoli and chickpeas with a splash of pasta water, pepper flakes, salt and pepper.']},
+ beanBowl:{pantry:'olive oil, cumin, chili powder, salt',steps:['Use brown rice cooked ahead (a Sunday batch keeps 4 days), since it takes about 45 minutes.','Cube sweet potatoes, toss with oil and salt, and roast at 425°F for 20 minutes.','Warm the beans in a pot with chopped onion, 1 tsp cumin and 1 tsp chili powder for 5 minutes.','Fill bowls with rice, beans and sweet potato. Top with sliced avocado and a squeeze of lemon.']},
+ pork:{pantry:'olive oil, garlic powder, salt, pepper',steps:['Heat the oven to 425°F. Toss broccoli with oil and salt and roast 15 minutes.','Slice the pork loin into ¾-inch medallions. Season with garlic powder, salt and pepper.','Heat 1 Tbsp oil in a skillet. Sear medallions 3–4 minutes a side, until a thermometer reads 145°F.','Squeeze lemon over the pork. Serve with the broccoli and salad. Wrap any extra loin and freeze it.']},
+ frittata:{pantry:'olive oil, salt, pepper',steps:['Turn on the broiler. Thaw the broccoli in the microwave for 2 minutes and halve the tomatoes.','Whisk the eggs with a pinch of salt and pepper.','In an oven-safe skillet, heat 1 Tbsp oil and cook chopped onion 3 minutes. Add broccoli and tomatoes.','Pour in the eggs. Cook on low 6–8 minutes until the edges set.','Broil 2–3 minutes until the top is set. Slice and serve with salad.']},
+ tunaSalad:{pantry:'olive oil, salt, pepper',steps:['Drain the tuna. Rinse and drain the beans.','Halve the tomatoes. Mix tuna, beans and tomatoes with 1 Tbsp oil per 2 people, lemon juice, salt and pepper.','Spoon over the salad greens. No cooking needed.']},
+ stew:{pantry:'olive oil, 2 garlic cloves, cumin, smoked paprika, 1 cup water or low-sodium broth',steps:['Heat 1 Tbsp oil in a pot. Cook chopped onion 4 minutes, then garlic, 1 tsp cumin and 1 tsp paprika for 1 minute.','Add cubed sweet potato, tomatoes, rinsed chickpeas and 1 cup water.','Simmer 15–18 minutes until the potato is tender.','Stir in chopped collards for the last 5 minutes. It freezes well.']},
+ shrimpStir:{pantry:'olive oil, 2 garlic cloves, low-sodium soy sauce, ground ginger',steps:['Use brown rice cooked ahead, or start it 45 minutes before.','Heat 1 Tbsp oil in a large pan. Stir-fry sliced onion and broccoli 4 minutes.','Add garlic and shrimp. Cook 3 minutes until pink.','Stir in 1 Tbsp low-sodium soy sauce, a squeeze of lemon and a pinch of ginger. Serve over rice.']},
+ shrimpPasta:{pantry:'olive oil, 3 garlic cloves, red pepper flakes, salt',steps:['Boil the rotini as the box says.','Microwave the Steamfresh broccoli in its bag.','Heat 2 Tbsp oil, cook sliced garlic 1 minute, then shrimp 3 minutes until pink.','Toss pasta, broccoli and shrimp with lemon zest, lemon juice and pepper flakes.']},
+ chickpeaBowl:{pantry:'olive oil, cumin, salt, pepper',steps:['Rinse the chickpeas. Halve the tomatoes and slice the avocado.','Toss greens, chickpeas and tomatoes with oil, lemon juice, a pinch of cumin, salt and pepper.','Top with avocado. No cooking needed.']},
+ groundBeef:{pantry:'olive oil, chili powder, cumin, salt',steps:['Brown the beef with chopped onion in a pot, about 6 minutes. Pour off the fat.','Stir in 1 Tbsp chili powder and 1 tsp cumin.','Add beans and tomatoes. Simmer 15 minutes.']},
+};
+// turn package amounts into kitchen amounts
+const KIT={eggs:[12,'eggs'],wgPasta:[16,'oz whole-grain rotini'],onions:[6,'onion'],lemons:[1,'lemon'],avocado:[1,'avocado'],
+ salad:[1,'container salad greens'],collards:[1,'bag collard greens'],campari:[12,'oz Campari tomatoes'],steamBroc:[1,'bag Steamfresh broccoli'],
+ brownRice:[4.5,'cups cooked brown rice'],tuna:[1,'can tuna'],garb:[1,'can chickpeas'],cannellini:[1,'can cannellini beans'],blackNSA:[1,'can black beans'],fireTom:[1,'can diced tomatoes']};
+function nice(x){ const w=Math.floor(x), f=x-w; const fr=f<.13?'':f<.38?'¼':f<.63?'½':f<.88?'¾':''; const whole=f>=.88?w+1:w; return (whole?whole:'')+(fr?(whole?' ':'')+fr:'')||'¼'; }
+function ingr(r,i){ return ingr0(r,i).map((t,k)=>{ const pref=prefForProduct(byId[r.items[k][0]]); return pref&&pref.brand?`${t} <span class="yb">${esc(pref.brand)}</span>`:t; }); }
+function ingr0(r,i){ return r.items.map(([id,q])=>{ const p=byId[id], amt=q*mult(i,id,r);
+  if(p.unit==='lb') return `${nice(Math.round(amt*4)/4||.25)} lb ${short(p.name).toLowerCase().replace(/^(extra jumbo raw |fresh |half )/,'')}`;
+  const k=KIT[id]; if(!k) return `${nice(amt)} ${short(p.name)}`;
+  const v=amt*k[0]; const unitWord=(id==='eggs'||id==='onions'||id==='lemons'||id==='avocado')?Math.max(1,Math.round(v)):nice(Math.round(v*4)/4);
+  return `${unitWord} ${k[1]}${(typeof unitWord==='number'&&unitWord>1&&!/s$/.test(k[1]))?'s':''}`; }); }
+function recipeBox(r,i,open){ const h=HOW[r.id]; if(!h) return ''; const n=heads(i).base+heads(i).extra;
+  return `<details class="rec"${open?' open':''}><summary>How to make it (${n} servings)</summary><div class="in">
+   <h4>You need</h4><ul>${ingr(r,i).map(x=>`<li>${x}</li>`).join('')}<li>From your pantry: ${h.pantry}</li></ul>
+   <h4>Steps</h4><ol>${h.steps.map(x=>`<li>${x}</li>`).join('')}</ol></div></details>`; }
+
+/* ---------- Your insights: plain-language reasons behind the plan ---------- */
+const VWORD={fail:"doesn't meet your food standards",unk:'has a label we could not check online'};
+function blocker(rec){
+  const hit=S.avoid.find(w=>pat(w).test(recipeText(rec))); if(hit) return `you avoid ${hit}`;
+  for(const [id] of rec.items){ const p=here(id), j=judge(p,S.rules); if(j.v==='unk'&&p.est) return `${short(p.name)} isn't in our ${STORES[S.store].name} price list yet`; if(j.v==='fail'||j.v==='unk') return `${short(p.name)} ${VWORD[j.v]}${j.why&&j.why[0]?` (${j.why[0].toLowerCase()})`:''}`; }
+  return '';
+}
+function insights(rows,total){
+  const st=STORES[S.store], sums=storeSummaries(), cur=sums.find(x=>x.k===S.store);
+  const others=sums.filter(x=>x.k!==S.store).map(x=>`${STORES[x.k].name} ${money(x.total)} (about ${x.mins} min)`).join(', ');
+  const modeWhy={price:'You chose <b>Lowest price</b>, so we compared every store and picked the cheapest total.',
+                 time:'You chose <b>Quickest trip</b>, so we picked the closest store and kept it to one stop.',
+                 both:`You chose <b>Best of both</b>, so we picked the cheapest store within ${S.maxMin} minutes.`,
+                 custom:'You picked this store yourself, so we planned around it.'}[S.mode];
+  const used=[...new Set(S.plan.filter(Boolean))];
+  const passing=R.filter(ok), left=R.filter(r=>!ok(r));
+  const likedUsed=used.filter(liked).map(r=>r.name);
+  const sale=rows.filter(r=>r.p.deal||r.p.reg);
+  const top=[...rows].sort((a,b)=>b.cost-a.cost).slice(0,3);
+  const est=rows.filter(r=>r.p.est);
+  const losers=S.members.filter(m=>m.age==='adult'&&m.goal==='lose');
+  const teens=S.members.filter(m=>m.age==='teen');
+  const packers=S.members.filter(m=>m.lunch&&m.wk);
+  const lunchNights=DAYS.filter((d,i)=>lunchers(i).length&&S.plan[i]).length;
+  const failsHere=(S.store==='ss'?P:Object.keys(OV[S.store]).map(id=>itemAt(S.store,id))).filter(p=>judge(p,S.rules).v==='fail');
+  const sec=(icon,title,items)=>`<div><h3><i aria-hidden="true">${icon}</i>${title}</h3><ul>${items.filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
+  return `<p class="lead">Here's how we built this week's plan, step by step. Change anything above and these reasons update.</p>`
+  + sec('1','Where you shop',[
+      modeWhy,
+      `${st.name} comes to <b>${money(cur.total)}</b>. The other stores: ${others}.`,
+      S.split?`You split your list with ${STORES[S.split].name} to save a little more.`:'',
+      cur.est?`${cur.est} item${cur.est>1?'s':''} at ${st.name} use an estimated price, so the real total may be a bit different.`:'Every item on this list has a real price from the store.'])
+  + sec('2','Why these dinners',[
+      `${passing.length} of our ${R.length} dinner ideas meet your food standards with ${st.name}'s products. We ranked them by cost per serving, with a boost for fish, beans, greens and whole grains${S.like.length?`, and for foods you like (${S.like.map(esc).join(', ')})`:''}.`,
+      likedUsed.length?`Picked because you like them: ${likedUsed.join(', ')}.`:'',
+      used.length<7?`Only ${used.length} different dinners fit this week, so some repeat. Tap "Change this dinner" or "Show me different dinners" to mix it up.`:'',
+      ...left.slice(0,4).map(r=>`Left out <b>${r.name}</b>: ${blocker(r)}.`),
+      left.length>4?`${left.length-4} more dinners were left out for similar reasons.`:''])
+  + sec('3','Your budget',[
+      `Estimated groceries: <b>${money(total)}</b> of your ${money(S.budget)} budget (${total<=S.budget?money(S.budget-total)+' left':money(total-S.budget)+' over'}).`,
+      top.length?`Biggest costs: ${top.map(r=>`${short(r.p.name)} (${money(r.cost)})`).join(', ')}.`:'',
+      sale.length?`${sale.length} item${sale.length>1?'s are':' is'} on sale or at a locked-in price this week.`:`${st.name} prices here are everyday prices, not weekly sales.`,
+      total>S.budget?'To get under budget, swap a seafood dinner for a bean or egg dinner.':''])
+  + sec('4','Your food standards',[
+      `Packaged items are checked against your limits: up to ${S.rules.na} mg sodium and ${S.rules.sug} g added sugar per serving${S.rules.pm!==false?', no processed meats':''}${S.rules.flour!==false?', no white flour listed first':''}.`,
+      'Fresh produce, fish, meat, eggs and plain beans pass automatically. Anything we can\'t check stays off your plan.',
+      failsHere.length?`Skipped at ${st.name}: ${failsHere.slice(0,3).map(p=>`${short(p.name)} (${judge(p,S.rules).why[0].toLowerCase()})`).join('; ')}.`:'',
+      S.avoid.length?`Foods you avoid are kept off the plan: ${S.avoid.map(esc).join(', ')}.`:''])
+  + sec('5','Portions and goals',[
+      ...losers.map(m=>`${esc(m.name)}: losing ${m.lbs} lbs over ${m.weeks} weeks (about ${(m.lbs/m.weeks).toFixed(1)} lbs a week, within the safe 2-lb limit). Plates have smaller rice, pasta and potato portions, a little less protein and oil, and extra vegetables.`),
+      teens.length?`${teens.map(m=>esc(m.name)).join(' and ')} get full portions for growing.`:'',
+      S.members.filter(m=>m.age==='adult'&&m.goal!=='lose').length?`${S.members.filter(m=>m.age==='adult'&&m.goal!=='lose').map(m=>esc(m.name)).join(' and ')}: regular healthy portions.`:'',
+      S.cal?'Calories shown are estimates from average ingredient values, not exact counts.':''])
+  + sec('6','Leftovers',[
+      packers.length?`${packers.map(m=>esc(m.name)).join(' and ')} pack${packers.length>1?'':'s'} lunch, so ${lunchNights} dinners (Sunday to Thursday) make extra servings. That's ${lunchNights*packers.length} lunches you don't have to buy.`:'Nobody packs lunch right now. Turn on "Packs lunch" for a person to plan leftovers.',
+      'The extra servings are already counted in your shopping list.'])
+  + sec('7','Where the prices come from',[
+      `${st.name}: ${st.when}.`,
+      'Drive times are rough estimates for northern Rhode Island.',
+      est.length?`Estimated items: ${est.slice(0,5).map(r=>short(r.p.name)).join(', ')}${est.length>5?' and more':''}.`:'']);
+}
+
+/* ================= Health focus: conditions and benchmarks ================= */
+// Approximate nutrients per recipe unit (lb, can, package). Average values; estimates only.
+const NUT={
+ salmon:{na:200,carb:0,sat:14,k:1650,p:1090}, shrimpRaw:{na:540,carb:1,sat:.4,k:1200,p:970}, porkLoin:{na:230,carb:0,sat:8,k:1600,p:1000},
+ groundBeef:{na:300,carb:0,sat:27,k:1300,p:840}, eggs:{na:850,carb:4,sat:19,k:830,p:1190}, tuna:{na:450,carb:0,sat:.3,k:270,p:210},
+ wgPasta:{na:0,carb:320,sat:2,k:1720,p:1170}, brownRice:{na:30,carb:690,sat:6,k:2040,p:2400}, sweetPot:{na:250,carb:91,sat:0,k:1530,p:210},
+ garb:{na:420,carb:70,sat:.7,k:800,p:380}, cannellini:{na:350,carb:70,sat:.3,k:1200,p:350}, blackNSA:{na:140,carb:70,sat:.3,k:1600,p:500},
+ broccoli:{na:150,carb:30,sat:0,k:1430,p:300}, steamBroc:{na:70,carb:14,sat:0,k:900,p:200}, collards:{na:90,carb:25,sat:0,k:970,p:115},
+ salad:{na:60,carb:5,sat:0,k:400,p:60}, campari:{na:17,carb:13,sat:0,k:800,p:80}, fireTom:{na:630,carb:21,sat:0,k:700,p:70},
+ avocado:{na:10,carb:13,sat:3,k:730,p:80}, onions:{na:55,carb:127,sat:0,k:2000,p:400}, lemons:{na:1,carb:5,sat:0,k:80,p:10}};
+const PANTRY={na:150,carb:0,sat:1,k:0,p:0}; // a light pinch of salt and some olive oil per plate
+const NLAB={na:['Sodium','mg'],carb:['Carbs','g'],sat:['Saturated fat','g'],k:['Potassium','mg'],p:['Phosphorus','mg']};
+const COND={
+ bp:{label:'High blood pressure',short:'Blood pressure',bench:[['na','Sodium per day',1500,1000,2300,100,'mg']],
+     note:'1,500 mg of sodium a day is the American Heart Association\'s ideal limit. Use your doctor\'s number if it is different.'},
+ diabetes:{label:'Diabetes or prediabetes',short:'Blood sugar',bench:[['carb','Carbs per meal',45,30,75,5,'g']],perMeal:['carb'],starch:.75,
+     note:'45 g of carbs per meal is a common starting point for carb counting. Your care team may set a different number.'},
+ chol:{label:'High cholesterol or heart disease',short:'Cholesterol',bench:[['sat','Saturated fat per day',13,7,20,1,'g']],
+     note:'About 13 g a day matches the American Heart Association advice of under 6% of calories on a 2,000-calorie day.'},
+ ckd:{label:'Kidney disease',short:'Kidneys',bench:[['na','Sodium per day',2000,1500,2300,100,'mg'],['k','Potassium per day',0,0,4000,100,'mg'],['p','Phosphorus per day',0,0,1500,50,'mg']],
+     note:'Sodium under 2,000 mg a day is a common kidney guideline. Potassium and phosphorus limits depend on your labs, so enter your care team\'s numbers (0 means track only).'},
+ gout:{label:'Gout',short:'Gout',bench:[],note:'Shellfish and red meat are high in purines. We pick them less often and mark them so you can choose.'},
+ celiac:{label:'Celiac disease',short:'Gluten-free',bench:[],note:'Dinners with wheat pasta are left out. Always choose products labeled gluten-free.'}};
+const GLUTEN=['wgPasta','muffins','dkb','whitePasta','buitoni'];
+const PURINE=['shrimpRaw','shrimpCooked','groundBeef','chuck','tuna'];
+function plateNutF(r,m,adj){ const t={na:0,carb:0,sat:0,k:0,p:0};
+  r.items.forEach(([id,q])=>{ const n=NUT[id]; if(!n) return; const f=fx(m,id)*((adj&&adj.mult[id])||1); for(const k in t) t[k]+=q*f*n[k]; });
+  t.na+=adj&&adj.noSalt?0:PANTRY.na; t.sat+=adj&&adj.lessOil?PANTRY.sat/2:PANTRY.sat;
+  for(const k in t) t[k]=Math.round(t[k]); return t; }
+/* Keep the family dinner, adjust one person's plate: trim the foods driving a nutrient over, add vegetables */
+const RED={carb:['starch','beans'], na:['__salt','fireTom','beans','protein','starch'], sat:['__oil','protein','fat'], k:['starch','beans','fat','protein'], p:['protein','beans','starch']};
+const FLOOR={starch:.25,beans:.5,protein:.6,fat:0};
+const FOOD={wgPasta:'pasta',brownRice:'rice',sweetPot:'sweet potato',garb:'chickpeas',cannellini:'beans',blackNSA:'beans',fireTom:'tomatoes',eggs:'eggs',salmon:'salmon',shrimpRaw:'shrimp',porkLoin:'pork',groundBeef:'beef',tuna:'tuna',avocado:'avocado'};
+const cutLabel=(id,t)=>`${t<=.3?'just a little':t<=.6?'half the':'less'} ${FOOD[id]||short(byId[id].name).toLowerCase()}`;
+const _adj=new Map();
+function adjust(r,m){
+  if(!r||!m) return {mult:{},notes:[],ok:true};
+  const L=limits(m); const key=r.id+'|'+m.id+'|'+kind(m)+'|'+(m.conds||[]).join(',')+'|'+JSON.stringify(L);
+  if(_adj.has(key)) return _adj.get(key);
+  const adj={mult:{},noSalt:false,lessOil:false,notes:[],ok:true}; const notes=new Set();
+  if(Object.keys(L).length){
+    const n0=plateNutF(r,m,adj), over0=Object.keys(L).some(k=>n0[k]>L[k]);
+    if(over0){ r.items.forEach(([id])=>{ if(GROUP[id]==='veg'&&id!=='fireTom'&&id!=='campari') adj.mult[id]=1.3; }); notes.add('extra veggies'); }
+    for(let pass=0;pass<3;pass++){ let anyOver=false;
+      for(const k in L){ if(plateNutF(r,m,adj)[k]<=L[k]) continue; anyOver=true;
+        for(const g of RED[k]){ if(plateNutF(r,m,adj)[k]<=L[k]) break;
+          if(g==='__salt'){ if(!adj.noSalt){ adj.noSalt=true; notes.add('no added salt'); } continue; }
+          if(g==='__oil'){ if(!adj.lessOil){ adj.lessOil=true; notes.add('less oil'); } continue; }
+          r.items.filter(([id])=>id===g||GROUP[id]===g).forEach(([id,q])=>{
+            const over=plateNutF(r,m,adj)[k]-L[k]; if(over<=0) return;
+            const cur=adj.mult[id]||1, per=q*fx(m,id)*cur*((NUT[id]&&NUT[id][k])||0); if(per<=0) return;
+            const t=Math.max(FLOOR[GROUP[id]]??.5, cur*(1-over/per)); if(t<cur-0.01) adj.mult[id]=t; });
+        } }
+      if(!anyOver) break; }
+    Object.keys(adj.mult).filter(id=>adj.mult[id]<1).forEach(id=>notes.add(cutLabel(id,adj.mult[id])));
+    const n=plateNutF(r,m,adj); adj.ok=Object.keys(L).every(k=>n[k]<=L[k]);
+  }
+  adj.notes=[...notes].sort((x,y)=>(x==='extra veggies')-(y==='extra veggies')); _adj.set(key,adj); return adj;
+}
+function fxr(m,id,r){ return fx(m,id)*((adjust(r,m).mult||{})[id]||1); }
+function plateNut(r,m){ return plateNutF(r,m,adjust(r,m)); }
+// a dinner gets about a third of the day
+function limits(m){ const L={}; (m.conds||[]).forEach(c=>{ (COND[c].bench||[]).forEach(([k,,def])=>{ const v=(m.bench&&m.bench[c+'.'+k]!=null)?m.bench[c+'.'+k]:def; if(!v) return;
+  const per=(COND[c].perMeal||[]).includes(k)?v:Math.round(v/3); L[k]=L[k]==null?per:Math.min(L[k],per); }); }); return L; }
+const hasCond=c=>S.members.some(m=>(m.conds||[]).includes(c));
+function healthBlock(rec){ // returns reason string if a dinner can't be served to someone
+  if(hasCond('celiac') && rec.items.some(([id])=>GLUTEN.includes(id))) return 'it has wheat (celiac)';
+  for(const m of S.members){ const L=limits(m); if(!Object.keys(L).length) continue; if(adjust(rec,m).ok) continue; const n=plateNut(rec,m);
+    for(const k in L){ if(n[k]>L[k]) return `${m.name==='Me'?'your':esc(m.name)+"'s"} ${NLAB[k][0].toLowerCase()} would be about ${n[k].toLocaleString()} ${NLAB[k][1]}, over the dinner limit of ${L[k].toLocaleString()} even with a smaller portion`; } }
+  return '';
+}
+
+/* ================= Allergies ================= */
+// The 9 major food allergens named by the FDA
+const ALLERGENS={milk:'Milk',egg:'Eggs',fish:'Fish',shellfish:'Shellfish',treenut:'Tree nuts',peanut:'Peanuts',wheat:'Wheat',soy:'Soy',sesame:'Sesame'};
+const ALG_ID={chobani:['milk'],eggs:['egg'],salmon:['fish'],tuna:['fish'],shrimpRaw:['shellfish'],shrimpCooked:['shellfish'],wgPasta:['wheat'],whitePasta:['wheat'],dkb:['wheat'],muffins:['wheat'],buitoni:['wheat','milk','egg'],teddie:['peanut'],progresso:['wheat','milk','soy'],hamDeli:['milk']};
+const ALG_RX={milk:/\bmilk|cheese|whey|casein|yogurt|butter/i,egg:/\begg/i,fish:/salmon|tuna|\bcod\b|\bfish/i,shellfish:/shrimp|crab|lobster|shellfish|clam|oyster|scallop/i,treenut:/almond|walnut|pecan|cashew|pistachio|hazelnut|macadamia/i,peanut:/peanut/i,wheat:/wheat|semolina|durum|\bflour/i,soy:/\bsoy/i,sesame:/sesame|tahini/i};
+const RECIPE_ALG={shrimpStir:['soy','wheat']}; // low-sodium soy sauce from the pantry
+function itemAllergens(p){ const s=new Set(ALG_ID[p.id]||[]); const text=(p.name||'')+' '+((p.label&&p.label.ingr)||'');
+  for(const k in ALG_RX) if(ALG_RX[k].test(text)) s.add(k); return [...s]; }
+function recipeAllergens(rec,store){ const s=new Set(RECIPE_ALG[rec.id]||[]); rec.items.forEach(([id])=>itemAllergens(itemAt(store||S.store,id)).forEach(a=>s.add(a))); return [...s]; }
+const householdAllergies=()=>{ const out={}; S.members.forEach(m=>(m.allergies||[]).forEach(a=>{ (out[a]=out[a]||[]).push(m.name); })); return out; };
+const customAllergies=()=>{ const out={}; S.members.forEach(m=>(m.allergyOther||[]).forEach(w=>{ (out[w]=out[w]||[]).push(m.name); })); return out; };
+function allergyBlock(rec,store){
+  const H=householdAllergies(), hit=recipeAllergens(rec,store).find(a=>H[a]);
+  if(hit) return `it contains ${ALLERGENS[hit].toLowerCase()} (allergy: ${H[hit].map(esc).join(' and ')})`;
+  const C=customAllergies(); const txt=recipeText(rec)+' '+rec.items.map(([id])=>((itemAt(store||S.store,id).label||{}).ingr||'')).join(' ');
+  const w=Object.keys(C).find(w=>pat(w).test(txt)); if(w) return `it may contain ${esc(w)} (allergy: ${C[w].map(esc).join(' and ')})`;
+  return '';
+}
+function allergyNote(p){ const H=householdAllergies(); const hits=itemAllergens(p).filter(a=>H[a]); const C=customAllergies(); const ch=Object.keys(C).filter(w=>pat(w).test(p.name+' '+((p.label||{}).ingr||'')));
+  if(!hits.length&&!ch.length) return ''; const who=[...new Set([...hits.flatMap(a=>H[a]),...ch.flatMap(w=>C[w])])];
+  return `<span class="nchip over">Contains ${[...hits.map(a=>ALLERGENS[a].toLowerCase()),...ch].join(', ')} · not for ${who.map(esc).join(', ')}</span>`; }
+const okHere=rec=>ok(rec)&&!allergyBlock(rec,S.store)&&!healthBlock(rec);
+function planFor(store){
+  let seed=S.seed; const r1=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
+  const okAt=rec=>!avoided(rec)&&rec.items.every(([id])=>usable(itemAt(store,id)))&&!allergyBlock(rec,store)&&!healthBlock(rec);
+  const gout=hasCond('gout');
+  const pool=R.filter(okAt).map(rec=>({rec,s:rec.items.reduce((s,[id,q])=>s+unitPrice(itemAt(store,id))*q,0)-(rec.items.some(([id])=>byId[id].prefer)?.4:0)-(liked(rec)?3:0)+(gout&&rec.items.some(([id])=>PURINE.includes(id))?4:0)+r1()*1.5})).sort((a,b)=>a.s-b.s).map(x=>x.rec);
+  const rot=(S.rot||[]).map(id=>pool.find(r=>r.id===id)).filter(Boolean);
+  const off=rot.length>7?(Math.floor(dayDate(0).getTime()/6048e5)*7)%rot.length:0;  // more than 7: take turns week to week
+  const fixed=rot.length>7?[...rot.slice(off),...rot.slice(0,off)].slice(0,7):rot;
+  const seq=[...fixed,...pool.filter(r=>!fixed.includes(r))];
+  return DAYS.map((d,i)=>seq.length?seq[i%seq.length]:null);
+}
+function nutChips(r,m){ const L=limits(m), keys=Object.keys(L); let out='';
+  if(keys.length){ const n=plateNut(r,m); out+=keys.map(k=>`<span class="nchip${n[k]>L[k]?' over':''}">${NLAB[k][0]} ≈ ${n[k].toLocaleString()} / ${L[k].toLocaleString()} ${NLAB[k][1]}</span>`).join(''); }
+  if((m.conds||[]).includes('gout') && r.items.some(([id])=>PURINE.includes(id))) out+='<span class="nchip over">High in purines</span>';
+  if((m.conds||[]).includes('celiac')) out+='<span class="nchip">Gluten-free</span>';
+  const a=adjust(r,m); if(a.notes.length) out+=`<span class="nchip adj">Adjusted: ${a.notes.join(' · ')}</span>`;
+  return out?`<div class="nchips">${out}</div>`:''; }
+function platesBox(r,i){
+  const line=(m,lunch)=>`<div><b>${esc(m.name)}${lunch?"'s lunch":''}:</b> ${lunch?'pack ':''}${plateText(r,m)}${S.cal?` <span class="cal">≈ ${plateCal(r,m)} cal</span>`:''}${nutChips(r,m)}</div>`;
+  return `<div class="plates">${diners(i).map(m=>line(m,false)).join('')}${lunchers(i).map(m=>line(m,true)).join('')}</div>`;
+}
+
+/* ================= Savings log ================= */
+if(!S.log) S.log={};
+function weekKey(){ const d=dayDate(0); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function recordWeek(x){
+  const wk=weekKey(), prev=S.log[wk]||{};
+  const priciest=Math.max(...x.sums.map(s=>s.total));
+  const sale=x.rows.reduce((s,r)=>s+(r.p.reg?Math.max(0,(r.p.reg-r.p.price))*(parseFloat(r.qty)||1):0),0);
+  S.log[wk]={...prev,store:S.store,budget:S.budget,planned:Math.round(x.total*100)/100,priciest:Math.round(priciest*100)/100,sale:Math.round(sale*100)/100};
+}
+function monthWeeks(ym){ return Object.entries(S.log).filter(([k])=>k.slice(0,7)===ym).sort(); }
+function monthStats(ym){ const W=monthWeeks(ym); let budget=0,spent=0,vsStore=0,sale=0,onBudget=0,shopped=0;
+  W.forEach(([k,w])=>{ const sp=(w.actual!=null&&w.actual!=='')?+w.actual:w.planned; budget+=w.budget; spent+=sp; vsStore+=Math.max(0,w.priciest-w.planned); sale+=w.sale||0; if(w.shopped){ shopped++; if(sp<=w.budget) onBudget++; } });
+  return {W,budget,spent,vsBudget:budget-spent,vsStore,sale,onBudget,shopped}; }
+
+/* ================= First-run setup questions ================= */
+const myStores=()=>{ const s=(S.stores||[]).filter(k=>STORES[k]); return s.length?s:Object.keys(STORES); };
+const OB_STEPS=5;
+function obFresh(){ return {step:0,adults:1,kids:0,lunch:0,budget:150,alg:[],algOther:[],avoid:[],conds:[],stores:['ss','aldi','target'],mode:'both',otherStore:''}; }
+let OB=obFresh();
+function obChips(list,key){ return list.length?`<div class="chips">${list.map((w,i)=>`<button data-obrm="${key}" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''; }
+function obStepper(key,label,sub,min,max,val){ return `<div class="ctl"><div class="lbl">${label}${sub?`<small>${sub}</small>`:''}</div><div class="stepper"><button data-obn="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Fewer ${label.toLowerCase()}">−</button><output>${val}</output><button data-obn="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`; }
+function vSetup(){
+  const s=OB.step, prog=`<div class="prog" aria-hidden="true">${Array.from({length:OB_STEPS+1},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
+  const nav=(next,label)=>`<div class="nav2">${s?'<button class="btn sec" data-obgo="-1">Back</button>':''}<button class="btn pri" data-obgo="1"${next===false?' disabled style="opacity:.5"':''}>${label||'Next'}</button></div>`;
+  let body='';
+  if(s===0) body=`<div><p class="sub">Welcome to Tablenomics</p><h1>Healthy dinners from this week's sales</h1></div>
+    <section class="card"><p style="margin:0">Answer 5 quick questions and we'll plan 7 dinners and a shopping list that fit your family, your health and your budget.</p>
+    <p class="small" style="margin:0">Takes about a minute. Your answers stay on this phone.</p></section>${nav(true,"Let's start")}`;
+  if(s===1) body=`<div><p class="step">Question 1 of ${OB_STEPS}</p><h1>Who's eating dinner?</h1></div>
+    <section class="card">${obStepper('adults','Adults','',1,8,OB.adults)}${obStepper('kids','Kids and teens','They get full portions for growing',0,8,OB.kids)}
+    ${obStepper('lunch','Adults who pack lunch','We cook extra on weeknights for leftovers',0,OB.adults,OB.lunch)}</section>${nav()}`;
+  if(s===2) body=`<div><p class="step">Question 2 of ${OB_STEPS}</p><h1>What's your weekly grocery budget?</h1></div>
+    <section class="card"><div class="bigval" id="obBudgetVal">$${OB.budget}</div>
+    <input type="range" id="obBudget" min="50" max="400" step="10" value="${OB.budget}" aria-label="Weekly grocery budget">
+    <p class="small" style="margin:0">For dinners, plus breakfast basics like yogurt, oats and fruit.</p></section>${nav()}`;
+  if(s===3) body=`<div><p class="step">Question 3 of ${OB_STEPS}</p><h1>Any food allergies or foods you avoid?</h1></div>
+    <section class="card"><div class="lbl">Allergies in your household</div>
+    <div class="opts">${Object.entries(ALLERGENS).map(([a,v])=>`<button class="tog alg" data-obtog="alg" data-v="${a}" aria-pressed="${OB.alg.includes(a)}">${v}</button>`).join('')}</div>
+    ${obChips(OB.algOther,'algOther')}<form class="add" data-obadd="algOther"><input placeholder="Other allergy, like kiwi" aria-label="Other allergy"><button>Add</button></form>
+    <div class="lbl" style="margin-top:8px">Foods you'd rather not eat</div>
+    ${obChips(OB.avoid,'avoid')}<form class="add" data-obadd="avoid"><input placeholder="Like pork or mushrooms" aria-label="Food to avoid"><button>Add</button></form>
+    <p class="small" style="margin:0">Dinners with these stay off your plan. Skip this if none apply.</p></section>${nav()}`;
+  if(s===4) body=`<div><p class="step">Question 4 of ${OB_STEPS}</p><h1>Is anyone eating for a health condition?</h1></div>
+    <section class="card"><div class="opts">${Object.entries(COND).map(([c,v])=>`<button class="tog" data-obtog="conds" data-v="${c}" aria-pressed="${OB.conds.includes(c)}">${v.label}</button>`).join('')}
+    <button class="tog" data-obnone="1" aria-pressed="${!OB.conds.length}">None</button></div>
+    <p class="small" style="margin:0">We'll keep dinners within common limits, like sodium for blood pressure, and adjust that person's plate. To start, it applies to you. You can set it for each person later in <b>Me</b>.</p>
+    <p class="small" style="margin:0">Tablenomics gives general meal-planning information, not medical advice.</p></section>${nav()}`;
+  if(s===5) body=`<div><p class="step">Question 5 of ${OB_STEPS}</p><h1>Where do you shop?</h1></div>
+    <section class="card"><div class="lbl">Pick all the stores you'd go to</div>
+    <div class="opts">${Object.entries(STORES).map(([k,v])=>`<button class="tog" data-obtog="stores" data-v="${k}" aria-pressed="${OB.stores.includes(k)}">${v.name}</button>`).join('')}</div>
+    <label class="lbl" for="obOther" style="margin-top:6px">Somewhere else?<small>We're choosing which store to add next</small></label>
+    <input id="obOther" value="${esc(OB.otherStore)}" placeholder="Like Market Basket or Walmart" style="font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)">
+    <div class="lbl" style="margin-top:8px">What matters most?</div>
+    <div class="opts">${[['price','Lowest price','We compare your stores and pick the cheapest'],['time','Quickest trip','The closest store, one stop'],['both','Best of both','The cheapest store that\'s nearby']].map(([k,l,h])=>`<button class="tog big" data-obmode="${k}" aria-pressed="${OB.mode===k}">${l}<small>${h}</small></button>`).join('')}</div>
+    ${OB.stores.length?'':'<p class="small" style="margin:0;color:var(--bad)">Pick at least one store.</p>'}</section>${nav(!!OB.stores.length)}`;
+  if(s===6){ const n=OB.adults+OB.kids;
+    body=`<div><p class="sub">All set</p><h1>Your week is ready</h1></div>
+    <section class="card sum"><ul style="margin:0;padding-left:20px">
+      <li>Dinner for <b>${n} ${n===1?'person':'people'}</b>${OB.lunch?`, with leftovers for ${OB.lunch} packed lunch${OB.lunch===1?'':'es'}`:''}</li>
+      <li>Budget: <b>$${OB.budget} a week</b></li>
+      <li>${OB.alg.length||OB.algOther.length?'Allergies: <b>'+[...OB.alg.map(a=>ALLERGENS[a]),...OB.algOther.map(esc)].join(', ')+'</b>':'No allergies'}${OB.avoid.length?' · avoiding '+OB.avoid.map(esc).join(', '):''}</li>
+      <li>${OB.conds.length?'Health focus: <b>'+OB.conds.map(c=>COND[c].short).join(', ')+'</b>':'No health focus'}</li>
+      <li>Shopping at <b>${OB.stores.map(k=>STORES[k].name).join(', ')}</b> · ${{price:'lowest price',time:'quickest trip',both:'best of both'}[OB.mode]}</li></ul>
+    <p class="small" style="margin:0">You can change any of this later in <b>Me</b>.</p>
+    ${OB.otherStore.trim()?`<p class="small" style="margin:0">Want ${esc(OB.otherStore.trim())} in Tablenomics? <a style="color:var(--accent)" href="mailto:hello@tablenomics.app?subject=${encodeURIComponent('Please add '+OB.otherStore.trim())}&body=${encodeURIComponent('I shop at '+OB.otherStore.trim()+'. Town or area: ')}">Email us</a> and we'll count your vote.</p>`:''}</section>
+    <div class="nav2"><button class="btn sec" data-obgo="-1">Back</button><button class="btn pri" data-obfinish="1">Show my plan</button></div>`; }
+  return `<div class="setup">${prog}${body}${s<6?'<button class="skip" data-obskip="1">Skip setup for now</button>':''}</div>`;
+}
+function finishSetup(){
+  const base={wk:true,we:true,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}, mem=[]; let id=1;
+  for(let i=0;i<OB.adults;i++) mem.push({...base,id:id++,name:i?'Adult '+(i+1):'Me',age:'adult',lunch:i<OB.lunch});
+  for(let i=0;i<OB.kids;i++) mem.push({...base,id:id++,name:'Kid '+(i+1),age:'teen',lunch:false});
+  mem[0].allergies=[...OB.alg]; mem[0].allergyOther=[...OB.algOther]; mem[0].conds=[...OB.conds];
+  Object.assign(S,{members:mem,budget:OB.budget,avoid:[...OB.avoid],stores:[...OB.stores],mode:OB.mode,otherStore:OB.otherStore.trim(),split:null,done:{},onboarded:true});
+  applyMode(); TAB='today'; window.scrollTo(0,0); render(); toast('Here are your 7 dinners');
+}
+function obRedraw(){ render(); window.scrollTo(0,0); }
+document.addEventListener('click',e=>{
+  if(S.onboarded) return; const t=e.target.closest('button,a'); if(!t) return; const d=t.dataset;
+  if(d.obgo){ OB.step=Math.max(0,Math.min(OB_STEPS+1,OB.step+(+d.obgo))); obRedraw(); return; }
+  if(d.obskip){ S.onboarded=true; render(); return; }
+  if(d.obfinish){ finishSetup(); return; }
+  if(d.obn){ const k=d.obn; OB[k]=Math.min(+d.max,Math.max(+d.min,OB[k]+(+d.d))); OB.lunch=Math.min(OB.lunch,OB.adults); render(); return; }
+  if(d.obtog){ const a=OB[d.obtog]; OB[d.obtog]=a.includes(d.v)?a.filter(x=>x!==d.v):[...a,d.v]; render(); return; }
+  if(d.obnone){ OB.conds=[]; render(); return; }
+  if(d.obmode){ OB.mode=d.obmode; render(); return; }
+  if(d.obrm){ OB[d.obrm].splice(+d.i,1); render(); return; }
+});
+document.addEventListener('submit',e=>{ const f=e.target.closest('[data-obadd]'); if(!f) return; e.preventDefault();
+  const w=f.querySelector('input').value.trim(), k=f.dataset.obadd; if(w&&!OB[k].some(x=>x.toLowerCase()===w.toLowerCase())) OB[k].push(w); render();
+  const inp=document.querySelector(`[data-obadd="${k}"] input`); inp&&inp.focus(); });
+document.addEventListener('input',e=>{ if(e.target.id==='obBudget'){ OB.budget=+e.target.value; $('obBudgetVal').textContent='$'+OB.budget; } if(e.target.id==='obOther') OB.otherStore=e.target.value; });
+
+/* ================= App shell ================= */
+if(!S.cooked) S.cooked={};
+const TABS=['today','week','shop','insights','me','savings'];
+let TAB=TABS.includes(location.hash.slice(1))?location.hash.slice(1):'today';
+let DAYSEL=todayIdx;
+const ICON={
+ clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>',
+ people:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c0-3.6 2.9-6 6.5-6s6.5 2.4 6.5 6"/><path d="M16 4.5a3.5 3.5 0 0 1 0 7M18 14c2.2.6 3.5 2.8 3.5 6"/></svg>',
+ check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+ book:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 21V5"/></svg>',
+ flame:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c1 3.5 5 5.5 5 11a5 5 0 0 1-10 0c0-2.5 1.2-4 2.5-5.2.2 1.7 1 2.7 2 3.2C11 8.5 11.2 5 12 2z"/></svg>',
+ coin:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9"/><path d="M15 9.5c-.5-1-1.6-1.5-3-1.5-1.7 0-3 .8-3 2s1.2 1.7 3 2 3 .9 3 2.1-1.3 2-3 2c-1.5 0-2.6-.6-3-1.6M12 6v12"/></svg>',
+ bag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.2 11.2a2 2 0 0 1-2 1.8H8.2a2 2 0 0 1-2-1.8z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>',
+ lunch:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="8" width="18" height="12" rx="3"/><path d="M8 8V6a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2M3 13h18"/></svg>',
+ target:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="currentColor"/></svg>',
+ bulb:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9 18h6M10 21h4"/><path d="M12 3a6 6 0 0 0-3.5 10.9c.6.5 1 1.2 1 2.1h5c0-.9.4-1.6 1-2.1A6 6 0 0 0 12 3z"/></svg>',
+ shuffle:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 3h5v5M4 20 21 3M21 16v5h-5M15 15l6 6M4 4l5 5"/></svg>',
+ chev:'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M9 6l6 6-6 6"/></svg>'
+};
+const MONTH=dayDate(0).toLocaleDateString('en-US',{month:'long'});
+const iso=i=>{ const d=dayDate(i); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+const cookedCount=()=>DAYS.filter((d,i)=>S.cooked[iso(i)]).length;
+const greet=()=>{ const h=now.getHours(); return h<12?'Good morning':h<17?'Good afternoon':'Good evening'; };
+function ring(frac,over){ const c=2*Math.PI*18, off=c*(1-Math.min(1,frac)); return `<svg class="ring${over?' over':''}" viewBox="0 0 44 44" aria-hidden="true"><circle class="bgc" cx="22" cy="22" r="18"/><circle class="fg" cx="22" cy="22" r="18" stroke-dasharray="${c}" stroke-dashoffset="${off}" transform="rotate(-90 22 22)"/></svg>`; }
+function snapshot(){
+  const bjP=S.extra.filter(e=>e.src==='bj'&&e.pid).map(e=>e.pid);
+  const planRows=currentRows().filter(r=>!bjP.includes(r.base||r.p.id)), planTotal=planRows.reduce((s,r)=>s+r.cost,0);
+  const rows=[...planRows,...extraRows()], total=rows.reduce((s,r)=>s+r.cost,0);
+  const sums=storeSummaries(), cur=sums.find(x=>x.k===S.store), worst=Math.max(...sums.map(x=>x.total));
+  const inCart=rows.filter(r=>S.done[r.p.id]).length;
+  const out={rows,total,planRows,planTotal,sums,cur,saved:Math.max(0,worst-total),inCart}; recordWeek(out); out.month=monthStats(weekKey().slice(0,7)); return out;
+}
+
+/* ---------- Today ---------- */
+function vToday(x){
+  const i=todayIdx, r=S.plan[i], h=heads(i), lf=i===0?fridayLunch():lunchFrom(i), me=S.members[0];
+  const cooked=!!S.cooked[iso(i)], loser=S.members.find(m=>m.age==='adult'&&m.goal==='lose');
+  const tmr=S.plan[(i+1)%7];
+  const over=x.total>S.budget;
+  return `${sameWeek?'':'<div class="banner">These prices are from the Nov 13–19 sale. New deals arrive every Friday.</div>'}
+  <div><p class="sub">${greet()}${me&&me.name!=='Me'?', '+esc(me.name):''}</p><h1>${FULL[DAYS[i]]}, ${fmt(now)}</h1></div>
+  <div class="stats">
+    <button class="stat" data-go="shop">${ring(x.total/S.budget,over)}<b>$${Math.round(x.total)}</b><span>of $${S.budget} budget</span></button>
+    <button class="stat" data-go="week"><div class="flame">${ICON.flame}</div><b>${cookedCount()}</b><span>${cookedCount()===1?'dinner':'dinners'} cooked this week</span></button>
+    <button class="stat" data-go="savings"><div class="coin">${ICON.coin}</div><b>$${Math.round(Math.max(0,x.month.vsBudget))}</b><span>${x.month.shopped?'saved':'on track to save'} in ${MONTH}</span></button>
+  </div>
+  ${r?`<section class="hero" aria-label="Tonight's dinner">
+    <div class="eyebrow">Tonight</div>
+    <h2>${r.name}</h2>
+    <div class="meta"><span class="pill">${ICON.clock.replace('<svg','<svg width="18" height="18"')}${r.mins} min</span><span class="pill">${ICON.people.replace('<svg','<svg width="18" height="18"')}${h.base} at dinner${h.extra?` + ${h.extra} lunch`:''}</span></div>
+    ${platesBox(r,i)}
+    <div class="row2">
+      <button class="btn sec" data-recipe="${i}">${ICON.book}Recipe</button>
+      <button class="btn ${cooked?'done':'pri'}" data-cook="${i}" id="cookBtn">${ICON.check}${cooked?'Cooked!':'Cooked it'}</button>
+    </div></section>`:`<div class="card"><h2>No dinner fits tonight</h2><p class="sub">Loosen a food standard or remove a food you avoid in Me.</p></div>`}
+  <button class="tile" data-go="week"><div class="ic warm">${ICON.lunch}</div><div><b>${lf?'Lunch: leftover '+lf.name.toLowerCase():'No packed lunch today'}</b><span>${lf?'Packed from last night\'s dinner':'Turn on "Packs lunch" in Me to plan leftovers'}</span></div><span class="chev">${ICON.chev}</span></button>
+  ${tmr?`<button class="tile" data-day="${(i+1)%7}"><div class="ic">${ICON.clock}</div><div><b>Tomorrow: ${tmr.name}</b><span>${tmr.mins} minutes</span></div><span class="chev">${ICON.chev}</span></button>`:''}
+  <button class="tile" data-go="shop"><div class="ic">${ICON.bag}</div><div style="flex:1;min-width:0"><b>${x.inCart===x.rows.length?'Shopping done':'Shopping at '+STORES[S.store].name}</b><span>${x.inCart} of ${x.rows.length} items in your cart</span><div class="bar" style="margin-top:6px"><i style="width:${x.rows.length?x.inCart/x.rows.length*100:0}%"></i></div></div><span class="chev">${ICON.chev}</span></button>
+  ${loser?`<button class="tile" data-go="me"><div class="ic warm">${ICON.target}</div><div style="flex:1;min-width:0"><b>${esc(loser.name==='Me'?'Your':loser.name+"'s")} goal: ${loser.lbs} lbs in ${loser.weeks} weeks</b><span>${goalLine(loser)}</span>${goalBar(loser)}</div><span class="chev">${ICON.chev}</span></button>`:''}
+  <button class="tile" data-go="insights"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>See how we picked your store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>`;
+}
+function goalLine(m){ const sw=parseFloat(m.startW), cw=parseFloat(m.curW); if(!sw||!cw) return 'Add your weight on Fridays to see progress'; const lost=Math.round((sw-cw)*10)/10; return `${lost} of ${m.lbs} lbs lost`; }
+function goalBar(m){ const sw=parseFloat(m.startW), cw=parseFloat(m.curW); const f=(sw&&cw)?Math.max(0,Math.min(1,(sw-cw)/m.lbs)):0; return `<div class="bar warm" style="margin-top:6px"><i style="width:${f*100}%"></i></div>`; }
+
+/* ---------- Week ---------- */
+function vWeek(){
+  const i=DAYSEL, r=S.plan[i], h=heads(i), lf=i===0?null:lunchFrom(i), cooked=!!S.cooked[iso(i)];
+  return `<div><p class="sub">${FULL.Fri} ${fmt(dayDate(0))} – ${FULL.Thu} ${fmt(dayDate(6))}</p><h1>Your week</h1></div>
+  <div class="days" role="group" aria-label="Pick a day">${DAYS.map((d,k)=>`<button class="day" data-day="${k}" aria-pressed="${k===i}"><span>${d}</span><b>${dayDate(k).getDate()}</b><i class="dot ${S.cooked[iso(k)]?'on':(k===todayIdx&&sameWeek?'today':'')}"></i></button>`).join('')}</div>
+  ${r?`<section class="card">
+    <div class="eyebrow">${i===todayIdx&&sameWeek?'Tonight':FULL[DAYS[i]]}</div>
+    <h2 style="font-size:24px">${r.name}</h2>
+    <div class="meta"><span class="pill">${r.mins} min</span><span class="pill">${h.base} at dinner${h.extra?` + ${h.extra} lunch`:''}</span>${i<3?`<span class="pill">${r.stretch}</span>`:''}</div>
+    ${lf?`<div class="small"><b style="color:var(--warm)">Lunch:</b> leftover ${lf.name.toLowerCase()}</div>`:''}
+    ${platesBox(r,i)}
+    <div class="row2"><button class="btn pri" data-recipe="${i}">${ICON.book}Recipe</button><button class="btn sec" data-swap="${i}">${ICON.shuffle}Change</button></div>
+    <button class="btn ${cooked?'done':'sec'}" data-cook="${i}">${ICON.check}${cooked?'Cooked!':'Mark as cooked'}</button>
+    ${starBtn(r)}
+  </section>`:'<div class="card"><h2>Nothing fits this day</h2><p class="sub">Remove a food you avoid in Me.</p></div>'}
+  <section class="card"><h2>All 7 dinners</h2><div class="week">${S.plan.map((p,k)=>`<button class="wrow${k===todayIdx&&sameWeek?' today':''}" data-day="${k}"><span class="d">${DAYS[k]}<small>${fmt(dayDate(k))}</small></span><span class="t">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}</span><span class="ck">${S.cooked[iso(k)]?ICON.check.replace('<svg','<svg width="22" height="22"'):''}</span></button>`).join('')}</div>
+  <button class="btn sec" id="regen">${ICON.shuffle}Show me different dinners</button></section>`;
+}
+
+/* ---------- Shop ---------- */
+function vShop(x){
+  const cur=x.cur, sums=x.sums, cheapest=[...sums].sort((a,b)=>a.total-b.total)[0], closest=[...sums].sort((a,b)=>a.mins-b.mins)[0];
+  const why = S.mode==='price' ? 'Lowest total this week.' : S.mode==='time' ? 'Closest store, one stop.' : S.mode==='both' ? (cur.mins<=S.maxMin?`Lowest total within ${S.maxMin} minutes.`:'Nothing is that close, so this is the closest store.') : 'You picked this store.';
+  const vs = cur.k!==cheapest.k ? `${STORES[cheapest.k].name} would save ${money(cur.total-cheapest.total)} but is about ${cheapest.mins} min away.` : (cur.k!==closest.k ? `${STORES[closest.k].name} is closer (about ${closest.mins} min) but costs ${money(closest.total-cur.total)} more.` : '');
+  const sp = S.mode==='price' ? splitPlan() : {other:null,save:0};
+  const splitHtml = (S.split && sp.other===S.split) ? `<div class="split"><div><b>Two stops:</b> ${STORES[S.store].name} + ${STORES[S.split].name}, saving ${money(sp.save)}.</div><button class="btn sec" data-split="">Go back to one store</button></div>`
+    : (sp.other && sp.save>=5) ? `<div class="split"><div><b>Worth a second stop?</b> ${(n=>n+(n===1?' item':' items'))(sp.rows.filter(r=>r.store===sp.other).length)} at ${STORES[sp.other].name} saves another ${money(sp.save)}.</div><div class="row2"><button class="btn pri" data-split="${sp.other}">Split my list</button><button class="btn sec" data-split="">Keep one store</button></div></div>` : '';
+  let last=null;
+  const unpriced=x.rows.filter(r=>r.p.noPrice).length;
+  const items=x.rows.map(r=>{ const id=r.p.id, done=!!S.done[id]; const g=r.p.bj?BJ.full:r.extra?ALEXA_CAT:S.split?STORES[r.store].name:r.p.cat; const head=g!==last?`<div class="grp">${g}</div>`:''; last=g;
+    return head+`<div class="item${done?' done':''}"><input type="checkbox" id="c-${id}" data-done="${id}" ${done?'checked':''} aria-label="${esc(r.p.name)} is in my cart"><label for="c-${id}"><div class="nm">${short(r.p.name)}</div><div class="q">Buy ${r.qty} · ${r.p.noPrice?'price not loaded':money(r.cost)}${r.p.est?'<span class="est">est.</span>':''}${r.p.deal?' · sale '+r.p.deal:''}${r.extra?`<span class="atag">${r.p.src2==='mine'?'My items':r.p.src2==='bj'?'Bulk':'Alexa'}</span>`:''}${r.yours?'<span class="yb">Your brand</span>':''}</div>${r.extra&&!r.p.noPrice&&!r.p.bj?`<div class="q">You asked for ${esc(r.p.alexa)}</div>`:''}${allergyNote(r.p)}</label><span class="acts"><a href="${r.p.bj?BJ.find(r.p.name.replace(/,.*$/,'')):findUrl(r.p,r.store)}" target="_blank" rel="noopener">Find</a>${r.extra?`<button class="xrm" data-xrm="${id}" aria-label="Remove ${esc(r.p.alexa)}">✕</button>`:''}</span></div>`; }).join('');
+  const chip=(v,p)=>S.avoid.some(w=>pat(w).test(p.name))?'<span class="chip bad">You avoid this</span>':v==='pass'||v==='flag'?'<span class="chip good">Good choice</span>':v==='fail'?'<span class="chip bad">Skip</span>':'<span class="chip unk">Not checked</span>';
+  const dealItems=S.store==='ss'?P.filter(p=>p.src!=='staple'):Object.keys(OV[S.store]).map(id=>itemAt(S.store,id));
+  return `<div><p class="sub">What matters most this week?</p><h1>Shop</h1></div>
+  <div class="seg" role="group" aria-label="Shopping priority">
+    <button data-mode="price" aria-pressed="${S.mode==='price'}">Lowest price</button>
+    <button data-mode="time" aria-pressed="${S.mode==='time'}">Quickest trip</button>
+    <button data-mode="both" aria-pressed="${S.mode==='both'}">Best of both</button></div>
+  <section class="card reco"><div class="eyebrow">${S.mode==='custom'?'Your store':'Our pick'}</div>
+    <div class="big">${STORES[S.store].name} · ${money(x.total)}</div>
+    <p class="sub">About ${cur.mins} min away. ${why}${vs?' '+vs:''}</p>
+    <div class="bar"><i style="width:${Math.min(100,x.total/S.budget*100)}%"></i></div>
+    <p class="small">${x.total<=S.budget?money(S.budget-x.total)+' under your '+money(S.budget)+' budget':money(x.total-S.budget)+' over your budget'}${unpriced?` · ${unpriced} Alexa item${unpriced===1?'':'s'} not priced yet`:''}</p></section>
+  ${splitHtml}
+  <details class="more mine"${MINE_SHOP?' open':''}><summary>Add from My items${needCount()?` <span class="small">${needCount()} on your list</span>`:S.mine.length?` <span class="small">${S.mine.length} saved</span>`:''}</summary><div class="in">
+    ${S.mine.length?mineGroups('all'):'<p class="small">You haven\'t saved any items yet.</p>'}
+    <button class="btn sec" data-go="me" style="width:100%;margin-top:10px">Manage My items</button></div></details>
+  <section class="card"><div class="ctl"><h2>Your list</h2><span class="small">${x.inCart} of ${x.rows.length} in cart</span></div>
+    <div class="bar"><i style="width:${x.rows.length?x.inCart/x.rows.length*100:0}%"></i></div>
+    <p class="small">Tap <b>Find</b> to open the item on ${S.split?'that store\'s':STORES[S.store].name+'\'s'} site, add it to your cart there, then check it off. Check out on the store's site and choose a pickup time.</p>
+    <div class="items">${items}</div>
+    <div class="row2"><button class="btn pri" id="copy">Copy list</button><a class="btn sec" href="${STORES[S.store].home}" target="_blank" rel="noopener">Open ${STORES[S.store].name}</a></div></section>
+  ${doneCard(x)}
+  <details class="more"><summary>Compare stores</summary><div class="in cmp">
+    ${sums.map(t=>`<button class="r" data-store="${t.k}" aria-pressed="${t.k===S.store}"><span><b>${STORES[t.k].name}</b>${t.k===cheapest.k?'<span class="tag">Lowest</span>':''}${t.k===closest.k?'<span class="tag">Closest</span>':''}<br><span class="small">About ${t.mins} min${t.est?` · ${t.est} est.`:''}</span></span><b class="p">${money(t.total)}</b></button>`).join('')}
+    <div class="ctl"><div class="lbl">"Nearby" means within<small>Used by Best of both</small></div><div class="stepper"><button data-k="maxMin" data-d="-5" aria-label="Shorter drive">−</button><output>${S.maxMin} min</output><button data-k="maxMin" data-d="5" aria-label="Longer drive">+</button></div></div>
+    <p class="small">Drive times are rough estimates for northern Rhode Island. ${STORES[S.store].name}: ${STORES[S.store].when}.</p></div></details>
+  <details class="more"><summary>Deals and prices at ${STORES[S.store].name}</summary><div class="in">
+    ${S.store==='ss'?'':`<p class="small">Everyday prices. Weekly ads for this store aren't loaded yet.</p>`}
+    ${dealItems.map(p=>{ const j=judge(p,S.rules); return `<div class="deal"><div><b>${short(p.name)}</b><div>${chip(j.v,p)} <span class="small">${j.v==='fail'?j.why[0]:''}${p.src==='lock'?' Locked to Dec 3.':''}${p.exp?' Coupon ends '+p.exp+'.':''}</span></div></div><div class="p">${p.deal||money(p.price)}</div></div>`; }).join('')}
+  </div></details>`;
+}
+
+/* ---------- Insights ---------- */
+function vInsights(x){ return `<div><p class="sub">Your insights</p><h1>Why we planned it this way</h1></div><div class="ins">${insights(x.planRows,x.planTotal)}${insightsHealth()}${insightsMoney(x)}</div>`; }
+function insightsHealth(){
+  const people=S.members.filter(m=>(m.conds||[]).length); const blocked=R.filter(r=>ok(r)&&!allergyBlock(r,S.store)&&healthBlock(r));
+  const HA=householdAllergies(), CA=customAllergies(); const algBlocked=R.filter(r=>ok(r)&&allergyBlock(r,S.store));
+  const items=[];
+  if(Object.keys(HA).length||Object.keys(CA).length){ items.push(`<b>Allergies:</b> ${[...Object.entries(HA).map(([a,w])=>`${ALLERGENS[a]} (${w.map(esc).join(', ')})`),...Object.entries(CA).map(([a,w])=>`${esc(a)} (${w.map(esc).join(', ')})`)].join('; ')}. Dinners with these are left out for everyone, and packaged items that contain them are marked on your list.`); algBlocked.slice(0,4).forEach(r=>items.push(`Left out <b>${r.name}</b>: ${allergyBlock(r,S.store)}.`)); }
+  if(!people.length) items.push('Nobody has a health focus yet. Add one for a person in Me, like blood pressure or diabetes.');
+  people.forEach(m=>{ const L=limits(m); items.push(`<b>${esc(m.name)}</b>: ${(m.conds).map(c=>COND[c].label.toLowerCase()).join(', ')}.${Object.keys(L).length?' Dinner limits: '+Object.keys(L).map(k=>`${NLAB[k][0].toLowerCase()} ${L[k].toLocaleString()} ${NLAB[k][1]}`).join(', ')+'.':''}`); });
+  if(people.some(m=>Object.keys(limits(m)).length)) items.push('Daily limits are split so dinner gets about a third of the day. Carb limits are already per meal.');
+  const adjLines=[]; S.plan.forEach((r,i)=>{ if(!r) return; diners(i).concat(lunchers(i)).forEach(m=>{ const a=adjust(r,m); if(a.notes.length) adjLines.push(`${DAYS[i]}, <b>${esc(m.name)}</b>: ${a.notes.join(', ')} so ${r.name.toLowerCase()} stays within ${m.name==='Me'?'your':'their'} limits.`); }); });
+  const uniq=[...new Set(adjLines)]; if(uniq.length){ items.push('Instead of dropping a family dinner, we adjust one person\'s plate when we can:'); uniq.slice(0,5).forEach(x=>items.push(x)); }
+  blocked.slice(0,4).forEach(r=>items.push(`Left out <b>${r.name}</b>: ${healthBlock(r)}.`));
+  if(people.length) items.push('Nutrient numbers are estimates from average ingredient values, not lab-exact. Follow your care team\'s advice.');
+  return `<div><h3><i aria-hidden="true">8</i>Allergies and health benchmarks</h3><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`; }
+function insightsMoney(x){ const m=x.month;
+  return `<div><h3><i aria-hidden="true">9</i>Money this month</h3><ul><li>${MONTH}: ${money(Math.max(0,m.vsBudget))} under your budgets across ${m.W.length} week${m.W.length===1?'':'s'}.</li><li>Choosing this store saved ${money(m.vsStore)} compared with the priciest store.</li>${m.sale?`<li>Sale and locked-in prices saved about ${money(m.sale)}.</li>`:''}<li><button class="btn sec" data-go="savings" style="width:100%">See my savings</button></li></ul></div>`; }
+function doneCard(x){ const w=S.log[weekKey()]||{};
+  return `<section class="card"><h2>${w.shopped?'Shopping logged':'Done shopping?'}</h2>
+    <p class="small">${w.shopped?`Logged for the week of ${fmt(dayDate(0))}. Change the amount if your receipt was different.`:'Log your trip to track how much you save each month.'}</p>
+    <div class="ctl"><label class="lbl" for="actual">What you spent<small>Leave blank to use the plan total (${money(x.total)})</small></label>
+      <input id="actual" type="number" inputmode="decimal" placeholder="${x.total.toFixed(2)}" value="${w.actual??''}" style="width:130px;font:inherit;font-size:20px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></div>
+    ${w.shopped?'':`<button class="btn pri" data-shopped="1">${ICON.check}I'm done shopping</button>`}</section>`; }
+function vSavings(x){ const ym=weekKey().slice(0,7), m=x.month;
+  const weeks=m.W.map(([k,w])=>{ const sp=(w.actual!=null&&w.actual!=='')?+w.actual:w.planned; const d=new Date(k+'T12:00');
+    return `<div class="wrow" style="cursor:default"><span class="d">${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}<small>${STORES[w.store]?.name||''}</small></span><span class="t">${money(sp)} of ${money(w.budget)}<br><span class="small">${w.shopped?(w.actual!=null&&w.actual!==''?'From your receipt':'Logged at the plan total'):'Planned, not logged yet'}</span></span><span class="ck" style="color:${sp<=w.budget?'var(--accent)':'var(--bad)'};font-weight:700">${sp<=w.budget?'+'+money(w.budget-sp):'−'+money(sp-w.budget)}</span></div>`; }).join('');
+  return `<div><p class="sub">Your savings</p><h1>${MONTH}</h1></div>
+  <section class="hero"><div class="eyebrow">${m.shopped?'Saved so far':'On track to save'}</div><h2 style="font-size:44px">${money(Math.max(0,m.vsBudget))}</h2><p style="margin:0">under your grocery budget this month${m.shopped?`, on budget ${m.onBudget} of ${m.shopped} logged week${m.shopped===1?'':'s'}`:''}.</p></section>
+  <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
+    <div class="stat"><div class="coin">${ICON.bag}</div><b>${money(m.vsStore)}</b><span>saved by choosing your store over the priciest one</span></div>
+    <div class="stat"><div class="flame">${ICON.coin}</div><b>${money(m.sale)}</b><span>saved from sales and locked-in prices</span></div></div>
+  <section class="card"><h2>Week by week</h2><div class="week">${weeks||'<p class="small">No weeks yet.</p>'}</div>
+    <p class="small">"Saved" means your budget minus what you spent. Log each trip in Shop, and add your receipt total if it was different. This prototype only has this week; past weeks fill in as you use it.</p></section>
+  <button class="btn sec" data-go="shop">Log this week's shopping</button>`; }
+
+/* ---------- Me ---------- */
+function vMe(){
+  return `<div><p class="sub">Your household and food standards</p><h1>Me</h1></div>
+  ${vMine()}
+  ${vRot()}
+  <section class="card"><h2>Who's eating</h2><p class="small">Everyone eats the same dinner, with portions sized for each person.</p>
+    ${S.members.map(memberHtml).join('')}
+    <button class="btn sec" id="addMem">Add a person</button></section>
+  <section class="card"><div class="ctl"><div class="lbl">Weekly budget</div><div class="stepper"><button data-k="budget" data-d="-10" aria-label="Lower budget">−</button><output>$${S.budget}</output><button data-k="budget" data-d="10" aria-label="Raise budget">+</button></div></div></section>
+  <section class="card"><h2>My food standards</h2>
+    <div class="ctl"><div class="lbl">Most sodium<small>per serving</small></div><div class="stepper"><button data-k="na" data-d="-50" aria-label="Lower sodium limit">−</button><output>${S.rules.na} mg</output><button data-k="na" data-d="50" aria-label="Raise sodium limit">+</button></div></div>
+    <div class="ctl"><div class="lbl">Most added sugar<small>per serving</small></div><div class="stepper"><button data-k="sug" data-d="-1" aria-label="Lower sugar limit">−</button><output>${S.rules.sug} g</output><button data-k="sug" data-d="1" aria-label="Raise sugar limit">+</button></div></div>
+    ${[['pm','Skip bacon, hot dogs and deli meats'],['flour','Skip breads and pasta made mostly with white flour'],['sug3','Skip foods with sugar near the top of the ingredients'],['hfcs','Skip high-fructose corn syrup'],['trans','Skip trans fats']].map(([k,t])=>`<label class="sw" for="r-${k}">${t}<input type="checkbox" id="r-${k}" data-rule="${k}" ${S.rules[k]!==false?'checked':''}></label>`).join('')}
+    <label class="sw" for="o-cal">Show calories on each plate<input type="checkbox" id="o-cal" data-opt="cal" ${S.cal?'checked':''}></label></section>
+  <section class="card"><h2>Foods to avoid</h2><p class="small">Dinners with these come off your plan. Try "shellfish", "pork" or "dairy".</p>
+    <div class="chips">${S.avoid.map((w,i)=>`<button data-rm="avoid" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')||'<span class="small">Nothing yet.</span>'}</div>
+    <form class="add" data-add="avoid"><input placeholder="Add a food to avoid" aria-label="Food to avoid"><button>Add</button></form></section>
+  <section class="card"><h2>Foods I like</h2><p class="small">We'll pick dinners with these more often.</p>
+    <div class="chips">${S.like.map((w,i)=>`<button data-rm="like" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')||'<span class="small">Nothing yet.</span>'}</div>
+    <form class="add" data-add="like"><input placeholder="Add a food you like" aria-label="Food you like"><button>Add</button></form></section>
+  <button class="btn sec" data-redo="1">Answer the setup questions again</button>
+  <p class="small" style="text-align:center">Your settings are saved on this device only. Tablenomics does not collect your data.</p><p class="small" style="text-align:center">Tablenomics gives general meal-planning information, not medical advice. Follow your doctor's or dietitian's guidance.</p><p class="small" style="text-align:center"><a href="privacy.html" style="color:var(--accent)">Privacy policy</a> · <a href="mailto:hello@tablenomics.app" style="color:var(--accent)">hello@tablenomics.app</a></p>`;
+}
+function memberHtml(m){ const pace=m.lbs/m.weeks;
+  return `<div class="mem" data-mid="${m.id}">
+    <div class="mrow"><input type="text" value="${esc(m.name)}" data-f="name" aria-label="Name">
+      <select data-f="age" aria-label="Age group"><option value="adult"${m.age==='adult'?' selected':''}>Adult</option><option value="teen"${m.age==='teen'?' selected':''}>Teen or child</option></select></div>
+    <div class="mrow"><button class="tog" data-t="wk" aria-pressed="${m.wk}">Home Mon–Thu</button><button class="tog" data-t="we" aria-pressed="${m.we}">Home Fri–Sun</button><button class="tog" data-t="lunch" aria-pressed="${m.lunch}">Packs lunch</button></div>
+    ${m.age==='adult'?`<select data-f="goal" aria-label="Goal" style="font:inherit;font-size:16px;padding:9px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:fit-content"><option value="maintain"${m.goal==='maintain'?' selected':''}>Goal: eat healthy</option><option value="lose"${m.goal==='lose'?' selected':''}>Goal: lose weight</option></select>`:'<p class="small">Teens and kids always get full portions for growing.</p>'}
+    ${m.age==='adult'&&m.goal==='lose'?`<div class="goal">
+      <div class="ctl"><div class="lbl">Pounds to lose</div><div class="stepper"><button data-g="lbs" data-d="-1" aria-label="Fewer pounds">−</button><output>${m.lbs} lb</output><button data-g="lbs" data-d="1" aria-label="More pounds">+</button></div></div>
+      <div class="ctl"><div class="lbl">In how many weeks<small>About ${pace.toFixed(1)} lbs a week</small></div><div class="stepper"><button data-g="weeks" data-d="-1" aria-label="Fewer weeks">−</button><output>${m.weeks} wk</output><button data-g="weeks" data-d="1" aria-label="More weeks">+</button></div></div>
+      <div class="wt"><label>Starting weight<input type="number" inputmode="decimal" data-f="startW" value="${esc(String(m.startW))}" placeholder="lbs"></label><label>This week<input type="number" inputmode="decimal" data-f="curW" value="${esc(String(m.curW))}" placeholder="lbs"></label></div>
+      <div class="small">${progress(m)}</div>
+      <p class="small">Smaller rice, pasta and potato portions, a little less protein and oil, and extra vegetables. Check with your doctor before starting a weight-loss plan.</p></div>`:''}
+    <div class="lbl" style="margin-top:4px">Health focus</div>
+    <div class="mrow">${Object.entries(COND).map(([c,v])=>`<button class="tog" data-cond="${c}" aria-pressed="${(m.conds||[]).includes(c)}">${v.label}</button>`).join('')}</div>
+    ${(m.conds||[]).map(c=>`<div class="goal"><b>${COND[c].label}</b>${COND[c].bench.map(([k,lab,def,mn,mx,st,u])=>{ const v=(m.bench&&m.bench[c+'.'+k]!=null)?m.bench[c+'.'+k]:def; return `<div class="ctl"><div class="lbl">${lab}<small>${v?`About ${((COND[c].perMeal||[]).includes(k)?v:Math.round(v/3)).toLocaleString()} ${u} at dinner`:'Track only'}</small></div><div class="stepper"><button data-b="${c}.${k}" data-d="-${st}" data-min="${mn}" data-max="${mx}" data-def="${def}" aria-label="Lower ${lab}">−</button><output>${v?v.toLocaleString()+' '+u:'Not set'}</output><button data-b="${c}.${k}" data-d="${st}" data-min="${mn}" data-max="${mx}" data-def="${def}" aria-label="Raise ${lab}">+</button></div></div>`; }).join('')}<p class="small">${COND[c].note}</p></div>`).join('')}
+    <div class="lbl" style="margin-top:4px">Food allergies</div>
+    <div class="mrow">${Object.entries(ALLERGENS).map(([a,v])=>`<button class="tog alg" data-alg="${a}" aria-pressed="${(m.allergies||[]).includes(a)}">${v}</button>`).join('')}</div>
+    ${(m.allergyOther||[]).length?`<div class="chips">${m.allergyOther.map((w,i)=>`<button data-algrm="${i}" aria-label="Remove ${esc(w)} allergy">${esc(w)}</button>`).join('')}</div>`:''}
+    <form class="add" data-algadd="1"><input placeholder="Other allergy, like kiwi" aria-label="Other allergy for ${esc(m.name)}"><button>Add</button></form>
+    ${(m.allergies||[]).length||(m.allergyOther||[]).length?`<p class="small">Dinners with these are left out for the whole family to avoid cross-contact. Always read the package label, because ingredients can change.</p>`:''}
+    ${S.members.length>1?`<button class="rm" data-del="${m.id}">Remove ${esc(m.name)}</button>`:''}</div>`; }
+function progress(m){
+  const sw=parseFloat(m.startW), cw=parseFloat(m.curW); if(!sw||!cw) return 'Enter your starting and current weight to track progress. Weigh in on Fridays.';
+  const lost=Math.round((sw-cw)*10)/10, wks=Math.max(0,(Date.now()-new Date(m.start))/6048e5), expect=m.lbs/m.weeks*wks, pace=wks>=1?lost/wks:null;
+  let msg = lost>=expect-0.5 ? 'On track. Nice work!' : 'A little behind. Small portion tweaks can help.';
+  if(pace!==null && pace>2) msg='Losing faster than 2 lbs a week. Add a little more food back.';
+  if(wks>=3 && lost<=0) msg='No change in 3 weeks. Try smaller starch portions, or talk with your doctor.';
+  return `<b style="color:var(--ink)">${lost} of ${m.lbs} lbs lost.</b> ${msg}`;
+}
+
+/* ---------- Recipe sheet ---------- */
+function openRecipe(i){
+  const r=S.plan[i]; if(!r) return; const h=HOW[r.id]||{pantry:'',steps:[]}; const n=heads(i).base+heads(i).extra;
+  $('sheet').innerHTML=`<div class="grab"></div><div class="eyebrow">${FULL[DAYS[i]]} · ${r.mins} min · ${n} servings</div><h2 id="sheetTitle">${r.name}</h2>
+    ${Object.keys(householdAllergies()).length||Object.keys(customAllergies()).length?`<p class="small" style="margin:8px 0 0"><b style="color:var(--ink)">Allergy check:</b> no ${[...Object.keys(householdAllergies()).map(a=>ALLERGENS[a].toLowerCase()),...Object.keys(customAllergies())].join(', ')} in this recipe's ingredients. Check each package label too.</p>`:''}
+    <h4>Plates</h4><div class="card" style="box-shadow:none;padding:0">${platesBox(r,i)}</div>
+    <h4>You need</h4><ul>${ingr(r,i).map(t=>`<li>${t}</li>`).join('')}<li>From your pantry: ${h.pantry}</li></ul>
+    <h4>Steps</h4><ol>${h.steps.map(t=>`<li>${t}</li>`).join('')}</ol>
+    ${starBtn(r)}
+    <div class="row2" style="margin-top:18px"><button class="btn ${S.cooked[iso(i)]?'done':'pri'}" data-cook="${i}">${ICON.check}${S.cooked[iso(i)]?'Cooked!':'We cooked it'}</button><button class="btn sec" id="closeSheet">Close</button></div>`;
+  $('scrim').hidden=false; $('sheet').scrollTop=0; setTimeout(()=>$('sheet').focus({preventScroll:true}),50);
+}
+function closeSheet(){ $('scrim').hidden=true; }
+
+/* ---------- Render ---------- */
+function render(){
+  save();
+  document.querySelector('nav.tabs').hidden=!S.onboarded;
+  $('wkChip').hidden=!S.onboarded;
+  if(!S.onboarded){ $('view').innerHTML=`<div class="view">${vSetup()}</div>`; return; }
+  $('wkChip').textContent=`${fmt(dayDate(0))} – ${fmt(dayDate(6))}`;
+  const x=snapshot();
+  const left=x.rows.length-x.inCart; const b=$('shopBadge'); b.hidden=!left; b.textContent=left;
+  document.querySelectorAll('nav.tabs [data-tab]').forEach(t=>{ if(t.dataset.tab===(TAB==='savings'?'today':TAB)) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
+  const html={today:vToday,week:vWeek,shop:vShop,insights:vInsights,me:vMe,savings:vSavings}[TAB](x);
+  $('view').innerHTML=`<div class="view">${html}</div>`;
+  if(TAB==='week'){ const sel=document.querySelector('.day[aria-pressed="true"]'); sel&&sel.scrollIntoView({block:'nearest',inline:'center'}); }
+  if(!$('scrim').hidden){ const m=$('sheet').querySelector('[data-cook]'); if(m) openRecipe(+m.dataset.cook); }
+}
+function go(tab){ TAB=tab; try{ history.replaceState(null,'','#'+tab); }catch(e){ location.hash=tab; } window.scrollTo(0,0); render(); }
+window.addEventListener('hashchange',()=>{ const t=location.hash.slice(1); if(TABS.includes(t)&&t!==TAB){ TAB=t; render(); } });
+
+/* ---------- Events ---------- */
+const LIM={maxMin:[5,30],budget:[50,400],na:[100,1200],sug:[0,20]};
+const memOf=el=>{ const box=el.closest('[data-mid]'); return box&&S.members.find(m=>m.id==box.dataset.mid); };
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.hidden=false; clearTimeout(t._h); t._h=setTimeout(()=>t.hidden=true,2400); }
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a'); if(!t) return;
+  const d=t.dataset;
+  if(t.closest('nav.tabs')&&d.tab){ go(d.tab); return; }
+  if(d.go){ go(d.go); return; }
+  if(d.redo){ OB=obFresh(); S.onboarded=false; window.scrollTo(0,0); render(); return; }
+  if(d.day!==undefined){ DAYSEL=+d.day; if(TAB!=='week') go('week'); else render(); return; }
+  if(d.recipe!==undefined){ openRecipe(+d.recipe); return; }
+  if(t.id==='closeSheet'){ closeSheet(); return; }
+  if(d.cook!==undefined){ const k=iso(+d.cook); if(S.cooked[k]) delete S.cooked[k]; else { S.cooked[k]=1; const n=cookedCount(); toast(n===1?'First home-cooked dinner this week!':`Nice! ${n} home-cooked dinners this week`); } render(); const b=document.querySelector(`[data-cook="${d.cook}"]`); b&&b.classList.add('pop'); return; }
+  if(d.swap!==undefined){ const pool=R.filter(okHere); if(!pool.length) return; const i=+d.swap; S.plan[i]=pool[(pool.indexOf(S.plan[i])+1)%pool.length]; render(); return; }
+  if(t.id==='regen'){ S.seed=Math.floor(Math.random()*9999)+1; buildPlan(); render(); toast('Here are some new dinners'); return; }
+  if(d.mode){ S.mode=d.mode; applyMode(); render(); toast('Shopping at '+STORES[S.store].name); return; }
+  if(d.store){ S.store=d.store; S.mode='custom'; S.split=null; buildPlan(); render(); toast('Shopping at '+STORES[S.store].name); return; }
+  if(d.shopped){ const bought=S.extra.filter(e=>S.done[e.id]); bought.forEach(e=>delete S.done[e.id]); S.extra=S.extra.filter(e=>!bought.includes(e)); const w=S.log[weekKey()]; w.shopped=true; const v=$('actual').value; if(v!=='') w.actual=+v; const sp=w.actual!=null?w.actual:w.planned; render(); toast(sp<=w.budget?`Logged! ${money(w.budget-sp)} under budget this week`:'Logged. A little over budget this week'); return; }
+  if(d.split!==undefined){ S.split=d.split||null; render(); return; }
+  if(t.id==='copy'){ const txt='Shopping list\n'+snapshot().rows.map(r=>`- ${r.extra&&r.p.noPrice?r.p.name:short(r.p.name)} (${r.qty})${r.p.bj?' @ '+BJ.name:S.split&&!r.extra?' @ '+STORES[r.store].name:''}`).join('\n');
+    navigator.clipboard.writeText(txt).then(()=>toast('List copied')).catch(()=>{ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); toast('List copied');}catch(err){toast('Select and copy the list by hand');} ta.remove(); }); return; }
+  if(t.id==='alexaAdd'){ const txt=$('alexaTxt').value; S.alexaMsg=addAlexa(txt); ALEXA_OPEN=true; render(); const a=S.alexaMsg.added.length; toast(a?`Added ${a} item${a===1?'':'s'} from Alexa`:S.alexaMsg.count?'Nothing new to add':'Paste or type your items first'); return; }
+  if(t.id==='alexaClear'){ S.extra.forEach(e=>delete S.done[e.id]); S.extra=[]; S.alexaMsg=null; render(); toast('Extra items removed'); return; }
+  if(d.mview){ MINE_VIEW=d.mview; render(); return; }
+  if(d.mlist){ const m=S.mine.find(x=>x.id===d.mlist); if(!m) return; MINE_SHOP=TAB==='shop'; const on=!mineOnList(m); if(on) putOnList(m); else takeOffList(m); render(); toast(on?`${mineLabel(m)} added to your list`:`${m.name} taken off your list`); return; }
+  if(d.mstat){ const m=S.mine.find(x=>x.id===d.mstat); if(!m) return; MINE_SHOP=TAB==='shop'; const was=m.status; setStatus(m,d.v); render(); if(d.v!=='have'&&was==='have') toast(`${mineLabel(m)} added to your list`); else if(d.v==='have'&&was!=='have') toast(`${m.name} taken off your list`); return; }
+  if(d.rot){ const r=R.find(x=>x.id===d.rot); toggleRot(d.rot); if(S.mode!=='custom') applyMode(); else buildPlan(); const sheetOpen=!$('scrim').hidden; render(); if(sheetOpen){ const k=S.plan.indexOf(r); if(k>=0) openRecipe(k); else closeSheet(); } toast(inRot(d.rot)?`${r.name} is in your weekly rotation`:'Taken out of your rotation'); return; }
+  if(d.medit){ MINE_EDIT=d.medit; render(); const f=$('mineForm'); if(f){ f.scrollIntoView({block:'center'}); f.querySelector('input').focus(); } return; }
+  if(d.mdel){ const m=S.mine.find(x=>x.id===d.mdel); if(!m) return; takeOffList(m); S.mine=S.mine.filter(x=>x.id!==m.id); if(MINE_EDIT===m.id) MINE_EDIT=null; render(); toast(`${m.name} deleted`); return; }
+  if(t.id==='mineCancel'){ MINE_EDIT=null; render(); return; }
+  if(d.bjbuy){ const b=bulkItems().find(x=>x.id===d.bjbuy); if(!b) return; BULK_SHOP=true; BULK_OPEN[b.id]=true;
+    if(onBj(b)){ S.extra.filter(e=>e.bulkId===b.id).forEach(e=>delete S.done[e.id]); S.extra=S.extra.filter(e=>e.bulkId!==b.id); render(); toast('Taken off your BJ\'s list'); return; }
+    const c=bulkCalc(b); S.extra.push({id:'x'+Date.now().toString(36),src:'bj',bulkId:b.id,name:b.bjName||b.name,cost:c.pay,pid:b.pid||null,qty:1});
+    render(); toast(b.pid&&!b.mine&&!b.custom&&needs()[b.pid]?`Added to BJ's. We took ${b.name.toLowerCase()} off your ${STORES[S.store].name} list`:`${b.name} added to your list at BJ's`); return; }
+  if(d.bkdel){ S.bulk.custom=S.bulk.custom.filter(c=>c.id!==d.bkdel); delete S.bulk.edit[d.bkdel]; render(); return; }
+  if(d.bkreset){ delete S.bulk.edit[d.bkreset]; render(); return; }
+  if(d.xrm){ S.extra=S.extra.filter(e=>e.id!==d.xrm); delete S.done[d.xrm]; render(); return; }
+  if(t.id==='addMem'){ const id=Math.max(0,...S.members.map(m=>m.id))+1; S.members.push({id,name:'Person '+id,age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}); render(); return; }
+  if(d.k){ const k=d.k, dd=+d.d, L=LIM[k];
+    if(k==='na'||k==='sug'){ S.rules[k]=Math.min(L[1],Math.max(L[0],S.rules[k]+dd)); if(S.mode!=='custom') applyMode(); else buildPlan(); }
+    else { S[k]=Math.min(L[1],Math.max(L[0],S[k]+dd)); if(k==='maxMin'&&S.mode==='both') applyMode(); }
+    render(); return; }
+  if(d.rm){ S[d.rm].splice(+d.i,1); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); return; }
+  const m=memOf(t);
+  if(m&&d.del){ S.members=S.members.filter(x=>x.id!=d.del); render(); return; }
+  if(m&&d.t){ m[d.t]=!m[d.t]; render(); return; }
+  if(m&&d.alg){ m.allergies=m.allergies||[]; const on=!m.allergies.includes(d.alg); m.allergies=on?[...m.allergies,d.alg]:m.allergies.filter(a=>a!==d.alg); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(on?`${ALLERGENS[d.alg]} allergy saved for ${m.name}`:'Allergy removed'); return; }
+  if(m&&d.algrm!==undefined){ m.allergyOther.splice(+d.algrm,1); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); return; }
+  if(m&&d.cond){ m.conds=m.conds||[]; m.conds=m.conds.includes(d.cond)?m.conds.filter(c=>c!==d.cond):[...m.conds,d.cond]; if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(m.conds.includes(d.cond)?`Planning for ${COND[d.cond].short.toLowerCase()}`:'Health focus removed'); return; }
+  if(m&&d.b){ m.bench=m.bench||{}; const cur=m.bench[d.b]!=null?m.bench[d.b]:+d.def; m.bench[d.b]=Math.min(+d.max,Math.max(+d.min,cur+(+d.d))); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); return; }
+  if(m&&d.g){ const dd=+d.d; if(d.g==='lbs') m.lbs=Math.min(60,Math.max(1,m.lbs+dd)); else m.weeks=Math.min(78,Math.max(1,m.weeks+dd));
+    const min=Math.ceil(m.lbs/2); if(m.weeks<min){ m.weeks=min; toast('Kept to 2 lbs a week or less, a safe pace'); } render(); return; }
+});
+document.addEventListener('toggle',e=>{ const t=e.target; if(!t.dataset) return; if(t.dataset.bopen) BULK_OPEN[t.dataset.bopen]=t.open; if(t.id==='bulk') BULK_SHOP=t.open; },true);
+$('scrim').addEventListener('click',e=>{ if(e.target.id==='scrim') closeSheet(); });
+document.addEventListener('keydown',e=>{ if(e.key==='Escape'&&!$('scrim').hidden) closeSheet(); });
+document.addEventListener('change',e=>{
+  const el=e.target, d=el.dataset;
+  if(d.bk){ const k=d.bf; S.bulk.edit[d.bk]=S.bulk.edit[d.bk]||{}; const cu=S.bulk.custom.find(c=>c.id===d.bk);
+    const v=el.type==='checkbox'?el.checked:num(el.value); if(cu) cu[k]=v; else S.bulk.edit[d.bk][k]=v; if(cu) delete S.bulk.edit[d.bk];
+    BULK_OPEN[d.bk]=true; BULK_SHOP=true; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if(el.id==='bjMember'){ S.bulk.member=el.value; BULK_SHOP=true; render(); return; }
+  if(el.id==='actual'){ const w=S.log[weekKey()]; if(w){ w.actual=el.value===''?null:+el.value; render(); } return; }
+  if(d.done){ if(el.checked) S.done[d.done]=1; else delete S.done[d.done];
+    const ex=S.extra.find(e=>e.id===d.done), mm=ex&&ex.mineId&&S.mine.find(m=>m.id===ex.mineId); if(mm&&mm.type==='staple') mm.status=el.checked?'have':'low'; const x=snapshot(); if(x.inCart===x.rows.length) toast('Everything is in your cart. Time to check out!'); render(); return; }
+  if(d.rule){ S.rules[d.rule]=el.checked; if(S.mode!=='custom') applyMode(); else buildPlan(); render(); return; }
+  if(d.opt==='cal'){ S.cal=el.checked; render(); return; }
+  if(d.f){ const m=memOf(el); if(!m) return; m[d.f]=el.value; if(d.f==='age'&&m.age==='teen') m.goal='maintain';
+    if(d.f==='goal'&&m.goal==='lose'){ m.start=TODAY_ISO; m.weeks=Math.max(m.weeks,Math.ceil(m.lbs/2)); } render(); }
+});
+document.addEventListener('submit',e=>{ if(e.target.id==='mineForm'){ e.preventDefault(); const f=new FormData(e.target), g=k=>(f.get(k)||'').toString().trim(); const name=g('name'); if(!name) return;
+    const rec={name:name.charAt(0).toUpperCase()+name.slice(1),brand:g('brand'),size:g('size'),type:g('type')||'staple',occasion:g('occasion'),note:g('note')};
+    if(MINE_EDIT){ const m=S.mine.find(x=>x.id===MINE_EDIT); const wasSt=m.type==='staple'; Object.assign(m,rec); if(m.type==='staple'&&!m.status) m.status=mineOnList(m)?'low':'have'; if(m.type==='once'&&wasSt) delete m.status; S.extra.forEach(x=>{ if(x.mineId===m.id) x.name=mineLabel(m); }); MINE_EDIT=null; render(); toast('Changes saved'); }
+    else { const dup=S.mine.find(m=>m.name.toLowerCase()===rec.name.toLowerCase()&&m.brand.toLowerCase()===rec.brand.toLowerCase()); if(dup){ toast('You already saved that one'); return; }
+      S.mine.push({id:'m'+Date.now().toString(36),...rec,...(rec.type==='staple'?{status:'have'}:{})}); if(MINE_VIEW!=='all'&&MINE_VIEW!==rec.type) MINE_VIEW='all'; render(); toast(`${mineLabel(rec)} saved to ${TYPES[rec.type]}`); $('mineForm')&&$('mineForm').querySelector('input').focus(); }
+    return; }
+  const fa=e.target.closest('[data-algadd]'); if(fa){ e.preventDefault(); const m=memOf(fa), w=fa.querySelector('input').value.trim(); if(!m||!w) return; m.allergyOther=m.allergyOther||[]; if(!m.allergyOther.some(x=>x.toLowerCase()===w.toLowerCase())) m.allergyOther.push(w); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(`${w} allergy saved for ${m.name}`); return; }
+  if(e.target.id==='bulkAdd'){ e.preventDefault(); const w=e.target.querySelector('input').value.trim(); if(!w) return; const id='c'+Date.now().toString(36);
+    S.bulk.custom.push({id,name:w.charAt(0).toUpperCase()+w.slice(1),unit:'each',bjName:'',bjPrice:null,bjSize:null,regPrice:null,regSize:null,perWeek:null,keeps:null}); BULK_OPEN[id]=true; BULK_SHOP=true; render(); return; }
+  if(e.target.id==='rotForm'){ e.preventDefault(); const id=e.target.querySelector('select').value; const r=R.find(x=>x.id===id); if(!r) return; toggleRot(id); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(`${r.name} is in your weekly rotation`); return; }
+  const f=e.target.closest('[data-add]'); if(!f) return; e.preventDefault(); const key=f.dataset.add, w=f.querySelector('input').value.trim(); if(!w) return;
+  if(!S[key].some(x=>x.toLowerCase()===w.toLowerCase())) S[key].push(w); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(key==='avoid'?`Dinners with ${w} removed`:`More dinners with ${w}`); });
+if(S.mode!=='custom') applyMode(); else buildPlan(); render();
+if('serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+
+</body></html>
