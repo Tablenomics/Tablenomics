@@ -1,1 +1,15 @@
-[]
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "app.tablenomics.twa",
+      "sha256_cert_fingerprints": [
+        "86:07:05:38:A9:AB:9C:D8:E8:7C:8D:66:AA:CC:46:30:06:3D:B6:8F:DB:DA:22:9D:B4:D3:F5:B1:91:08:B6:E1",
+        "F8:01:81:76:31:86:DC:5A:C3:57:D1:06:2A:67:A8:64:BE:F1:68:95:AE:50:06:C0:94:4C:F5:99:E9:9C:D8:75"
+      ]
+    }
+  }
+]

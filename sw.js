@@ -1,7 +1,8 @@
-// Tablenomics service worker: works offline, fetches fresh pages when online.
-// Bump VERSION whenever you upload new prices or a new index.html.
-const VERSION = 'tn-2026-12-02';
-const CORE = ['/', '/index.html', '/privacy.html', '/manifest.webmanifest',
+// Tablenomics service worker.
+// Our own files (app, prices): try the network first so new prices show right away; use the saved copy when offline.
+// Fonts: saved copy first.
+const VERSION = 'tn-2026-12-04b';
+const CORE = ['/', '/index.html', '/prices.js', '/privacy.html', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png'];
 
 self.addEventListener('install', e => {
@@ -20,14 +21,16 @@ self.addEventListener('fetch', e => {
   const url = new URL(req.url);
   const sameSite = url.origin === location.origin;
   const fonts = /fonts\.(googleapis|gstatic)\.com$/.test(url.hostname);
-  if (!sameSite && !fonts) return;               // store links open normally
-  if (req.mode === 'navigate') {                  // pages: network first, cache if offline
-    e.respondWith(fetch(req).then(r => {
-      const copy = r.clone(); caches.open(VERSION).then(c => c.put('/index.html', copy)); return r;
-    }).catch(() => caches.match('/index.html')));
+  if (!sameSite && !fonts) return;                // store links open normally
+  if (sameSite) {
+    const key = req.mode === 'navigate' ? '/index.html' : url.pathname;
+    e.respondWith(fetch(req, { cache: 'no-cache' }).then(r => {
+      if (r.ok) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(key, copy)); }
+      return r;
+    }).catch(() => caches.match(key)));
     return;
   }
-  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {   // files: cache first
+  e.respondWith(caches.match(req).then(hit => hit || fetch(req).then(r => {
     if (r.ok || r.type === 'opaque') { const copy = r.clone(); caches.open(VERSION).then(c => c.put(req, copy)); }
     return r;
   })));

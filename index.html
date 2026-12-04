@@ -303,61 +303,10 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 <div class="scrim" id="scrim" hidden><div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle" id="sheet" tabindex="-1"></div></div>
 <div class="toast" id="toast" hidden></div>
 
+<script src="prices.js"></script>
 <script>
-const P = [
- // Weekly ad, Nov 13–19
- {id:'salmon',name:"Nature's Promise Fresh Salmon Fillets",src:'ad',price:8.99,unit:'lb',deal:'$8.99/lb',whole:true,prefer:true,cat:'Seafood'},
- {id:'shrimpRaw',name:"Stop & Shop Extra Jumbo Raw Shrimp",src:'ad',price:7.99,unit:'lb',deal:'$7.99/lb',whole:true,cat:'Seafood'},
- {id:'porkLoin',name:"Stop & Shop Half Pork Loin",src:'ad',price:2.29,unit:'lb',deal:'$2.29/lb',whole:true,cat:'Meat'},
- {id:'groundBeef',name:"Stop & Shop 80% Lean Ground Beef",src:'ad',price:3.49,unit:'lb',deal:'$3.49/lb',whole:true,notLean:true,cat:'Meat'},
- {id:'turkeyBreast',name:"Frozen Whole Turkey Breast",src:'ad',price:1.99,unit:'lb',deal:'$1.99/lb',label:null,cat:'Meat',note:'May contain added solution; label not online'},
- {id:'broccoli',name:"Broccoli Crowns",src:'ad',price:1.49,unit:'lb',deal:'$1.49/lb',whole:true,prefer:true,cat:'Produce'},
- {id:'salad',name:"Nature's Promise Organic Salad Blend",src:'ad',price:2.79,unit:'ea',deal:'$2.79',whole:true,prefer:true,cat:'Produce'},
- {id:'avocado',name:"Hass Avocados",src:'ad',price:0.99,unit:'ea',deal:'99¢ ea',whole:true,cat:'Produce'},
- {id:'campari',name:"Taste of Inspirations Campari Tomatoes",src:'ad',price:2.99,unit:'ea',deal:'$2.99',whole:true,cat:'Produce'},
- {id:'berries',name:"Blueberries or Driscoll's Raspberries",src:'ad',price:4.99,unit:'ea',deal:'Buy 2 get 1',b2g1:true,est:true,whole:true,prefer:true,cat:'Produce',note:'Ad shows the deal but not the price'},
- {id:'steamBroc',name:"Birds Eye Steamfresh Broccoli Florets",src:'ad',price:2.50,reg:null,unit:'ea',deal:'2/$5',cat:'Frozen',
-   label:{ingr:'Broccoli.',na:20,sug:0,trans:0,fiber:2}},
- {id:'steamSauced',name:"Birds Eye Steamfresh Sauced Cheesy Broccoli",src:'ad',price:2.50,unit:'ea',deal:'2/$5',label:null,cat:'Frozen'},
- {id:'wgPasta',name:"Barilla Whole Grain Rotini, 16 oz",src:'ad',price:1.25,unit:'ea',deal:'4/$5',grain:true,prefer:true,cat:'Pasta & Grains',
-   label:{ingr:'Whole Grain Durum Wheat Flour.',na:0,sug:0,trans:0,fiber:7}},
- {id:'whitePasta',name:"Barilla Penne (regular)",src:'ad',price:1.25,unit:'ea',deal:'4/$5',grain:true,cat:'Pasta & Grains',
-   label:{ingr:'Semolina (wheat), durum wheat flour, niacin, iron, thiamine mononitrate, riboflavin, folic acid.',na:0,sug:0,trans:0,fiber:3,refined:true}},
- {id:'chobani',name:"Chobani Non Fat Plain Greek Yogurt, 5.3 oz",src:'ad',price:1.00,unit:'ea',deal:'5/$5',prefer:true,cat:'Dairy & Eggs',
-   label:{ingr:'Cultured nonfat milk. Live and active cultures.',na:55,sug:0,trans:0,fiber:0}},
- {id:'garb',name:"Nature's Promise Organic Low Sodium Garbanzo Beans",src:'ad',price:1.25,reg:1.49,unit:'ea',deal:'4/$5',prefer:true,cat:'Canned & Beans',
-   label:{ingr:'Prepared organic garbanzo beans, water, sea salt.',na:120,sug:0,trans:0,fiber:4}},
- {id:'dkb',name:"Dave's Killer Bread 21 Whole Grains & Seeds",src:'ad',price:4.99,unit:'ea',deal:'$4.99',grain:true,cat:'Bread',
-   label:{ingr:'Organic whole wheat, water, organic cane sugar, organic 21 whole grains and seeds mix…',na:170,sug:4,trans:0,fiber:4}},
- {id:'oliveOil',name:"Bertolli Olive Oil",src:'ad',price:5.99,unit:'ea',deal:'$5.99',label:null,cat:'Pantry'},
- {id:'jasmine',name:"Carolina Jasmine Rice",src:'ad',price:5.99,unit:'ea',deal:'$5.99',label:null,cat:'Pasta & Grains'},
- {id:'friedChicken',name:"8-Piece Dark Meat Fried Chicken",src:'ad',price:5.99,unit:'ea',deal:'$5.99',label:null,fried:true,cat:'Deli'},
- {id:'hamDeli',name:"Boar's Head Sweet Slice Dinner Ham",src:'ad',price:8.99,unit:'lb',deal:'$8.99/lb (with coupon)',processedMeat:true,cat:'Deli'},
- // Deal Lock, through Dec 3
- {id:'blackNSA',name:"Nature's Promise Organic No Salt Added Black Beans",src:'lock',price:1.25,reg:1.49,unit:'ea',deal:'$1.25',label:null,prefer:true,cat:'Canned & Beans'},
- {id:'cannellini',name:"Nature's Promise Organic Low Sodium Cannellini Beans",src:'lock',price:1.25,reg:1.49,unit:'ea',deal:'$1.25',label:null,prefer:true,cat:'Canned & Beans'},
- {id:'tuna',name:"Bumble Bee Chunk Light Tuna in Water",src:'lock',price:1.25,unit:'ea',deal:'$1.25',label:null,prefer:true,cat:'Canned & Beans'},
- {id:'collards',name:"Pre-Washed Collard Greens",src:'lock',price:2.50,reg:2.99,unit:'ea',deal:'$2.50',whole:true,prefer:true,cat:'Produce'},
- {id:'fireTom',name:"Hunt's Fire Roasted Diced Tomatoes",src:'lock',price:1.50,reg:1.99,unit:'ea',deal:'$1.50',label:null,cat:'Canned & Beans'},
- {id:'teddie',name:"Teddie All Natural Peanut Butter",src:'lock',price:3.49,reg:4.49,unit:'ea',deal:'$3.49',label:null,cat:'Pantry'},
- {id:'muffins',name:"Stop & Shop Original English Muffins, 6 ct",src:'lock',price:1.50,reg:1.99,unit:'ea',deal:'$1.50',label:null,grain:true,cat:'Bread'},
- // Digital coupons
- {id:'shrimpCooked',name:"Stop & Shop Extra Large Cooked Shrimp",src:'coupon',price:9.99,unit:'lb',deal:'$9.99/lb',exp:'11/19',whole:true,cat:'Seafood'},
- {id:'pom',name:"Pomegranate",src:'coupon',price:2.99,unit:'ea',deal:'$2.99',exp:'11/19',whole:true,cat:'Produce'},
- {id:'grapes',name:"Red or Black Seedless Grapes",src:'coupon',price:2.49,unit:'lb',deal:'$2.49/lb',exp:'11/19',whole:true,cat:'Produce'},
- {id:'chuck',name:"Nature's Promise Grass Fed Chuck Roast",src:'coupon',price:12.99,unit:'ea',deal:'$12.99',exp:'11/19',whole:true,notLean:true,cat:'Meat'},
- {id:'buitoni',name:"Buitoni Filled Pasta, 10 oz",src:'coupon',price:2.99,unit:'ea',deal:'$2.99',exp:'11/19',label:null,grain:true,cat:'Pasta & Grains'},
- {id:'progresso',name:"Progresso Soup",src:'coupon',price:2.00,unit:'ea',deal:'$2 off 2',exp:'11/19',label:null,cat:'Canned & Beans'},
- {id:'bacon',name:"Kayem Sliced Bacon",src:'coupon',price:4.99,unit:'ea',deal:'$4.99',exp:'11/19',processedMeat:true,cat:'Meat'},
- // Everyday staples: prices not read yet (placeholders)
- {id:'sweetPot',name:"Sweet potatoes",src:'staple',price:1.29,unit:'lb',est:true,whole:true,cat:'Produce'},
- {id:'onions',name:"Yellow onions, 3 lb bag",src:'staple',price:3.49,unit:'ea',est:true,whole:true,cat:'Produce'},
- {id:'lemons',name:"Lemons",src:'staple',price:0.79,unit:'ea',est:true,whole:true,cat:'Produce'},
- {id:'bananas',name:"Bananas",src:'staple',price:0.69,unit:'lb',est:true,whole:true,cat:'Produce'},
- {id:'eggs',name:"Large eggs, dozen",src:'staple',price:3.29,unit:'ea',est:true,whole:true,cat:'Dairy & Eggs'},
- {id:'oats',name:"Old-fashioned oats, 42 oz",src:'staple',price:4.49,unit:'ea',est:true,whole:true,prefer:true,cat:'Pasta & Grains'},
- {id:'brownRice',name:"Brown rice, 2 lb",src:'staple',price:2.79,unit:'ea',est:true,whole:true,cat:'Pasta & Grains'},
-];
+const TN=window.TN_PRICES;
+const P = TN.P;
 const byId = Object.fromEntries(P.map(p=>[p.id,p]));
 const SRC = {ad:'Weekly ad',lock:'Deal Lock',coupon:'Coupon',staple:'Everyday'};
 
@@ -397,6 +346,7 @@ const R = [
  {id:'shrimpStir',name:'Shrimp & broccoli stir-fry over brown rice',mins:20,stretch:'Halve: 1 lb shrimp feeds 2–3',items:[['shrimpRaw',.3],['broccoli',.35],['brownRice',.07],['onions',.08]]},
  {id:'shrimpPasta',name:'Lemon shrimp rotini with broccoli',mins:20,stretch:'Halve: half a box',items:[['shrimpRaw',.25],['wgPasta',.19],['steamBroc',.5],['lemons',.25]]},
  {id:'chickpeaBowl',name:'Chickpea, avocado & tomato salad bowls',mins:10,stretch:'Halve: 1 can chickpeas',items:[['garb',.5],['avocado',.5],['salad',.3],['campari',.25],['lemons',.25]]},
+ {id:'chickenRoast',name:'Lemon-garlic chicken, roasted sweet potatoes & broccoli',mins:30,stretch:'Halve: freeze the extra breasts',items:[['chicken',.4],['sweetPot',.35],['broccoli',.3],['lemons',.25]]},
  {id:'groundBeef',name:'Beef & bean chili',mins:30,stretch:'Halve: freeze half',items:[['groundBeef',.3],['blackNSA',.4],['fireTom',.5],['onions',.08]]},
 ];
 
@@ -404,7 +354,8 @@ const DAYS=['Fri','Sat','Sun','Mon','Tue','Wed','Thu'];
 const FULL={Fri:'Friday',Sat:'Saturday',Sun:'Sunday',Mon:'Monday',Tue:'Tuesday',Wed:'Wednesday',Thu:'Thursday'};
 const PACK=['Sun','Mon','Tue','Wed','Thu'];  // nights that cook extra for next-day lunch
 /* PRICE_STAMP: when each store's prices were last read. The daily refresh updates these. ad = Stop & Shop weekly ad dates (Fri–Thu). */
-const PRICE_STAMP={ss:{checked:'2026-11-17',ad:['2026-11-13','2026-11-19']},aldi:{checked:'2026-11-17'},target:{checked:'2026-11-13'},bj:{checked:'2026-11-23'}};
+const PRICE_STAMP=TN.STAMP;
+const adRange=()=>{ const f=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'}); return f(PRICE_STAMP.ss.ad[0])+'–'+f(PRICE_STAMP.ss.ad[1]).replace(/^[A-Za-z]+ /,m=>PRICE_STAMP.ss.ad[0].slice(5,7)===PRICE_STAMP.ss.ad[1].slice(5,7)?'':m); };
 const DATA_WEEK=new Date(PRICE_STAMP.ss.ad[0]+'T00:00:00');        // Friday the Stop & Shop ad prices start
 const $=id=>document.getElementById(id);
 const money=n=>'$'+n.toFixed(2);
@@ -413,7 +364,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -432,55 +383,19 @@ const liked=r=>S.like.some(w=>pat(w).test(recipeText(r)));
 
 /* ---------- Stores ---------- */
 const STORES={
- ss:{name:'Stop & Shop',mins:6,where:'',when:'Weekly ad Nov 13–19',home:'https://stopandshop.com/',find:q=>'https://stopandshop.com/product-search/'+encodeURIComponent(q)},
- aldi:{name:'ALDI',mins:14,where:'',when:'Everyday prices read from aldi.us on Nov 17',home:'https://www.aldi.us/',find:q=>'https://www.aldi.us/store/aldi/s?k='+encodeURIComponent(q)},
- target:{name:'Target',mins:5,where:'',when:'Everyday prices read from target.com on Nov 13',home:'https://www.target.com/',find:q=>'https://www.target.com/s?searchTerm='+encodeURIComponent(q)}};
+ ss:{name:'Stop & Shop',mins:6,where:'',when:TN.WHEN.ss,home:'https://stopandshop.com/',find:q=>'https://stopandshop.com/product-search/'+encodeURIComponent(q)},
+ aldi:{name:'ALDI',mins:14,where:'',when:TN.WHEN.aldi,home:'https://www.aldi.us/',find:q=>'https://www.aldi.us/store/aldi/s?k='+encodeURIComponent(q)},
+ target:{name:'Target',mins:5,where:'',when:TN.WHEN.target,home:'https://www.target.com/',find:q=>'https://www.target.com/s?searchTerm='+encodeURIComponent(q)}};
 // size = recipe units per package (recipe units: lb for meat/produce sold by weight, or the Stop & Shop package)
 const ING=(ingr)=>({ingr,na:0,sug:0,trans:0,fiber:null,inferred:true}); // ingredient list shows no salt or sugar
-const OV={
- aldi:{
-  salmon:{name:'Fresh Atlantic Salmon Side',price:8.69,unit:'lb',whole:true},
-  shrimpRaw:{name:'Fremont Fish Market Jumbo Raw Shrimp, 12 oz',price:6.49,size:.75,whole:true},
-  porkLoin:{name:'Half Pork Loin',price:2.09,unit:'lb',whole:true},
-  groundBeef:{name:'Simply Nature Organic 85% Lean Ground Beef, 1 lb',price:5.99,size:1,whole:true,notLean:true},
-  eggs:{name:'Goldhen Large Eggs, dozen',price:1.66,whole:true},
-  tuna:{name:'Northern Catch Chunk Light Tuna in Water',price:.95,label:null,note:'Ingredients list salt; sodium not shown online'},
-  wgPasta:{name:'Simply Nature Organic Whole Wheat Spaghetti, 16 oz',price:1.99,grain:true,label:ING('Organic Whole Wheat Flour.')},
-  brownRice:{name:'Earthly Grains 90 Second Brown Rice, 8.8 oz',price:1.29,size:.2,label:ING('Water, Long Grain Brown Rice, Canola and/or Soybean Oil, Soy Lecithin.')},
-  sweetPot:{name:'Sweet Potatoes, 3 lb bag',price:1.95,size:3,whole:true},
-  garb:{name:'Simply Nature Organic Chickpeas',price:.95,label:null,note:'Ingredients list sea salt; sodium not shown online'},
-  cannellini:{name:'ALDI Cannellini Beans',price:.85,label:null,note:'Label not available online'},
-  blackNSA:{name:'ALDI Black Beans',price:.85,label:null,note:'Ingredients list salt; sodium not shown online'},
-  broccoli:{name:'Broccoli Crowns',price:2.09,unit:'lb',whole:true},
-  steamBroc:{name:"Season's Choice Frozen Steamed Broccoli Florets, 12 oz",price:1.15,label:ING('Broccoli Florets.')},
-  salad:{name:'Little Salad Bar Spring Mix, 5 oz',price:2.69,whole:true},
-  campari:{name:'Grape Tomatoes, 10 oz',price:1.99,size:.83,whole:true},
-  fireTom:{name:'Happy Harvest Diced Tomatoes',price:.96,label:null,note:'Label not available online'},
-  avocado:{name:'Large Avocados',price:.49,whole:true},
-  onions:{name:'Fresh Yellow Onions, 3 lb',price:2.39,whole:true},
-  lemons:{name:'Lemons, 2 lb bag',price:3.69,size:6,whole:true},
-  bananas:{name:'Bananas',price:.40,unit:'lb',whole:true},
-  chobani:{name:'Friendly Farms Nonfat Plain Greek Yogurt, 32 oz',price:2.99,size:6,label:ING('Cultured Pasteurized Nonfat Milk. Live active cultures.')},
-  oats:{name:'Millville Old Fashioned Rolled Oats, 42 oz',price:3.99,label:ING('Whole Grain Rolled Oats.')}},
- target:{
-  salmon:{name:'Good & Gather Atlantic Salmon Fillets, 16 oz',price:11.99,size:1,whole:true},
-  eggs:{name:'Good & Gather Large Eggs, dozen',price:1.69,whole:true},
-  brownRice:{name:'Good & Gather Long Grain Brown Rice',price:1.99,label:{ingr:'Long Grain Brown Rice.',na:5,sug:0,trans:0,fiber:1}},
-  blackNSA:{name:'Good & Gather Organic Low Sodium Black Beans',price:1.19,label:{ingr:'Prepared Organic Black Beans, Water, Sea Salt.',na:130,sug:0,trans:0,fiber:5}},
-  steamBroc:{name:'Good & Gather Frozen Broccoli Florets, 12 oz',price:1.29,label:{ingr:'Broccoli Florets.',na:10,sug:0,trans:0,fiber:3}},
-  salad:{name:'Good & Gather Organic Spring Mix',price:3.29,whole:true},
-  onions:{name:'Organic Yellow Onions, 2 lb',price:3.99,size:.67,whole:true},
-  chobani:{name:'Good & Gather Plain Nonfat Greek Yogurt, 32 oz',price:3.29,size:6,label:{ingr:'Cultured Pasteurized Grade A Nonfat Milk.',na:55,sug:0,trans:0,fiber:0}},
-  oats:{name:'Good & Gather Old Fashioned Oats (largest size)',price:4.39,label:ING('Whole grain rolled oats.')},
-  berries:{name:'Good & Gather Frozen Blueberries, 12 oz',price:2.49,whole:true}}
-};
+const OV=TN.OV;
 const _cache={};
 function itemAt(store,id){
   const base=byId[id]; if(store==='ss') return base;
   const key=store+'|'+id; if(_cache[key]) return _cache[key];
   const o=OV[store]?.[id]; let it;
   if(o) it={...base,...o,src:'store',deal:null,reg:null,exp:null,est:false,b2g1:false, whole:!!o.whole, label:o.label===undefined?null:o.label};
-  else it={...base,src:'store',deal:null,reg:null,exp:null,est:true,b2g1:false,label:base.whole?base.label:null,note:'Not priced at this store yet'};
+  else it={...base,price:base.reg||base.price,src:'store',deal:null,reg:null,exp:null,est:true,b2g1:false,label:base.whole?base.label:null,note:'Not priced at this store yet'};
   return _cache[key]=it;
 }
 const here=id=>itemAt(S.store,id);
@@ -519,7 +434,7 @@ function splitPlan(){
   return best;
 }
 /* ---------- Portions: everyone eats the same dinner, sized per person ---------- */
-const GROUP={salmon:'protein',shrimpRaw:'protein',porkLoin:'protein',groundBeef:'protein',eggs:'protein',tuna:'protein',
+const GROUP={chicken:'protein',salmon:'protein',shrimpRaw:'protein',porkLoin:'protein',groundBeef:'protein',eggs:'protein',tuna:'protein',
  wgPasta:'starch',brownRice:'starch',sweetPot:'starch',garb:'beans',cannellini:'beans',blackNSA:'beans',
  broccoli:'veg',steamBroc:'veg',collards:'veg',salad:'veg',campari:'veg',fireTom:'veg',avocado:'fat'};
 const FACT={maintain:{protein:1,starch:1,beans:1,veg:1,fat:1},
@@ -528,7 +443,7 @@ const FACT={maintain:{protein:1,starch:1,beans:1,veg:1,fat:1},
 const kind=m=>m.age==='teen'?'teen':m.goal;
 const fx=(m,id)=>{ let f=FACT[kind(m)][GROUP[id]]??1; if((m.conds||[]).includes('diabetes')&&GROUP[id]==='starch') f=Math.min(f,.75); return f; }; // diabetes trims starches a little
 // approximate calories per store unit (USDA-style averages; estimates only)
-const KCAL={salmon:944,shrimpRaw:385,porkLoin:650,groundBeef:1150,eggs:864,tuna:110,wgPasta:1440,brownRice:3200,sweetPot:390,
+const KCAL={chicken:545,salmon:944,shrimpRaw:385,porkLoin:650,groundBeef:1150,eggs:864,tuna:110,wgPasta:1440,brownRice:3200,sweetPot:390,
  garb:420,cannellini:350,blackNSA:385,broccoli:154,steamBroc:105,collards:145,salad:25,campari:61,fireTom:88,avocado:240,onions:545,lemons:17};
 const diners=i=>S.members.filter(m=>i<3?m.we:m.wk);
 const lunchers=i=>PACK.includes(DAYS[i])?S.members.filter(m=>m.lunch&&m.wk):[];
@@ -805,6 +720,7 @@ const HOW={
  shrimpStir:{pantry:'olive oil, 2 garlic cloves, low-sodium soy sauce, ground ginger',steps:['Use brown rice cooked ahead, or start it 45 minutes before.','Heat 1 Tbsp oil in a large pan. Stir-fry sliced onion and broccoli 4 minutes.','Add garlic and shrimp. Cook 3 minutes until pink.','Stir in 1 Tbsp low-sodium soy sauce, a squeeze of lemon and a pinch of ginger. Serve over rice.']},
  shrimpPasta:{pantry:'olive oil, 3 garlic cloves, red pepper flakes, salt',steps:['Boil the rotini as the box says.','Microwave the Steamfresh broccoli in its bag.','Heat 2 Tbsp oil, cook sliced garlic 1 minute, then shrimp 3 minutes until pink.','Toss pasta, broccoli and shrimp with lemon zest, lemon juice and pepper flakes.']},
  chickpeaBowl:{pantry:'olive oil, cumin, salt, pepper',steps:['Rinse the chickpeas. Halve the tomatoes and slice the avocado.','Toss greens, chickpeas and tomatoes with oil, lemon juice, a pinch of cumin, salt and pepper.','Top with avocado. No cooking needed.']},
+ chickenRoast:{pantry:'olive oil, garlic powder, dried oregano, salt, pepper',steps:['Heat the oven to 425°F and line a sheet pan.','Cube the sweet potatoes, toss with 1 Tbsp oil, salt and pepper, and roast 10 minutes.','Pat the chicken dry. If the breasts are thick, slice them in half the long way so they cook evenly. Rub with oil, garlic powder, oregano, salt and pepper.','Add the chicken and broccoli to the pan and roast 18–20 minutes, until the chicken reaches 165°F inside.','Squeeze lemon over everything. Pack the lunch portion before serving.']},
  groundBeef:{pantry:'olive oil, chili powder, cumin, salt',steps:['Brown the beef with chopped onion in a pot, about 6 minutes. Pour off the fat.','Stir in 1 Tbsp chili powder and 1 tsp cumin.','Add beans and tomatoes. Simmer 15 minutes.']},
 };
 // turn package amounts into kitchen amounts
@@ -888,7 +804,7 @@ function insights(rows,total){
 /* ================= Health focus: conditions and benchmarks ================= */
 // Approximate nutrients per recipe unit (lb, can, package). Average values; estimates only.
 const NUT={
- salmon:{na:200,carb:0,sat:14,k:1650,p:1090}, shrimpRaw:{na:540,carb:1,sat:.4,k:1200,p:970}, porkLoin:{na:230,carb:0,sat:8,k:1600,p:1000},
+ chicken:{na:205,carb:0,sat:3,k:1500,p:950}, salmon:{na:200,carb:0,sat:14,k:1650,p:1090}, shrimpRaw:{na:540,carb:1,sat:.4,k:1200,p:970}, porkLoin:{na:230,carb:0,sat:8,k:1600,p:1000},
  groundBeef:{na:300,carb:0,sat:27,k:1300,p:840}, eggs:{na:850,carb:4,sat:19,k:830,p:1190}, tuna:{na:450,carb:0,sat:.3,k:270,p:210},
  wgPasta:{na:0,carb:320,sat:2,k:1720,p:1170}, brownRice:{na:30,carb:690,sat:6,k:2040,p:2400}, sweetPot:{na:250,carb:91,sat:0,k:1530,p:210},
  garb:{na:420,carb:70,sat:.7,k:800,p:380}, cannellini:{na:350,carb:70,sat:.3,k:1200,p:350}, blackNSA:{na:140,carb:70,sat:.3,k:1600,p:500},
@@ -917,7 +833,7 @@ function plateNutF(r,m,adj){ const t={na:0,carb:0,sat:0,k:0,p:0};
 /* Keep the family dinner, adjust one person's plate: trim the foods driving a nutrient over, add vegetables */
 const RED={carb:['starch','beans'], na:['__salt','fireTom','beans','protein','starch'], sat:['__oil','protein','fat'], k:['starch','beans','fat','protein'], p:['protein','beans','starch']};
 const FLOOR={starch:.25,beans:.5,protein:.6,fat:0};
-const FOOD={wgPasta:'pasta',brownRice:'rice',sweetPot:'sweet potato',garb:'chickpeas',cannellini:'beans',blackNSA:'beans',fireTom:'tomatoes',eggs:'eggs',salmon:'salmon',shrimpRaw:'shrimp',porkLoin:'pork',groundBeef:'beef',tuna:'tuna',avocado:'avocado'};
+const FOOD={chicken:'chicken',wgPasta:'pasta',brownRice:'rice',sweetPot:'sweet potato',garb:'chickpeas',cannellini:'beans',blackNSA:'beans',fireTom:'tomatoes',eggs:'eggs',salmon:'salmon',shrimpRaw:'shrimp',porkLoin:'pork',groundBeef:'beef',tuna:'tuna',avocado:'avocado'};
 const cutLabel=(id,t)=>`${t<=.3?'just a little':t<=.6?'half the':'less'} ${FOOD[id]||short(byId[id].name).toLowerCase()}`;
 const _adj=new Map();
 function adjust(r,m){
@@ -1018,7 +934,15 @@ function monthStats(ym){ const W=monthWeeks(ym); let budget=0,spent=0,vsStore=0,
 /* ================= First-run setup questions ================= */
 const myStores=()=>{ const s=(S.stores||[]).filter(k=>STORES[k]); return s.length?s:Object.keys(STORES); };
 const OB_STEPS=5;
-function obFresh(){ return {step:0,adults:1,kids:0,lunch:0,budget:150,alg:[],algOther:[],avoid:[],conds:[],stores:['ss','aldi','target'],mode:'both',otherStore:''}; }
+// Areas with prices loaded: Rhode Island zip codes (028xx, 029xx)
+const PRICED_AREA='Rhode Island';
+const zipOk=z=>/^\d{5}$/.test(z||'');
+const inArea=z=>/^02[89]/.test(z||'');
+const outOfArea=()=>zipOk(S.zip)&&!inArea(S.zip);
+function areaMail(z){ return `mailto:hello@tablenomics.app?subject=${encodeURIComponent('Bring Tablenomics to '+z)}&body=${encodeURIComponent('My zip code is '+z+'. Stores I shop at: ')}`; }
+function areaNote(){ if(!outOfArea()) return ''; return `<div class="banner"><b>We don't have prices for ${esc(S.zip)} yet.</b> This is a sample week using ${PRICED_AREA} prices, so totals will differ from your stores. <a href="${areaMail(S.zip)}" style="color:inherit;font-weight:700">Ask us to add your area</a></div>`; }
+function zipMsg(z){ if(!zipOk(z)) return ''; return inArea(z)?'✓ We have prices for your area.':`We don't have prices for your area yet. You'll see a sample week using ${PRICED_AREA} prices.`; }
+function obFresh(){ return {step:0,adults:1,kids:0,lunch:0,budget:150,alg:[],algOther:[],avoid:[],conds:[],stores:['ss','aldi','target'],mode:'both',otherStore:'',zip:''}; }
 let OB=obFresh();
 function obChips(list,key){ return list.length?`<div class="chips">${list.map((w,i)=>`<button data-obrm="${key}" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''; }
 function obStepper(key,label,sub,min,max,val){ return `<div class="ctl"><div class="lbl">${label}${sub?`<small>${sub}</small>`:''}</div><div class="stepper"><button data-obn="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Fewer ${label.toLowerCase()}">−</button><output>${val}</output><button data-obn="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`; }
@@ -1049,7 +973,10 @@ function vSetup(){
     <p class="small" style="margin:0">We'll keep dinners within common limits, like sodium for blood pressure, and adjust that person's plate. To start, it applies to you. You can set it for each person later in <b>Me</b>.</p>
     <p class="small" style="margin:0">Tablenomics gives general meal-planning information, not medical advice.</p></section>${nav()}`;
   if(s===5) body=`<div><p class="step">Question 5 of ${OB_STEPS}</p><h1>Where do you shop?</h1></div>
-    <section class="card"><div class="lbl">Pick all the stores you'd go to</div>
+    <section class="card"><label class="lbl" for="obZip">Your zip code<small>So we can tell you if we have prices for your area</small></label>
+    <input id="obZip" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="${esc(OB.zip)}" placeholder="02917" style="font:inherit;font-size:20px;width:140px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)">
+    <p class="small" id="obZipMsg" style="margin:0">${zipMsg(OB.zip)}</p>
+    <div class="lbl" style="margin-top:8px">Pick all the stores you'd go to</div>
     <div class="opts">${Object.entries(STORES).map(([k,v])=>`<button class="tog" data-obtog="stores" data-v="${k}" aria-pressed="${OB.stores.includes(k)}">${v.name}</button>`).join('')}</div>
     <label class="lbl" for="obOther" style="margin-top:6px">Somewhere else?<small>We're choosing which store to add next</small></label>
     <input id="obOther" value="${esc(OB.otherStore)}" placeholder="Like Market Basket or Walmart" style="font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)">
@@ -1063,6 +990,7 @@ function vSetup(){
       <li>Budget: <b>$${OB.budget} a week</b></li>
       <li>${OB.alg.length||OB.algOther.length?'Allergies: <b>'+[...OB.alg.map(a=>ALLERGENS[a]),...OB.algOther.map(esc)].join(', ')+'</b>':'No allergies'}${OB.avoid.length?' · avoiding '+OB.avoid.map(esc).join(', '):''}</li>
       <li>${OB.conds.length?'Health focus: <b>'+OB.conds.map(c=>COND[c].short).join(', ')+'</b>':'No health focus'}</li>
+      ${zipOk(OB.zip)?`<li>${inArea(OB.zip)?`Zip ${esc(OB.zip)}: prices for your area`:`Zip ${esc(OB.zip)}: sample week with ${PRICED_AREA} prices · <a style="color:var(--accent)" href="${areaMail(OB.zip)}">ask us to add your area</a>`}</li>`:''}
       <li>Shopping at <b>${OB.stores.map(k=>STORES[k].name).join(', ')}</b> · ${{price:'lowest price',time:'quickest trip',both:'best of both'}[OB.mode]}</li></ul>
     <p class="small" style="margin:0">You can change any of this later in <b>Me</b>.</p>
     ${OB.otherStore.trim()?`<p class="small" style="margin:0">Want ${esc(OB.otherStore.trim())} in Tablenomics? <a style="color:var(--accent)" href="mailto:hello@tablenomics.app?subject=${encodeURIComponent('Please add '+OB.otherStore.trim())}&body=${encodeURIComponent('I shop at '+OB.otherStore.trim()+'. Town or area: ')}">Email us</a> and we'll count your vote.</p>`:''}</section>
@@ -1074,7 +1002,7 @@ function finishSetup(){
   for(let i=0;i<OB.adults;i++) mem.push({...base,id:id++,name:i?'Adult '+(i+1):'Me',age:'adult',lunch:i<OB.lunch});
   for(let i=0;i<OB.kids;i++) mem.push({...base,id:id++,name:'Kid '+(i+1),age:'teen',lunch:false});
   mem[0].allergies=[...OB.alg]; mem[0].allergyOther=[...OB.algOther]; mem[0].conds=[...OB.conds];
-  Object.assign(S,{members:mem,budget:OB.budget,avoid:[...OB.avoid],stores:[...OB.stores],mode:OB.mode,otherStore:OB.otherStore.trim(),split:null,done:{},onboarded:true});
+  Object.assign(S,{members:mem,budget:OB.budget,avoid:[...OB.avoid],stores:[...OB.stores],mode:OB.mode,otherStore:OB.otherStore.trim(),zip:OB.zip,split:null,done:{},onboarded:true});
   applyMode(); TAB='today'; window.scrollTo(0,0); render(); toast('Here are your 7 dinners');
 }
 function obRedraw(){ render(); window.scrollTo(0,0); }
@@ -1092,7 +1020,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{ const f=e.target.closest('[data-obadd]'); if(!f) return; e.preventDefault();
   const w=f.querySelector('input').value.trim(), k=f.dataset.obadd; if(w&&!OB[k].some(x=>x.toLowerCase()===w.toLowerCase())) OB[k].push(w); render();
   const inp=document.querySelector(`[data-obadd="${k}"] input`); inp&&inp.focus(); });
-document.addEventListener('input',e=>{ if(e.target.id==='obBudget'){ OB.budget=+e.target.value; $('obBudgetVal').textContent='$'+OB.budget; } if(e.target.id==='obOther') OB.otherStore=e.target.value; });
+document.addEventListener('input',e=>{ if(e.target.id==='obZip'){ e.target.value=e.target.value.replace(/\D/g,'').slice(0,5); OB.zip=e.target.value; const m=$('obZipMsg'); if(m) m.textContent=zipMsg(OB.zip); } if(e.target.id==='obBudget'){ OB.budget=+e.target.value; $('obBudgetVal').textContent='$'+OB.budget; } if(e.target.id==='obOther') OB.otherStore=e.target.value; });
 
 /* ================= App shell ================= */
 if(!S.cooked) S.cooked={};
@@ -1128,12 +1056,14 @@ function snapshot(){
 }
 
 /* ---------- Today ---------- */
+const fmtD=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+function priceNote(){ return `<p class="small" style="margin:0">Prices are our best estimate from each store's weekly ad and website, updated ${fmtD(TN.updated)}. Shelf prices, sale dates and stock can differ by store, so check the price in the store. <b>est.</b> means we haven't confirmed this week's price for that item.</p>`; }
 function vToday(x){
   const i=todayIdx, r=S.plan[i], h=heads(i), lf=i===0?fridayLunch():lunchFrom(i), me=S.members[0];
   const cooked=!!S.cooked[iso(i)], loser=S.members.find(m=>m.age==='adult'&&m.goal==='lose');
   const tmr=S.plan[(i+1)%7];
   const over=x.total>S.budget;
-  return `${sameWeek?'':'<div class="banner">These prices are from the Nov 13–19 sale. New deals arrive every Friday.</div>'}
+  return `${areaNote()}${sameWeek?'':'<div class="banner">These prices are from the ${adRange()} sale. New deals arrive every Friday.</div>'}
   <div><p class="sub">${greet()}${me&&me.name!=='Me'?', '+esc(me.name):''}</p><h1>${FULL[DAYS[i]]}, ${fmt(now)}</h1></div>
   <div class="stats">
     <button class="stat" data-go="shop">${ring(x.total/S.budget,over)}<b>$${Math.round(x.total)}</b><span>of $${S.budget} budget</span></button>
@@ -1153,6 +1083,7 @@ function vToday(x){
   ${tmr?`<button class="tile" data-day="${(i+1)%7}"><div class="ic">${ICON.clock}</div><div><b>Tomorrow: ${tmr.name}</b><span>${tmr.mins} minutes</span></div><span class="chev">${ICON.chev}</span></button>`:''}
   <button class="tile" data-go="shop"><div class="ic">${ICON.bag}</div><div style="flex:1;min-width:0"><b>${x.inCart===x.rows.length?'Shopping done':'Shopping at '+STORES[S.store].name}</b><span>${x.inCart} of ${x.rows.length} items in your cart</span><div class="bar" style="margin-top:6px"><i style="width:${x.rows.length?x.inCart/x.rows.length*100:0}%"></i></div></div><span class="chev">${ICON.chev}</span></button>
   ${loser?`<button class="tile" data-go="me"><div class="ic warm">${ICON.target}</div><div style="flex:1;min-width:0"><b>${esc(loser.name==='Me'?'Your':loser.name+"'s")} goal: ${loser.lbs} lbs in ${loser.weeks} weeks</b><span>${goalLine(loser)}</span>${goalBar(loser)}</div><span class="chev">${ICON.chev}</span></button>`:''}
+  <p class="small" style="text-align:center;margin:0">Prices are estimates, updated ${fmtD(TN.updated)}. Check prices in the store.</p>
   <button class="tile" data-go="insights"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>See how we picked your store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>`;
 }
 function goalLine(m){ const sw=parseFloat(m.startW), cw=parseFloat(m.curW); if(!sw||!cw) return 'Add your weight on Fridays to see progress'; const lost=Math.round((sw-cw)*10)/10; return `${lost} of ${m.lbs} lbs lost`; }
@@ -1191,7 +1122,7 @@ function vShop(x){
     return head+`<div class="item${done?' done':''}"><input type="checkbox" id="c-${id}" data-done="${id}" ${done?'checked':''} aria-label="${esc(r.p.name)} is in my cart"><label for="c-${id}"><div class="nm">${short(r.p.name)}</div><div class="q">Buy ${r.qty} · ${r.p.noPrice?'price not loaded':money(r.cost)}${r.p.est?'<span class="est">est.</span>':''}${r.p.deal?' · sale '+r.p.deal:''}${r.extra?`<span class="atag">${r.p.src2==='mine'?'My items':r.p.src2==='bj'?'Bulk':'Alexa'}</span>`:''}${r.yours?'<span class="yb">Your brand</span>':''}</div>${r.extra&&!r.p.noPrice&&!r.p.bj?`<div class="q">You asked for ${esc(r.p.alexa)}</div>`:''}${allergyNote(r.p)}</label><span class="acts"><a href="${r.p.bj?BJ.find(r.p.name.replace(/,.*$/,'')):findUrl(r.p,r.store)}" target="_blank" rel="noopener">Find</a>${r.extra?`<button class="xrm" data-xrm="${id}" aria-label="Remove ${esc(r.p.alexa)}">✕</button>`:''}</span></div>`; }).join('');
   const chip=(v,p)=>S.avoid.some(w=>pat(w).test(p.name))?'<span class="chip bad">You avoid this</span>':v==='pass'||v==='flag'?'<span class="chip good">Good choice</span>':v==='fail'?'<span class="chip bad">Skip</span>':'<span class="chip unk">Not checked</span>';
   const dealItems=S.store==='ss'?P.filter(p=>p.src!=='staple'):Object.keys(OV[S.store]).map(id=>itemAt(S.store,id));
-  return `<div><p class="sub">What matters most this week?</p><h1>Shop</h1></div>
+  return `${areaNote()}<div><p class="sub">What matters most this week?</p><h1>Shop</h1></div>
   <div class="seg" role="group" aria-label="Shopping priority">
     <button data-mode="price" aria-pressed="${S.mode==='price'}">Lowest price</button>
     <button data-mode="time" aria-pressed="${S.mode==='time'}">Quickest trip</button>
@@ -1200,6 +1131,7 @@ function vShop(x){
     <div class="big">${STORES[S.store].name} · ${money(x.total)}</div>
     <p class="sub">About ${cur.mins} min away. ${why}${vs?' '+vs:''}</p>
     <div class="bar"><i style="width:${Math.min(100,x.total/S.budget*100)}%"></i></div>
+    ${priceNote()}
     <p class="small">${x.total<=S.budget?money(S.budget-x.total)+' under your '+money(S.budget)+' budget':money(x.total-S.budget)+' over your budget'}${unpriced?` · ${unpriced} Alexa item${unpriced===1?'':'s'} not priced yet`:''}</p></section>
   ${splitHtml}
   <details class="more mine"${MINE_SHOP?' open':''}><summary>Add from My items${needCount()?` <span class="small">${needCount()} on your list</span>`:S.mine.length?` <span class="small">${S.mine.length} saved</span>`:''}</summary><div class="in">
