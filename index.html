@@ -1022,6 +1022,31 @@ document.addEventListener('submit',e=>{ const f=e.target.closest('[data-obadd]')
   const inp=document.querySelector(`[data-obadd="${k}"] input`); inp&&inp.focus(); });
 document.addEventListener('input',e=>{ if(e.target.id==='obZip'){ e.target.value=e.target.value.replace(/\D/g,'').slice(0,5); OB.zip=e.target.value; const m=$('obZipMsg'); if(m) m.textContent=zipMsg(OB.zip); } if(e.target.id==='obBudget'){ OB.budget=+e.target.value; $('obBudgetVal').textContent='$'+OB.budget; } if(e.target.id==='obOther') OB.otherStore=e.target.value; });
 
+/* ---------- This week's deals: everything on sale at each store ---------- */
+let DEAL_STORE=null, DEAL_Q='', DEALS_OPEN=false;
+const DEAL_NAMES={ss:'Stop & Shop',aldi:'ALDI',target:'Target'};
+function dealRows(k,q){ const D=(TN.DEALS||{})[k]; if(!D) return [];
+  const words=q.toLowerCase().split(/\s+/).filter(Boolean);
+  return D.items.filter(r=>{ const t=(r[0]+' '+r[1]).toLowerCase(); return words.every(w=>t.includes(w)); }); }
+function dealListHtml(k){ const D=(TN.DEALS||{})[k]; const rows=dealRows(k,DEAL_Q);
+  if(!D) return '<p class="small">No deals loaded for this store yet.</p>';
+  if(!rows.length) return `<p class="small">No deals match "${esc(DEAL_Q)}".</p>`;
+  return rows.map(r=>{ const sub = k==='aldi' ? (r[2]?esc(r[2]):'') : (r[2]?`save up to ${esc(r[2])}`:'');
+    return `<div class="deal"><div><b>${esc(r[0])}</b>${sub||r[3]?`<div class="small">${sub}${r[3]?`${sub?' · ':''}<span class="chip good">Digital coupon</span>`:''}</div>`:''}</div><div class="p">${esc(r[1])}</div></div>`; }).join(''); }
+function vDeals(){ const all=TN.DEALS||{}; const keys=Object.keys(DEAL_NAMES).filter(k=>all[k]);
+  if(!keys.length) return '';
+  if(!DEAL_STORE||!all[DEAL_STORE]) DEAL_STORE=all[S.store]?S.store:keys[0];
+  const D=all[DEAL_STORE], total=keys.reduce((s,k)=>s+all[k].items.length,0);
+  return `<details class="more" id="dealsBox"${DEALS_OPEN?' open':''}><summary>This week's deals <span class="small">${total} on sale</span></summary><div class="in">
+    <div class="tabs2" role="group" aria-label="Store" style="display:flex;gap:6px;flex-wrap:wrap">${keys.map(k=>`<button class="tog" data-dstore="${k}" aria-pressed="${k===DEAL_STORE}">${DEAL_NAMES[k]} ${all[k].items.length}</button>`).join('')}</div>
+    <p class="small" style="margin:0">${DEAL_NAMES[DEAL_STORE]} weekly ad, ${esc(D.dates)}${D.note?` (${esc(D.note)})`:''}. Everything on sale, not just what's in your plan.</p>
+    <input id="dealQ" type="search" value="${esc(DEAL_Q)}" placeholder="Search deals, like chicken or yogurt" aria-label="Search deals" style="font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)">
+    <div id="dealList">${dealListHtml(DEAL_STORE)}</div>
+    <p class="small" style="margin:0">From each store's weekly ad. Prices, limits and dates can differ in your store.</p></div></details>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-dstore]'); if(!b) return; DEAL_STORE=b.dataset.dstore; DEALS_OPEN=true; render(); const q=$('dealQ'); q&&q.closest('details').scrollIntoView({block:'start'}); });
+document.addEventListener('input',e=>{ if(e.target.id!=='dealQ') return; DEAL_Q=e.target.value; const l=$('dealList'); if(l) l.innerHTML=dealListHtml(DEAL_STORE); });
+document.addEventListener('toggle',e=>{ if(e.target.id==='dealsBox') DEALS_OPEN=e.target.open; },true);
+
 /* ================= App shell ================= */
 if(!S.cooked) S.cooked={};
 const TABS=['today','week','shop','insights','me','savings'];
@@ -1147,10 +1172,7 @@ function vShop(x){
     ${sums.map(t=>`<button class="r" data-store="${t.k}" aria-pressed="${t.k===S.store}"><span><b>${STORES[t.k].name}</b>${t.k===cheapest.k?'<span class="tag">Lowest</span>':''}${t.k===closest.k?'<span class="tag">Closest</span>':''}<br><span class="small">About ${t.mins} min${t.est?` · ${t.est} est.`:''}</span></span><b class="p">${money(t.total)}</b></button>`).join('')}
     <div class="ctl"><div class="lbl">"Nearby" means within<small>Used by Best of both</small></div><div class="stepper"><button data-k="maxMin" data-d="-5" aria-label="Shorter drive">−</button><output>${S.maxMin} min</output><button data-k="maxMin" data-d="5" aria-label="Longer drive">+</button></div></div>
     <p class="small">Drive times are rough estimates for northern Rhode Island. ${STORES[S.store].name}: ${STORES[S.store].when}.</p></div></details>
-  <details class="more"><summary>Deals and prices at ${STORES[S.store].name}</summary><div class="in">
-    ${S.store==='ss'?'':`<p class="small">Everyday prices. Weekly ads for this store aren't loaded yet.</p>`}
-    ${dealItems.map(p=>{ const j=judge(p,S.rules); return `<div class="deal"><div><b>${short(p.name)}</b><div>${chip(j.v,p)} <span class="small">${j.v==='fail'?j.why[0]:''}${p.src==='lock'?' Locked to Dec 3.':''}${p.exp?' Coupon ends '+p.exp+'.':''}</span></div></div><div class="p">${p.deal||money(p.price)}</div></div>`; }).join('')}
-  </div></details>`;
+  ${vDeals()}`;
 }
 
 /* ---------- Insights ---------- */

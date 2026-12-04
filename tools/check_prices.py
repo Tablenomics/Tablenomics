@@ -41,7 +41,18 @@ if old:
             if b and not (b / 3 <= o['price'] <= b * 3):
                 problems.append(f'{store}/{i}: price jumped from {b} to {o["price"]}')
 
-# 4. dates make sense
+# 4. the weekly deal lists (if present) are well formed
+for store, D in (new.get('DEALS') or {}).items():
+    if not D.get('dates') or not isinstance(D.get('items'), list):
+        problems.append(f'deals for {store}: missing dates or items')
+        continue
+    bad = [r for r in D['items'] if not (isinstance(r, list) and len(r) >= 2 and all(isinstance(x, str) and x.strip() for x in r[:2]))]
+    if bad:
+        problems.append(f'deals for {store}: {len(bad)} rows missing a name or deal')
+    if old and old.get('DEALS', {}).get(store) and len(D['items']) < len(old['DEALS'][store]['items']) * 0.3:
+        problems.append(f'deals for {store}: only {len(D["items"])} deals (last time {len(old["DEALS"][store]["items"])}) - list may not have loaded fully')
+
+# 5. dates make sense
 ad = new['STAMP']['ss'].get('ad', [])
 if len(ad) != 2 or ad[0] > ad[1]:
     problems.append(f'Stop & Shop ad dates look wrong: {ad}')
