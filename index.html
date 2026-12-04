@@ -318,6 +318,40 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .ins details[open] summary .chev{transform:rotate(90deg)}
 .ins details ul{margin:14px 0 2px;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:16px;color:var(--ink)}
 .ins .foot{font-size:13px;color:var(--muted);text-align:center;margin:0}
+
+/* progress */
+.checkin{display:flex;flex-direction:column;gap:12px;border:2px solid var(--soft)}
+.checkin .ckt{display:flex;gap:14px;align-items:center}
+.checkin .ic{flex:none;width:44px;height:44px;border-radius:14px;background:var(--warm-soft);color:var(--warm);display:grid;place-items:center}
+.checkin .ic svg{width:24px;height:24px}
+.checkin small{display:block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--warm)}
+.checkin b{display:block;font-size:18px;line-height:1.3}
+.big{font-family:var(--f-display);font-weight:800;font-size:40px;line-height:1}
+.delta{display:inline-block;font-size:14px;font-weight:700;border-radius:99px;padding:3px 10px;background:var(--unk-bg)}
+.delta.good{background:var(--soft);color:var(--accent)}.delta.up{background:var(--warm-soft);color:var(--warm)}
+.bars{display:flex;align-items:flex-end;gap:10px;height:120px;padding-top:8px}
+.bars .col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end}
+.bars .stack{width:100%;max-width:40px;display:flex;flex-direction:column-reverse;border-radius:8px;overflow:hidden;background:var(--line)}
+.bars .g{background:var(--accent)}.bars .o{background:var(--warm)}
+.bars span{font-size:12px;color:var(--muted);font-weight:700}
+.legend{display:flex;gap:14px;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px;vertical-align:0}
+.hrow{display:flex;align-items:center;gap:12px;padding:12px 0;border-top:1px solid var(--line)}
+.hrow:first-of-type{border-top:0}
+.hrow .tx{flex:1;min-width:0}
+.hrow .tx b{display:block;font-size:16px}
+.hrow .tx span{font-size:14px;color:var(--muted)}
+.hrow .val{font-family:var(--f-display);font-weight:800;font-size:20px;white-space:nowrap}
+.hrow svg.sp{width:64px;height:28px;flex:none}
+.addbtn{border:0;border-radius:12px;background:var(--soft);color:var(--accent);font-weight:700;font-size:15px;padding:9px 14px;cursor:pointer}
+.qform{display:flex;flex-direction:column;gap:12px;margin-top:10px}
+.qform label{display:flex;flex-direction:column;gap:6px;font-weight:700;font-size:15px;color:var(--muted)}
+.qform input,.qform select{font:inherit;font-size:22px;padding:12px 14px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.qform .money{position:relative}
+.qform .money input{padding-left:30px;width:100%;box-sizing:border-box}
+.qform .money::before{content:"$";position:absolute;left:14px;bottom:15px;font-size:22px;color:var(--muted)}
+.qform .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.qform .two input{width:100%;box-sizing:border-box;min-width:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -402,7 +436,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -1129,6 +1163,110 @@ function insightsTip(){ const n=TIP_SHOWN??(TIP_SHOWN=nextTip()); const [t,l]=TI
 // a tap-to-open card: icon, title, one key fact; details inside
 const card=(icon,title,fact,items)=>`<details><summary><span class="ic">${icon}</span><span class="tx"><b>${title}</b><span>${fact}</span></span><span class="chev">${ICON.chev}</span></summary><ul>${items.filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul></details>`;
 
+/* ================= Progress: food spending + health numbers ================= */
+const ymOf=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0');
+const prevYm=(k,n=1)=>{ const [y,m]=k.split('-').map(Number); return ymOf(new Date(y,m-1-n,1)); };
+const monName=(k,len='long')=>{ const [y,m]=k.split('-').map(Number); return new Date(y,m-1,1).toLocaleDateString('en-US',{month:len}); };
+const NOW_YM=ymOf(new Date()), LAST_YM=prevYm(NOW_YM);
+const todayIso=()=>{ const d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); };
+if(!S.spend||typeof S.spend!=='object') S.spend={};
+if(!Array.isArray(S.hlog)) S.hlog=[];
+if(!S.snz||typeof S.snz!=='object') S.snz={};
+const spendTotal=k=>{ const s=S.spend[k]; return s?(+s.g||0)+(+s.o||0):null; };
+const $0=n=>'$'+Math.round(n).toLocaleString();
+const monthlyBudget=()=>Math.round(S.budget*52/12/10)*10;
+
+const METRICS={
+ weight:{label:'Weight',unit:'lb',every:7},
+ bp:{label:'Blood pressure',unit:'mmHg',two:['Top number','Bottom number'],every:30,cond:'bp'},
+ glucose:{label:'Fasting blood sugar',unit:'mg/dL',every:7,cond:'diabetes'},
+ a1c:{label:'A1C',unit:'%',every:90,cond:'diabetes'},
+ ldl:{label:'LDL cholesterol',unit:'mg/dL',every:90,cond:'chol'},
+ egfr:{label:'Kidney function (eGFR)',unit:'',every:90,cond:'ckd'},
+ uric:{label:'Uric acid',unit:'mg/dL',every:90,cond:'gout'}};
+const me=()=>S.members[0]||{};
+const entries=k=>S.hlog.filter(e=>e.k===k).sort((a,b)=>a.d.localeCompare(b.d));
+const tracked=()=>Object.keys(METRICS).filter(k=>entries(k).length||(METRICS[k].cond&&(me().conds||[]).includes(METRICS[k].cond))||(k==='weight'&&me().goal==='lose'));
+const fmtV=(k,e)=>e?(METRICS[k].two?`${e.v}/${e.v2}`:`${e.v}`):'—';
+const daysAgo=iso=>Math.floor((Date.now()-new Date(iso+'T12:00:00'))/864e5);
+function dueMetric(){ return tracked().find(k=>{ const L=entries(k).slice(-1)[0]; return !L||daysAgo(L.d)>=METRICS[k].every; }); }
+
+/* Today: at most one gentle check-in at a time, easy to snooze */
+function checkinCard(){
+  const snoozed=k=>S.snz[k]&&S.snz[k]>Date.now();
+  if(S.spend[LAST_YM]==null && !snoozed('spend'))
+    return `<section class="card checkin"><div class="ckt"><div class="ic">${ICON.coin}</div><div><small>Quick check-in · 30 seconds</small><b>How much did you spend on food & drink in ${monName(LAST_YM)}?</b></div></div>
+      <p class="small" style="margin:0">Check your credit or bank card. A round number is fine. It stays on this phone.</p>
+      <div class="row2"><button class="btn pri" data-spend="${LAST_YM}">Add it</button><button class="btn sec" data-later="spend">Later</button></div></section>`;
+  const k=dueMetric();
+  if(k && !snoozed('h_'+k)){ const L=entries(k).slice(-1)[0];
+    return `<section class="card checkin"><div class="ckt"><div class="ic">${ICON.target}</div><div><small>Quick check-in</small><b>${L?`Time to update your ${METRICS[k].label.toLowerCase()}`:`Start tracking your ${METRICS[k].label.toLowerCase()}`}</b></div></div>
+      ${L?`<p class="small" style="margin:0">Last: ${fmtV(k,L)} ${METRICS[k].unit} on ${fmtD(L.d)}.</p>`:''}
+      <div class="row2"><button class="btn pri" data-hadd="${k}">Add it</button><button class="btn sec" data-later="h_${k}">Later</button></div></section>`; }
+  return ''; }
+
+/* Progress screen pieces */
+function spendCard(){ const months=[...Array(6)].map((_,i)=>prevYm(NOW_YM,6-i)), vals=months.map(spendTotal), has=vals.some(v=>v!=null);
+  if(!has) return `<section class="card"><h2>Food & drink spending</h2><p class="sub" style="margin:0">See if your food spending goes down month by month.</p>
+    <p class="small" style="margin:0">Check last month's credit or bank card total for groceries and eating out. A round number is fine.</p>
+    <button class="btn pri" data-spend="${LAST_YM}">Add ${monName(LAST_YM)}</button></section>`;
+  const lastK=[...months].reverse().find(k=>spendTotal(k)!=null), last=spendTotal(lastK), prevK=prevYm(lastK), prev=spendTotal(prevK);
+  const max=Math.max(...vals.filter(v=>v!=null),monthlyBudget(),1);
+  const bars=months.map(k=>{ const s=S.spend[k]||{}, g=+s.g||0, o=+s.o||0;
+    return `<div class="col"><div class="stack" style="height:${Math.max(4,(g+o)/max*100)}%">${g?`<div class="g" style="height:${g/(g+o||1)*100}%"></div>`:''}${o?`<div class="o" style="height:${o/(g+o)*100}%"></div>`:''}</div><span>${monName(k,'short')}</span></div>`; }).join('');
+  const d=prev!=null?last-prev:null;
+  return `<section class="card"><div class="ctl" style="flex-wrap:nowrap"><h2>Food & drink spending</h2><button class="addbtn" data-spend="${LAST_YM}">Update</button></div>
+    <div><div class="big">${$0(last)}</div><span class="small">${monName(lastK)}</span> ${d!=null?`<span class="delta ${d<=0?'good':'up'}">${d<=0?'▼':'▲'} ${$0(Math.abs(d))} vs ${monName(prevK,'short')}</span>`:''}</div>
+    <div class="bars" aria-label="Food spending by month">${bars}</div>
+    <div class="legend"><span><i style="background:var(--accent)"></i>Groceries</span><span><i style="background:var(--warm)"></i>Eating out</span></div>
+    <p class="small" style="margin:0">Your weekly plan budget is about ${$0(monthlyBudget())} a month.</p></section>`; }
+function spark(k){ const E=entries(k).slice(-8); if(E.length<2) return ''; const v=E.map(e=>+e.v), lo=Math.min(...v), hi=Math.max(...v), r=hi-lo||1;
+  const pts=v.map((x,i)=>`${(i/(v.length-1)*60+2).toFixed(1)},${(24-(x-lo)/r*20).toFixed(1)}`).join(' ');
+  return `<svg class="sp" viewBox="0 0 64 28" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
+function healthCard(){ const T=tracked();
+  const rows=T.map(k=>{ const E=entries(k), L=E.slice(-1)[0], F=E[0];
+    const ch=L&&F&&L!==F?(+L.v-+F.v):null;
+    return `<div class="hrow"><div class="tx"><b>${METRICS[k].label}</b><span>${L?`${fmtD(L.d)}${ch!=null?` · ${ch<0?'▼':ch>0?'▲':''} ${Math.abs(Math.round(ch*10)/10)} since ${fmtD(F.d)}`:''}`:'No numbers yet'}</span></div>${spark(k)}<span class="val">${L?fmtV(k,L):''}</span><button class="addbtn" data-hadd="${k}" aria-label="Add ${METRICS[k].label}">Add</button></div>`; }).join('');
+  return `<section class="card"><h2>Health numbers</h2>
+    ${rows||'<p class="small" style="margin:0">Track numbers like weight or blood pressure and see how they change as you eat better.</p>'}
+    <button class="btn sec" data-hadd="">${T.length?'Track another number':'Start tracking a number'}</button>
+    <p class="small" style="margin:0">Saved on this phone only. Bring your trends to your next doctor's visit.</p></section>`; }
+
+/* quick-entry sheets */
+function openSheet(html){ $('sheet').innerHTML=`<div class="grab"></div>${html}`; $('scrim').hidden=false; $('sheet').scrollTop=0; setTimeout(()=>{ const i=$('sheet').querySelector('input'); i&&i.focus(); },80); }
+function openSpend(k){ const s=S.spend[k]||{}; const months=[...Array(6)].map((_,i)=>prevYm(NOW_YM,i));
+  openSheet(`<h2 id="sheetTitle">Food & drink spending</h2><p class="small" style="margin:6px 0 0">Look at your credit or bank card for the month. A round number is fine.</p>
+   <form class="qform" id="spendForm" autocomplete="off">
+    <label>Month<select name="m">${months.map(m=>`<option value="${m}"${m===k?' selected':''}>${monName(m)} ${m.slice(0,4)}</option>`).join('')}</select></label>
+    <label>Groceries<span class="money"><input name="g" type="number" inputmode="decimal" min="0" step="1" value="${s.g??''}" placeholder="600"></span></label>
+    <label>Eating out & takeout <small style="font-weight:400">(optional)</small><span class="money"><input name="o" type="number" inputmode="decimal" min="0" step="1" value="${s.o??''}" placeholder="150"></span></label>
+    <div class="row2"><button class="btn pri" type="submit">Save</button><button class="btn sec" type="button" id="closeSheet">Cancel</button></div></form>`); }
+function openHealth(k){ const pick=!k; k=k||Object.keys(METRICS).find(x=>!tracked().includes(x))||'weight'; const M=METRICS[k], L=entries(k).slice(-1)[0];
+  openSheet(`<h2 id="sheetTitle">${pick?'Track a number':M.label}</h2>
+   <form class="qform" id="healthForm" autocomplete="off">
+    ${pick?`<label>What to track<select name="k" id="hPick">${Object.entries(METRICS).map(([x,v])=>`<option value="${x}"${x===k?' selected':''}>${v.label}</option>`).join('')}</select></label>`:`<input type="hidden" name="k" value="${k}">`}
+    ${M.two?`<div class="two"><label>${M.two[0]}<input name="v" type="number" inputmode="numeric" min="1" step="1" required placeholder="${L?L.v:'120'}"></label><label>${M.two[1]}<input name="v2" type="number" inputmode="numeric" min="1" step="1" required placeholder="${L?L.v2:'80'}"></label></div>`
+      :`<label>${M.label}${M.unit?` (${M.unit})`:''}<input name="v" type="number" inputmode="decimal" min="0" step="any" required placeholder="${L?L.v:''}"></label>`}
+    <label>Date<input name="d" type="date" value="${todayIso()}" max="${todayIso()}"></label>
+    ${L?`<p class="small" style="margin:0">Last time: ${fmtV(k,L)} ${M.unit} on ${fmtD(L.d)}.</p>`:''}
+    <div class="row2"><button class="btn pri" type="submit">Save</button><button class="btn sec" type="button" id="closeSheet">Cancel</button></div></form>`); }
+
+document.addEventListener('click',e=>{ const t=e.target.closest('button'); if(!t) return; const d=t.dataset;
+  if(d.spend!==undefined){ openSpend(d.spend||LAST_YM); return; }
+  if(d.hadd!==undefined){ openHealth(d.hadd); return; }
+  if(d.later){ S.snz[d.later]=Date.now()+3*864e5; render(); toast('We\'ll ask again in a few days'); return; } });
+document.addEventListener('change',e=>{ if(e.target.id==='hPick') openHealth(e.target.value)&&0; });
+document.addEventListener('submit',e=>{
+  if(e.target.id==='spendForm'){ e.preventDefault(); const f=new FormData(e.target), k=f.get('m'), g=f.get('g'), o=f.get('o');
+    if(g===''&&o===''){ toast('Add at least one number'); return; }
+    S.spend[k]={g:g===''?0:+g,o:o===''?0:+o,at:todayIso()}; closeSheet(); render();
+    const p=spendTotal(prevYm(k)), t=spendTotal(k); toast(p!=null?(t<=p?`Nice! ${$0(p-t)} less than ${monName(prevYm(k))}`:`Saved. ${$0(t-p)} more than ${monName(prevYm(k))}`):'Saved. Next month you\'ll see your trend.'); return; }
+  if(e.target.id==='healthForm'){ e.preventDefault(); const f=new FormData(e.target), k=f.get('k'), v=f.get('v'), v2=f.get('v2'), dt=f.get('d')||todayIso();
+    if(v==='') return; const ent={k,d:dt,v:+v}; if(v2) ent.v2=+v2;
+    S.hlog=S.hlog.filter(x=>!(x.k===k&&x.d===dt)); S.hlog.push(ent);
+    if(k==='weight'){ const m=me(); m.curW=String(entries('weight').slice(-1)[0].v); if(!m.startW) m.startW=String(entries('weight')[0].v); }
+    closeSheet(); render(); const E=entries(k); toast(E.length>1?`Saved. ${E.length} entries so far`:'Saved. Add it again later to see your trend'); return; } });
+
 /* ================= App shell ================= */
 if(!S.cooked) S.cooked={};
 const TABS=['today','week','shop','insights','me','savings'];
@@ -1175,8 +1313,9 @@ function vToday(x){
   <div class="stats">
     <button class="stat" data-go="shop">${ring(x.total/S.budget,over)}<b>$${Math.round(x.total)}</b><span>of $${S.budget} budget</span></button>
     <button class="stat" data-go="week"><div class="flame">${ICON.flame}</div><b>${cookedCount()}</b><span>${cookedCount()===1?'dinner':'dinners'} cooked this week</span></button>
-    <button class="stat" data-go="savings"><div class="coin">${ICON.coin}</div><b>$${Math.round(Math.max(0,x.month.vsBudget))}</b><span>${x.month.shopped?'saved':'on track to save'} in ${MONTH}</span></button>
+    <button class="stat" data-go="savings"><div class="coin">${ICON.coin}</div><b>${spendTotal(LAST_YM)!=null?'$'+Math.round(spendTotal(LAST_YM)):'+'}</b><span>${spendTotal(LAST_YM)!=null?`food spend in ${monName(LAST_YM,'short')}`:'track your food spending'}</span></button>
   </div>
+  ${checkinCard()}
   ${r?`<section class="hero" aria-label="Tonight's dinner">
     <div class="eyebrow">Tonight</div>
     <h2>${r.name}</h2>
@@ -1259,7 +1398,7 @@ function vShop(x){
 }
 
 /* ---------- Insights ---------- */
-function vInsights(x){ return `<div><p class="sub">Your insights</p><h1>Shop smarter</h1></div><div class="ins">${insightsTiming()}${insightsTip()}${insights(x.planRows,x.planTotal)}${insightsHealth()}${insightsMoney(x)}<p class="foot">Prices refresh Wednesday and Friday mornings.</p></div>`; }
+function vInsights(x){ return `<div><p class="sub">Your insights</p><h1>Shop smarter</h1></div><div class="ins">${insightsTiming()}${insightsTip()}${insights(x.planRows,x.planTotal)}${insightsHealth()}${insightsMoney(x)}<button class="tile" data-go="savings"><div class="ic">${ICON.coin}</div><div><b>Your progress</b><span>Food spending and health numbers</span></div><span class="chev">${ICON.chev}</span></button><p class="foot">Prices refresh Wednesday and Friday mornings.</p></div>`; }
 function insightsHealth(){
   const people=S.members.filter(m=>(m.conds||[]).length); const blocked=R.filter(r=>ok(r)&&!allergyBlock(r,S.store)&&healthBlock(r));
   const HA=householdAllergies(), CA=customAllergies(); const algBlocked=R.filter(r=>ok(r)&&allergyBlock(r,S.store));
@@ -1284,14 +1423,17 @@ function doneCard(x){ const w=S.log[weekKey()]||{};
 function vSavings(x){ const ym=weekKey().slice(0,7), m=x.month;
   const weeks=m.W.map(([k,w])=>{ const sp=(w.actual!=null&&w.actual!=='')?+w.actual:w.planned; const d=new Date(k+'T12:00');
     return `<div class="wrow" style="cursor:default"><span class="d">${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}<small>${STORES[w.store]?.name||''}</small></span><span class="t">${money(sp)} of ${money(w.budget)}<br><span class="small">${w.shopped?(w.actual!=null&&w.actual!==''?'From your receipt':'Logged at the plan total'):'Planned, not logged yet'}</span></span><span class="ck" style="color:${sp<=w.budget?'var(--accent)':'var(--bad)'};font-weight:700">${sp<=w.budget?'+'+money(w.budget-sp):'−'+money(sp-w.budget)}</span></div>`; }).join('');
-  return `<div><p class="sub">Your savings</p><h1>${MONTH}</h1></div>
+  return `<div><p class="sub">Your progress</p><h1>How you're doing</h1></div>
+  ${spendCard()}
+  ${healthCard()}
+  <details class="more"><summary>Savings with Tablenomics <span class="small">${money(Math.max(0,m.vsBudget))} in ${MONTH}</span></summary><div class="in">
   <section class="hero"><div class="eyebrow">${m.shopped?'Saved so far':'On track to save'}</div><h2 style="font-size:44px">${money(Math.max(0,m.vsBudget))}</h2><p style="margin:0">under your grocery budget this month${m.shopped?`, on budget ${m.onBudget} of ${m.shopped} logged week${m.shopped===1?'':'s'}`:''}.</p></section>
   <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
     <div class="stat"><div class="coin">${ICON.bag}</div><b>${money(m.vsStore)}</b><span>saved by choosing your store over the priciest one</span></div>
     <div class="stat"><div class="flame">${ICON.coin}</div><b>${money(m.sale)}</b><span>saved from sales and locked-in prices</span></div></div>
   <section class="card"><h2>Week by week</h2><div class="week">${weeks||'<p class="small">No weeks yet.</p>'}</div>
     <p class="small">"Saved" means your budget minus what you spent. Log each trip in Shop, and add your receipt total if it was different. This prototype only has this week; past weeks fill in as you use it.</p></section>
-  <button class="btn sec" data-go="shop">Log this week's shopping</button>`; }
+  <button class="btn sec" data-go="shop">Log this week's shopping</button></div></details>`; }
 
 /* ---------- Me ---------- */
 function vMe(){
