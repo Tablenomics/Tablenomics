@@ -352,6 +352,23 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .qform .money::before{content:"$";position:absolute;left:14px;bottom:15px;font-size:22px;color:var(--muted)}
 .qform .two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .qform .two input{width:100%;box-sizing:border-box;min-width:0}
+
+.cmp2 .seg{margin:12px 0 6px}
+.cmp2 .seg button{font-size:14px;padding:9px 4px}
+.brow{display:flex;justify-content:space-between;gap:10px;padding:9px 0;border-top:1px solid var(--line);font-size:16px}
+.brow:first-child{border-top:0}
+.brow b{font-variant-numeric:tabular-nums}
+.bgrp{font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:14px 0 2px}
+.vs{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.vs div{background:var(--bg);border-radius:16px;padding:12px}
+.vs small{display:block;font-size:13px;color:var(--muted);font-weight:700}
+.vs b{font-family:var(--f-display);font-size:24px}
+.vs span{display:block;font-size:13px;color:var(--muted)}
+.rng{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.rng div{display:flex;justify-content:space-between;gap:10px;padding:9px 12px;border-radius:12px;background:var(--bg);font-size:15px}
+.rng div.you{outline:2px solid var(--accent);background:var(--soft)}
+.rng div.you::after{content:"You";font-size:12px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:99px;padding:1px 8px;margin-left:8px}
+.rng div span:last-child{color:var(--muted);white-space:nowrap}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -1267,6 +1284,46 @@ document.addEventListener('submit',e=>{
     if(k==='weight'){ const m=me(); m.curW=String(entries('weight').slice(-1)[0].v); if(!m.startW) m.startW=String(entries('weight')[0].v); }
     closeSheet(); render(); const E=entries(k); toast(E.length>1?`Saved. ${E.length} entries so far`:'Saved. Add it again later to see your trend'); return; } });
 
+/* ---------- How you compare: public benchmarks, nothing personal stored ---------- */
+let BM_PLAN='low';
+const PLAN_NAMES={thrifty:'Thrifty',low:'Low-cost',moderate:'Moderate',liberal:'Liberal'};
+function usdaCard(B){ const U=B.usda, col=U.plans[BM_PLAN];
+  const groups=[['Kids','child'],['Women','female'],['Men','male']];
+  const rows=groups.map(([lab,g])=>`<div class="bgrp">${lab}</div>`+U.ages[g].map((a,i)=>`<div class="brow"><span>${a}</span><b>${$0(col[g][i])}/mo</b></div>`).join('')).join('');
+  const fam=U.family[BM_PLAN];
+  return card(ICON.bag,'Groceries by age: USDA food plans',`Family of 4: ${fam?$0(fam):'—'}/mo on the ${PLAN_NAMES[BM_PLAN].toLowerCase()} plan`,[])
+    .replace('<ul></ul>',`<div class="in" style="margin-top:10px">
+      <p class="small" style="margin:0">What a healthy diet costs per person per month, cooking all meals at home. Add up the people in your home and compare with your groceries.</p>
+      <div class="seg" role="group" aria-label="Plan" style="grid-template-columns:repeat(4,minmax(0,1fr))">${Object.keys(PLAN_NAMES).map(k=>`<button data-bplan="${k}" aria-pressed="${k===BM_PLAN}">${PLAN_NAMES[k]}</button>`).join('')}</div>
+      ${rows}
+      <p class="small" style="margin:10px 0 0">Family of 4 = a man and woman 20-50 with kids 6-8 and 9-11. Source: USDA Food Plans, ${esc(U.asof)} prices.</p></div>`); }
+function regionCard(B){ const R=B.region, g=spendTotal(LAST_YM)!=null?(+S.spend[LAST_YM].g||0):null, o=g!=null?(+S.spend[LAST_YM].o||0):null;
+  return card(ICON.coin,`${R.name} households`,`Average ${$0(R.home)} groceries + ${$0(R.away)} eating out a month`,[])
+    .replace('<ul></ul>',`<div class="vs">
+      <div><small>Groceries</small><b>${$0(R.home)}</b><span>average a month</span>${g!=null?`<span style="margin-top:6px;color:var(--ink)"><b style="font-size:17px">${$0(g)}</b> you in ${monName(LAST_YM,'short')}</span>`:''}</div>
+      <div><small>Eating out</small><b>${$0(R.away)}</b><span>average a month</span>${o!=null?`<span style="margin-top:6px;color:var(--ink)"><b style="font-size:17px">${$0(o)}</b> you in ${monName(LAST_YM,'short')}</span>`:''}</div></div>
+      <p class="small" style="margin:10px 0 0">Average for all household sizes in the ${esc(R.name)} (Rhode Island's region). Source: ${esc(R.source)}.</p>`); }
+function rangeRows(list,val){ return `<div class="rng">${list.map(r=>`<div class="${val!=null&&r.test(val)?'you':''}"><span>${r.label}</span><span>${r.range}</span></div>`).join('')}</div>`; }
+function healthRangesCard(){
+  const bp=entries('bp').slice(-1)[0], a1c=entries('a1c').slice(-1)[0], glu=entries('glucose').slice(-1)[0];
+  const BP=[{label:'Normal',range:'under 120 and under 80',test:v=>v.s<120&&v.d<80},
+    {label:'Elevated',range:'120-129 and under 80',test:v=>v.s>=120&&v.s<130&&v.d<80},
+    {label:'High, stage 1',range:'130-139 or 80-89',test:v=>(v.s>=130&&v.s<140&&v.d<90)||(v.d>=80&&v.d<90&&v.s<140)},
+    {label:'High, stage 2',range:'140+ or 90+',test:v=>v.s>=140||v.d>=90}];
+  const A1C=[{label:'Normal',range:'below 5.7%',test:v=>v<5.7},{label:'Prediabetes range',range:'5.7-6.4%',test:v=>v>=5.7&&v<6.5},{label:'Diabetes range',range:'6.5% or higher',test:v=>v>=6.5}];
+  const GLU=[{label:'Normal',range:'under 100 mg/dL',test:v=>v<100},{label:'Prediabetes range',range:'100-125 mg/dL',test:v=>v>=100&&v<126},{label:'Diabetes range',range:'126 mg/dL or higher',test:v=>v>=126}];
+  return card(ICON.target,'Health ranges for adults',`Blood pressure, A1C and fasting blood sugar`,[])
+    .replace('<ul></ul>',`<div style="margin-top:10px">
+      <div class="bgrp">Blood pressure</div>${rangeRows(BP,bp?{s:+bp.v,d:+bp.v2}:null)}
+      <div class="bgrp">A1C</div>${rangeRows(A1C,a1c?+a1c.v:null)}
+      <div class="bgrp">Fasting blood sugar</div>${rangeRows(GLU,glu?+glu.v:null)}
+      <p class="small" style="margin:10px 0 0">"You" marks your latest number, if you track it. These are general adult ranges from the American Heart Association and the CDC, not a diagnosis. Your doctor may set a different target for you.</p></div>`); }
+function compareCard(){ const B=TN.BENCH; if(!B) return '';
+  return `<h2 style="margin:8px 2px 0">How you compare</h2><p class="small" style="margin:0 2px">Public numbers to measure yourself against. Nothing about you is shared.</p>
+   <div class="ins cmp2" style="display:flex;flex-direction:column">${usdaCard(B)}${regionCard(B)}${healthRangesCard()}</div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-bplan]'); if(!b) return; BM_PLAN=b.dataset.bplan; const y=window.scrollY; render(); window.scrollTo(0,y);
+  const d=[...document.querySelectorAll('.cmp2 details')][0]; if(d) d.open=true; });
+
 /* ================= App shell ================= */
 if(!S.cooked) S.cooked={};
 const TABS=['today','week','shop','insights','me','savings'];
@@ -1426,6 +1483,7 @@ function vSavings(x){ const ym=weekKey().slice(0,7), m=x.month;
   return `<div><p class="sub">Your progress</p><h1>How you're doing</h1></div>
   ${spendCard()}
   ${healthCard()}
+  ${compareCard()}
   <details class="more"><summary>Savings with Tablenomics <span class="small">${money(Math.max(0,m.vsBudget))} in ${MONTH}</span></summary><div class="in">
   <section class="hero"><div class="eyebrow">${m.shopped?'Saved so far':'On track to save'}</div><h2 style="font-size:44px">${money(Math.max(0,m.vsBudget))}</h2><p style="margin:0">under your grocery budget this month${m.shopped?`, on budget ${m.onBudget} of ${m.shopped} logged week${m.shopped===1?'':'s'}`:''}.</p></section>
   <div class="stats" style="grid-template-columns:repeat(2,minmax(0,1fr))">
