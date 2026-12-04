@@ -280,6 +280,44 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .setup .skip{background:none;border:0;color:var(--muted);text-decoration:underline;font-size:16px;cursor:pointer;padding:8px;align-self:center}
 .setup .sum li{margin:4px 0}
 .setup .add input{font-size:17px}
+
+/* insights, redesigned for scanning */
+.ins{gap:14px}
+.ins > div,.ins > details{background:var(--card);border-radius:22px;padding:18px;box-shadow:var(--shadow)}
+.wk7{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:14px 0 6px;text-align:center}
+.wk7 .d{font-size:13px;font-weight:700;color:var(--muted);padding:6px 0;border-radius:12px}
+.wk7 .d.now{background:var(--accent);color:var(--accent-ink)}
+.wk7 .b{display:flex;flex-direction:column;gap:3px;align-items:center;min-height:22px}
+.sb{font-size:11px;font-weight:800;border-radius:99px;padding:2px 6px;color:#fff;white-space:nowrap}
+.sb.ss{background:#1c6a42}.sb.aldi{background:#2b5fb4}.sb.target{background:#c0392b}
+.st{display:flex;align-items:center;gap:12px;padding:10px 0;border-top:1px solid var(--line)}
+.st:first-of-type{border-top:0}
+.st .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.st .dot.ss{background:#1c6a42}.st .dot.aldi{background:#2b5fb4}.st .dot.target{background:#c0392b}
+.st b{flex:1;font-size:17px}
+.chip2{font-size:14px;font-weight:700;border-radius:99px;padding:5px 12px;background:var(--unk-bg);color:var(--ink);white-space:nowrap}
+.chip2.new{background:var(--soft);color:var(--accent)}.chip2.last{background:var(--warm-soft);color:var(--warm)}
+.move{display:flex;gap:14px;align-items:center;background:var(--soft)!important;box-shadow:none!important}
+.move .ic,.tip .ic{flex:none;width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--card);color:var(--accent)}
+.move .ic svg,.tip .ic svg{width:24px;height:24px}
+.move b{display:block;font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)}
+.move span{font-size:17px;font-weight:700;line-height:1.35}
+.tip{display:flex;gap:14px;align-items:flex-start}
+.tip .ic{background:var(--warm-soft);color:var(--warm)}
+.tip small{display:block;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tip b{display:block;font-family:var(--f-display);font-size:21px;line-height:1.2;margin:2px 0 4px}
+.tip p{margin:0;color:var(--muted);font-size:16px}
+.ins details summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:14px}
+.ins details summary::-webkit-details-marker{display:none}
+.ins details summary .ic{flex:none;width:40px;height:40px;border-radius:12px;background:var(--soft);color:var(--accent);display:grid;place-items:center}
+.ins details summary .ic svg{width:22px;height:22px}
+.ins details summary .tx{flex:1;min-width:0}
+.ins details summary .tx b{display:block;font-size:17px}
+.ins details summary .tx span{display:block;font-size:15px;color:var(--muted)}
+.ins details summary .chev{color:var(--muted);transition:transform .2s}
+.ins details[open] summary .chev{transform:rotate(90deg)}
+.ins details ul{margin:14px 0 2px;padding-left:20px;display:flex;flex-direction:column;gap:8px;font-size:16px;color:var(--ink)}
+.ins .foot{font-size:13px;color:var(--muted);text-align:center;margin:0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -764,8 +802,10 @@ function insights(rows,total){
   const packers=S.members.filter(m=>m.lunch&&m.wk);
   const lunchNights=DAYS.filter((d,i)=>lunchers(i).length&&S.plan[i]).length;
   const failsHere=(S.store==='ss'?P:Object.keys(OV[S.store]).map(id=>itemAt(S.store,id))).filter(p=>judge(p,S.rules).v==='fail');
-  const sec=(icon,title,items)=>`<div><h3><i aria-hidden="true">${icon}</i>${title}</h3><ul>${items.filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul></div>`;
-  return `<p class="lead">Here's how we built this week's plan, step by step. Change anything above and these reasons update.</p>`
+  const SIC={'Where you shop':ICON.bag,'Why these dinners':ICON.book,'Your budget':ICON.coin,'Your food standards':ICON.check,'Portions and goals':ICON.people,'Leftovers':ICON.lunch,'Where the prices come from':ICON.bulb};
+  const FACT={'Where you shop':`${st.name} · ${money(cur.total)}`,'Why these dinners':`${used.length} dinners picked from ${passing.length} that fit you`,'Your budget':total<=S.budget?`${money(S.budget-total)} under budget`:`${money(total-S.budget)} over budget`,'Your food standards':`Sodium ≤ ${S.rules.na} mg · added sugar ≤ ${S.rules.sug} g`,'Portions and goals':`${S.members.length} ${S.members.length===1?'person':'people'}, each plate sized`,'Leftovers':packers.length?`${lunchNights*packers.length} packed lunches planned`:'No packed lunches yet','Where the prices come from':est.length?`${est.length} estimated, the rest confirmed`:'All prices confirmed'};
+  const sec=(icon,title,items)=>card(SIC[title]||ICON.bulb,title,FACT[title]||'',[...items,title==='Where the prices come from'?'Prices are estimates from each store\'s weekly ad and website. Shelf prices, sale dates and stock can differ by store. <b>est.</b> means we haven\'t confirmed that price this week.':'']);
+  return `<p class="lead" style="margin:8px 2px 0"><b style="color:var(--ink)">How we built your plan.</b> Tap a card for details.</p>`
   + sec('1','Where you shop',[
       modeWhy,
       `${st.name} comes to <b>${money(cur.total)}</b>. The other stores: ${others}.`,
@@ -1049,48 +1089,45 @@ document.addEventListener('toggle',e=>{ if(e.target.id==='dealsBox') DEALS_OPEN=
 
 /* ---------- Sale calendar + coaching ---------- */
 // day: weekday the store's new weekly ad starts (0 = Sunday). Each ad runs 7 days.
-const SALE_SCHED=[
- {k:'ss',name:'Stop & Shop',day:5,early:'',we:'Friday morning'},
- {k:'aldi',name:'ALDI',day:3,early:'ALDI shows a preview of next week\'s ad in its app a few days early.',we:'Wednesday morning'},
- {k:'target',name:'Target',day:0,early:'Target shows a sneak peek of next week\'s ad in its app a few days early.',we:'Friday morning, from the sneak peek'}];
+const SALE_SCHED=[{k:'ss',name:'Stop & Shop',short:'S&S',day:5},{k:'aldi',name:'ALDI',short:'ALDI',day:3},{k:'target',name:'Target',short:'Target',day:0}];
 const WD=['Sunday','Monday','Tuesday','Wednesday','Thursday','Friday','Saturday'];
 function adTiming(s){ const t=new Date(); t.setHours(0,0,0,0); const d=t.getDay();
-  const sinceStart=(d-s.day+7)%7, left=6-sinceStart; const end=WD[(s.day+6)%7];
-  return {startDay:WD[s.day], endDay:end, isNew:sinceStart===0, endsToday:left===0, endsTomorrow:left===1, left}; }
+  const sinceStart=(d-s.day+7)%7, left=6-sinceStart;
+  return {isNew:sinceStart===0, endsToday:left===0, left, endDay:WD[(s.day+6)%7]}; }
+function statusChip(t){ if(t.isNew) return '<span class="chip2 new">New today</span>';
+  if(t.endsToday) return '<span class="chip2 last">Last day</span>';
+  if(t.left===1) return '<span class="chip2 last">Ends tomorrow</span>';
+  return `<span class="chip2">Ends ${t.endDay.slice(0,3)}</span>`; }
 function timingHeadline(){ const T=SALE_SCHED.map(s=>({s,t:adTiming(s)}));
-  const fresh=T.filter(x=>x.t.isNew).map(x=>x.s.name), ending=T.filter(x=>x.t.endsToday).map(x=>x.s.name), soon=T.filter(x=>x.t.endsTomorrow).map(x=>x.s.name);
-  if(fresh.length) return `New deals today at ${fresh.join(' and ')}`;
-  if(ending.length) return `Last day for ${ending.join(' and ')} deals`;
-  if(soon.length) return `${soon.join(' and ')} deals end tomorrow`;
-  const next=[...T].sort((a,b)=>a.t.left-b.t.left)[0]; return `Next new deals: ${next.s.name} on ${WD[next.s.day]}`; }
-function smartTiming(){ const d=new Date().getDay();
-  if(d===3||d===4) return 'Best overlap of the week: ALDI\'s new deals start Wednesday while Stop & Shop\'s run through Thursday, so today you can catch both.';
-  if(d===5) return 'Stop & Shop\'s new deals start today. Shopping early in the ad week gives you the best chance that sale items are still on the shelf.';
-  if(d===6) return 'Target\'s new ad starts tomorrow (Sunday). If a Target deal on this week\'s list is useful, it may be worth waiting a day.';
-  if(d===0) return 'Target\'s new deals start today. Stop & Shop\'s ad still has five days left, so no rush there.';
-  if(d===1) return 'Mid-week check: ALDI\'s deals end tomorrow (Tuesday), and its new ad starts Wednesday.';
-  return 'ALDI\'s deals end today. If something on your list is cheapest at ALDI this week, today is the day.'; }
+  const fresh=T.filter(x=>x.t.isNew).map(x=>x.s.name), ending=T.filter(x=>x.t.endsToday).map(x=>x.s.name);
+  if(fresh.length) return `New deals today: ${fresh.join(' & ')}`;
+  if(ending.length) return `Last day: ${ending.join(' & ')} deals`;
+  const next=[...T].sort((a,b)=>a.t.left-b.t.left)[0]; return `Next new deals: ${next.s.name}, ${WD[next.s.day]}`; }
+function todaysMove(){ return ['Target\'s new deals start today.','ALDI\'s deals end tomorrow.','Last day for ALDI\'s deals.',
+  'Catch both: ALDI\'s new deals and Stop & Shop\'s until Thursday.','Last day to catch both ALDI and Stop & Shop deals.',
+  'Stop & Shop\'s new deals start today. Shop early for the best stock.','Target\'s new deals start tomorrow.'][new Date().getDay()]; }
 const TIPS=[
- 'Stop & Shop digital coupons only count if you clip them in the Stop & Shop app or website before you check out. Look for "Digital coupon" in the deals list.',
- '"Buy 2, get 1 free" works out to about a third off each item, but only if you will really use all three.',
- 'Compare the price per pound or ounce, not the package price. The bigger pack is not always the better deal.',
- 'When chicken or ground beef is on sale, buy extra and freeze it in meal-size portions. Wrapped tightly, it keeps its quality for months.',
- 'Plan dinners around the protein that\'s on sale, then fill in vegetables and grains. That\'s exactly how Tablenomics builds your week.',
- 'Store brands like Nature\'s Promise, Simply Nature and Good & Gather usually cost less than name brands for the same basic ingredient.',
- 'Frozen vegetables are picked and frozen at their peak, are just as nutritious as fresh, and are often cheaper. They also don\'t go bad in a few days.',
- 'Items marked est. on your list don\'t have a confirmed price this week. Check the shelf tag before you count on them.',
- 'Cooking extra for packed lunches turns one dinner into two meals. Turn on "Packs lunch" for a person in Me and we plan for it.',
- 'Shop with your list and stick to it. Our list is sorted by section so you spend less time, and less money, wandering the aisles.'];
+ ['Clip coupons first','Stop & Shop digital coupons only count if you clip them before checkout.'],
+ ['Buy 2, get 1 free','About a third off each, but only if you\'ll use all three.'],
+ ['Check the unit price','Compare price per pound or ounce, not per package.'],
+ ['Freeze the deal','Buy extra sale chicken or beef and freeze it in meal-size packs.'],
+ ['Start with the protein','Build dinners around the meat or fish on sale. That\'s how we plan your week.'],
+ ['Go store brand','Nature\'s Promise, Simply Nature and Good & Gather usually cost less.'],
+ ['Frozen is fine','Frozen vegetables are as nutritious as fresh, often cheaper, and last longer.'],
+ ['Watch for "est."','Those prices aren\'t confirmed this week. Check the shelf tag.'],
+ ['Cook once, eat twice','Turn on "Packs lunch" in Me and we plan leftovers for lunch.'],
+ ['Stick to the list','Your list is sorted by section, so you spend less time and money.']];
 function nextTip(){ S.tipN=((S.tipN??-1)+1)%TIPS.length; save(); return S.tipN; }
-function insightsTiming(){ const rows=SALE_SCHED.map(s=>{ const t=adTiming(s);
-    const status=t.isNew?'<b style="color:var(--accent)">New deals today.</b>':t.endsToday?'<b style="color:var(--warm)">Last day of this ad.</b>':`This ad ends ${t.endDay}${t.left===1?' (tomorrow)':` (in ${t.left} days)`}.`;
-    return `<b>${s.name}</b>: new weekly ad every <b>${t.startDay}</b>, running ${t.startDay} to ${t.endDay}. ${status}${s.early?' '+s.early:''}`; });
-  return `<div><h3><i aria-hidden="true">◷</i>When new sales come out</h3><ul>${rows.map(r=>`<li>${r}</li>`).join('')}
-    <li><b>Today:</b> ${smartTiming()}</li>
-    <li>Tablenomics updates prices and the deals list on Wednesday mornings (ALDI) and Friday mornings (Stop & Shop, plus Target's next ad).</li></ul></div>`; }
-function insightsTip(){ const n=TIP_SHOWN??(TIP_SHOWN=nextTip());
-  return `<div><h3><i aria-hidden="true">★</i>Tip ${n+1} of ${TIPS.length}</h3><p class="lead" style="color:var(--ink)">${TIPS[n]}</p><p class="small" style="margin:6px 0 0">A new tip every time you open Insights.</p></div>`; }
 let TIP_SHOWN=null;
+function insightsTiming(){ const today=new Date().getDay();
+  const strip=`<div class="wk7">${WD.map((w,i)=>`<div><div class="d${i===today?' now':''}">${w[0]}</div><div class="b">${SALE_SCHED.filter(s=>s.day===i).map(s=>`<span class="sb ${s.k}">${s.short}</span>`).join('')}</div></div>`).join('')}</div>`;
+  const rows=SALE_SCHED.map(s=>`<div class="st"><i class="dot ${s.k}"></i><b>${s.name}</b>${statusChip(adTiming(s))}</div>`).join('');
+  return `<div><h3><i aria-hidden="true">${ICON.clock.replace('<svg','<svg width="18" height="18"')}</i>New sales each week</h3>${strip}${rows}</div>
+   <div class="move"><div class="ic">${ICON.bag}</div><div><b>Today's move</b><span>${todaysMove()}</span></div></div>`; }
+function insightsTip(){ const n=TIP_SHOWN??(TIP_SHOWN=nextTip()); const [t,l]=TIPS[n];
+  return `<div class="tip"><div class="ic">${ICON.bulb}</div><div><small>Tip ${n+1} of ${TIPS.length}</small><b>${t}</b><p>${l}</p></div></div>`; }
+// a tap-to-open card: icon, title, one key fact; details inside
+const card=(icon,title,fact,items)=>`<details><summary><span class="ic">${icon}</span><span class="tx"><b>${title}</b><span>${fact}</span></span><span class="chev">${ICON.chev}</span></summary><ul>${items.filter(Boolean).map(x=>`<li>${x}</li>`).join('')}</ul></details>`;
 
 /* ================= App shell ================= */
 if(!S.cooked) S.cooked={};
@@ -1127,7 +1164,7 @@ function snapshot(){
 
 /* ---------- Today ---------- */
 const fmtD=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-function priceNote(){ return `<p class="small" style="margin:0">Prices are our best estimate from each store's weekly ad and website, updated ${fmtD(TN.updated)}. Shelf prices, sale dates and stock can differ by store, so check the price in the store. <b>est.</b> means we haven't confirmed this week's price for that item.</p>`; }
+function priceNote(){ return `<p class="small" style="margin:0">Estimated prices · updated ${fmtD(TN.updated)} · check in store</p>`; }
 function vToday(x){
   const i=todayIdx, r=S.plan[i], h=heads(i), lf=i===0?fridayLunch():lunchFrom(i), me=S.members[0];
   const cooked=!!S.cooked[iso(i)], loser=S.members.find(m=>m.age==='adult'&&m.goal==='lose');
@@ -1153,9 +1190,9 @@ function vToday(x){
   ${tmr?`<button class="tile" data-day="${(i+1)%7}"><div class="ic">${ICON.clock}</div><div><b>Tomorrow: ${tmr.name}</b><span>${tmr.mins} minutes</span></div><span class="chev">${ICON.chev}</span></button>`:''}
   <button class="tile" data-go="shop"><div class="ic">${ICON.bag}</div><div style="flex:1;min-width:0"><b>${x.inCart===x.rows.length?'Shopping done':'Shopping at '+STORES[S.store].name}</b><span>${x.inCart} of ${x.rows.length} items in your cart</span><div class="bar" style="margin-top:6px"><i style="width:${x.rows.length?x.inCart/x.rows.length*100:0}%"></i></div></div><span class="chev">${ICON.chev}</span></button>
   ${loser?`<button class="tile" data-go="me"><div class="ic warm">${ICON.target}</div><div style="flex:1;min-width:0"><b>${esc(loser.name==='Me'?'Your':loser.name+"'s")} goal: ${loser.lbs} lbs in ${loser.weeks} weeks</b><span>${goalLine(loser)}</span>${goalBar(loser)}</div><span class="chev">${ICON.chev}</span></button>`:''}
-  <p class="small" style="text-align:center;margin:0">Prices are estimates, updated ${fmtD(TN.updated)}. Check prices in the store.</p>
-  <button class="tile" data-go="insights"><div class="ic warm">${ICON.clock}</div><div><b>${timingHeadline()}</b><span>See when each store's sales come out, plus today's money tip</span></div><span class="chev">${ICON.chev}</span></button>
-  <button class="tile" data-go="insights"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>See how we picked your store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>`;
+  <p class="small" style="text-align:center;margin:0">Estimated prices · updated ${fmtD(TN.updated)}</p>
+  <button class="tile" data-go="insights"><div class="ic warm">${ICON.clock}</div><div><b>${timingHeadline()}</b><span>Sale days and today's tip</span></div><span class="chev">${ICON.chev}</span></button>
+  <button class="tile" data-go="insights"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>Store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>`;
 }
 function goalLine(m){ const sw=parseFloat(m.startW), cw=parseFloat(m.curW); if(!sw||!cw) return 'Add your weight on Fridays to see progress'; const lost=Math.round((sw-cw)*10)/10; return `${lost} of ${m.lbs} lbs lost`; }
 function goalBar(m){ const sw=parseFloat(m.startW), cw=parseFloat(m.curW); const f=(sw&&cw)?Math.max(0,Math.min(1,(sw-cw)/m.lbs)):0; return `<div class="bar warm" style="margin-top:6px"><i style="width:${f*100}%"></i></div>`; }
@@ -1222,7 +1259,7 @@ function vShop(x){
 }
 
 /* ---------- Insights ---------- */
-function vInsights(x){ return `<div><p class="sub">Your insights</p><h1>Shop smarter this week</h1></div><div class="ins">${insightsTiming()}${insightsTip()}${insights(x.planRows,x.planTotal)}${insightsHealth()}${insightsMoney(x)}</div>`; }
+function vInsights(x){ return `<div><p class="sub">Your insights</p><h1>Shop smarter</h1></div><div class="ins">${insightsTiming()}${insightsTip()}${insights(x.planRows,x.planTotal)}${insightsHealth()}${insightsMoney(x)}<p class="foot">Prices refresh Wednesday and Friday mornings.</p></div>`; }
 function insightsHealth(){
   const people=S.members.filter(m=>(m.conds||[]).length); const blocked=R.filter(r=>ok(r)&&!allergyBlock(r,S.store)&&healthBlock(r));
   const HA=householdAllergies(), CA=customAllergies(); const algBlocked=R.filter(r=>ok(r)&&allergyBlock(r,S.store));
@@ -1235,9 +1272,9 @@ function insightsHealth(){
   const uniq=[...new Set(adjLines)]; if(uniq.length){ items.push('Instead of dropping a family dinner, we adjust one person\'s plate when we can:'); uniq.slice(0,5).forEach(x=>items.push(x)); }
   blocked.slice(0,4).forEach(r=>items.push(`Left out <b>${r.name}</b>: ${healthBlock(r)}.`));
   if(people.length) items.push('Nutrient numbers are estimates from average ingredient values, not lab-exact. Follow your care team\'s advice.');
-  return `<div><h3><i aria-hidden="true">8</i>Allergies and health benchmarks</h3><ul>${items.map(x=>`<li>${x}</li>`).join('')}</ul></div>`; }
+  const nA=Object.keys(HA).length+Object.keys(CA).length; return card(ICON.target,'Allergies and health',`${nA?nA+' '+(nA===1?'allergy':'allergies'):'No allergies'} · ${people.length?people.length+' with a health focus':'no health focus'}`,items); }
 function insightsMoney(x){ const m=x.month;
-  return `<div><h3><i aria-hidden="true">9</i>Money this month</h3><ul><li>${MONTH}: ${money(Math.max(0,m.vsBudget))} under your budgets across ${m.W.length} week${m.W.length===1?'':'s'}.</li><li>Choosing this store saved ${money(m.vsStore)} compared with the priciest store.</li>${m.sale?`<li>Sale and locked-in prices saved about ${money(m.sale)}.</li>`:''}<li><button class="btn sec" data-go="savings" style="width:100%">See my savings</button></li></ul></div>`; }
+  return card(ICON.coin,'Money this month',`${money(Math.max(0,m.vsBudget))} under budget so far`,[]).replace('<ul></ul></details>','<ul>')+`<li>${MONTH}: ${money(Math.max(0,m.vsBudget))} under your budgets across ${m.W.length} week${m.W.length===1?'':'s'}.</li><li>Choosing this store saved ${money(m.vsStore)} compared with the priciest store.</li>${m.sale?`<li>Sale and locked-in prices saved about ${money(m.sale)}.</li>`:''}<li><button class="btn sec" data-go="savings" style="width:100%">See my savings</button></li></ul></details>`; }
 function doneCard(x){ const w=S.log[weekKey()]||{};
   return `<section class="card"><h2>${w.shopped?'Shopping logged':'Done shopping?'}</h2>
     <p class="small">${w.shopped?`Logged for the week of ${fmt(dayDate(0))}. Change the amount if your receipt was different.`:'Log your trip to track how much you save each month.'}</p>
