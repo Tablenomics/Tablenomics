@@ -369,6 +369,15 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .rng div.you{outline:2px solid var(--accent);background:var(--soft)}
 .rng div.you::after{content:"You";font-size:12px;font-weight:800;color:var(--accent-ink);background:var(--accent);border-radius:99px;padding:1px 8px;margin-left:8px}
 .rng div span:last-child{color:var(--muted);white-space:nowrap}
+.bench .bk{display:block;font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
+.gauge{position:relative;height:14px;border-radius:99px;background:var(--line);margin:34px 0 4px}
+.gauge i{position:absolute;top:0;bottom:0}
+.gauge i:first-child{border-radius:99px 0 0 99px}
+.gauge b{position:absolute;top:-6px;width:4px;height:26px;margin-left:-2px;border-radius:2px;background:var(--ink)}
+.gauge b span{position:absolute;bottom:30px;left:50%;transform:translateX(-50%);white-space:nowrap;font-size:13px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:99px;padding:2px 9px}
+.glab{position:relative;height:18px;font-size:12px;color:var(--muted);font-weight:700}
+.glab span{position:absolute;transform:translateX(-50%);white-space:nowrap}
+.gauge i:last-of-type{border-radius:0 99px 99px 0}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -1318,9 +1327,23 @@ function healthRangesCard(){
       <div class="bgrp">A1C</div>${rangeRows(A1C,a1c?+a1c.v:null)}
       <div class="bgrp">Fasting blood sugar</div>${rangeRows(GLU,glu?+glu.v:null)}
       <p class="small" style="margin:10px 0 0">"You" marks your latest number, if you track it. These are general adult ranges from the American Heart Association and the CDC, not a diagnosis. Your doctor may set a different target for you.</p></div>`); }
+function hhCost(plan){ const P=TN.BENCH.usda.plans[plan], A=S.members.filter(m=>m.age==='adult').length, K=S.members.length-A;
+  const adult=(P.male[2]+P.female[2])/2, kid=(P.child[3]+P.child[4]+P.female[1]+P.male[1])/4; return A*adult+K*kid; }
 function compareCard(){ const B=TN.BENCH; if(!B) return '';
-  return `<h2 style="margin:8px 2px 0">How you compare</h2><p class="small" style="margin:0 2px">Public numbers to measure yourself against. Nothing about you is shared.</p>
-   <div class="ins cmp2" style="display:flex;flex-direction:column">${usdaCard(B)}${regionCard(B)}${healthRangesCard()}</div>`; }
+  const A=S.members.filter(m=>m.age==='adult').length, K=S.members.length-A;
+  const who=`${A} adult${A===1?'':'s'}${K?`, ${K} kid${K===1?'':'s'}`:''}`;
+  const lv=['thrifty','low','moderate','liberal'].map(k=>({k,v:hhCost(k)}));
+  const g=S.spend[LAST_YM]?(+S.spend[LAST_YM].g||0):null;
+  const pct=v=>{ const P=[0,...lv.map(z=>z.v)], X=[0,20,40,60,80]; if(v>=P[4]) return Math.min(100,80+20*(v-P[4])/(P[4]*.25));
+    for(let i=1;i<5;i++) if(v<=P[i]) return X[i-1]+(X[i]-X[i-1])*(v-P[i-1])/(P[i]-P[i-1]); return 0; };
+  const where=g==null?'':g<lv[0].v?'below the thrifty level':g<lv[1].v?'between thrifty and low-cost':g<lv[2].v?'between low-cost and moderate':g<lv[3].v?'between moderate and liberal':'above the liberal level';
+  const zones=['#e3efe7','#b9dcc5','#8cc6a2','#f6d9b8','#f0b98c'].map((c,i)=>`<i style="left:${i*20}%;width:20%;background:${c}"></i>`).join('');
+  return `<section class="card bench"><h2>How you compare</h2>
+    <div><small class="bk">Typical groceries for ${who}</small><div class="big" style="font-size:32px">${$0(lv[0].v)} – ${$0(lv[2].v)}<span class="small" style="font-family:var(--f-body);font-weight:400"> /month</span></div></div>
+    <div class="gauge">${zones}${g!=null?`<b style="left:${pct(g)}%"><span>You ${$0(g)}</span></b>`:''}</div>
+    <div class="glab">${lv.map((z,i)=>`<span style="left:${(i+1)*20}%">${['Thrifty','Low-cost','Moderate','Liberal'][i]}</span>`).join('')}</div>
+    ${g!=null?`<p style="margin:0;font-weight:700">Your groceries in ${monName(LAST_YM)}: ${$0(g)}, ${where}.</p>`:`<button class="btn sec" data-spend="${LAST_YM}">Add last month's groceries to compare</button>`}
+    <p class="small" style="margin:0">USDA cost of healthy home cooking, ${esc(B.usda.asof)}. Your ${$0(monthlyBudget())}/mo Tablenomics budget covers dinners and breakfast basics only.</p></section>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-bplan]'); if(!b) return; BM_PLAN=b.dataset.bplan; const y=window.scrollY; render(); window.scrollTo(0,y);
   const d=[...document.querySelectorAll('.cmp2 details')][0]; if(d) d.open=true; });
 
