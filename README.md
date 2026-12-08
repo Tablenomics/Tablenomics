@@ -12,4 +12,4 @@ No account, no ads. Your information stays on your phone, except when you choose
 
 ---
 
-**In this repository:** the web app (`index.html`), Current stock, shelf scanning and the voice list (`home.js`, with `netlify/functions/scan.mjs` reading the photos; needs `ANTHROPIC_API_KEY` in Netlify), store prices (`prices.js`, updated every Wednesday and Friday), and the safety checks that run before prices are published (`tools/check_prices.py`). The site is hosted on Netlify and publishes automatically from this repository.
+**In this repository:** the web app (`index.html`), Current stock, shelf scanning and the voice list (`home.js`, with `netlify/functions/scan.mjs` reading the photos; needs `ANTHROPIC_API_KEY` in Netlify), receipts and household photos (`receipts.js`, all kept on the phone), store prices (`prices.js`, updated every Wednesday and Friday), and the safety checks that run before prices are published (`tools/check_prices.py`). The site is hosted on Netlify and publishes automatically from this repository.

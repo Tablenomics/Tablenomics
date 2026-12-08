@@ -398,7 +398,9 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .tags span{font-size:14px;font-weight:700;border-radius:99px;padding:5px 11px;background:var(--soft);color:var(--accent)}
 .tags span.al{background:var(--bad-bg);color:var(--bad)}
 /* current stock and voice list (home.js) */
-.h2seg{grid-template-columns:1fr 1fr}.h2seg button{font-size:17px}
+.h2seg button{font-size:16px;padding:10px 2px}
+.face{width:56px;height:56px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-weight:800;font-size:22px;flex:none}.face.sm{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:8px}.facepick{display:flex;align-items:center;gap:12px;position:relative;min-height:56px;color:var(--accent);font-weight:700;font-size:16px;cursor:pointer;overflow:hidden}.facepick input,.hfile2 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}.facepick:focus-within,.hfile2:focus-within{outline:3px solid var(--accent);outline-offset:2px}.hfile2{position:relative;overflow:hidden;cursor:pointer}
+.rrow{display:flex;width:100%;justify-content:space-between;align-items:center;gap:12px;border:0;border-bottom:1px solid var(--line);background:none;text-align:left;padding:12px 0;min-height:60px;cursor:pointer}.rrow small{display:block;color:var(--muted);font-size:15px}.rpic{width:100%;border-radius:12px;border:1px solid var(--line)}.rtext{white-space:pre-wrap;overflow-wrap:anywhere;font:15px/1.45 ui-monospace,monospace;margin:0}textarea.rtext{width:100%;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:12px;font-size:16px}.hstack select{display:block;width:100%;height:50px;font:inherit;font-size:18px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 10px}
 .hfile{position:relative;overflow:hidden;width:100%;cursor:pointer}.hfile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.hfile:focus-within{outline:3px solid var(--accent);outline-offset:3px}
 .hmore{flex:0 0 100%;padding:0 0 12px 40px;margin-top:-6px}.hsale{color:var(--accent);font-weight:700;font-size:15px;line-height:1.35;padding:2px 0}.hsale small{display:block;color:var(--muted);font-weight:400;font-size:14px}.hchk{border:0;background:none;padding:4px 0;min-height:44px;color:var(--accent);font-size:15px;text-align:left;text-decoration:underline;cursor:pointer;line-height:1.35}.hchk.bad,.hwarn,.hlist.bad{color:var(--bad);font-weight:700}.hwarn{font-size:15px}.hlist{margin:6px 0 14px;padding-left:20px}
 .khrow{display:flex;flex-wrap:wrap;align-items:center;gap:8px;min-height:60px;border-bottom:1px solid var(--line)}.hname{flex:1;min-width:0;border:0;background:none;text-align:left;font-size:18px;min-height:48px;padding:8px 0;overflow-wrap:anywhere;display:flex;align-items:center}
@@ -436,6 +438,7 @@ body.htalking .app{padding-bottom:calc(var(--nav-h) + 120px + env(safe-area-inse
 
 <script src="prices.js"></script>
 <script src="home.js"></script>
+<script src="receipts.js"></script>
 <script>
 const TN=window.TN_PRICES;
 const P = TN.P;
@@ -1047,7 +1050,7 @@ function nutChips(r,m){ const L=limits(m), keys=Object.keys(L); let out='';
   const a=adjust(r,m); if(a.notes.length) out+=`<span class="nchip adj">Adjusted: ${a.notes.join(' · ')}</span>`;
   return out?`<div class="nchips">${out}</div>`:''; }
 function platesBox(r,i){
-  const line=(m,lunch)=>`<div><b>${esc(m.name)}${lunch?"'s lunch":''}:</b> ${lunch?'pack ':''}${plateText(r,m)}${S.cal?` <span class="cal">≈ ${plateCal(r,m)} cal</span>`:''}${nutChips(r,m)}</div>`;
+  const line=(m,lunch)=>`<div>${RECEIPTS.plateFace(m)}<b>${esc(m.name)}${lunch?"'s lunch":''}:</b> ${lunch?'pack ':''}${plateText(r,m)}${S.cal?` <span class="cal">≈ ${plateCal(r,m)} cal</span>`:''}${nutChips(r,m)}</div>`;
   return `<div class="plates">${diners(i).map(m=>line(m,false)).join('')}${lunchers(i).map(m=>line(m,true)).join('')}</div>`;
 }
 
@@ -1513,6 +1516,7 @@ function vWeek(){
 /* ---------- Shop ---------- */
 function vShop(x){
   if(HOME.view==='stock') return HOME.vStock();
+  if(HOME.view==='receipts') return RECEIPTS.view(HOME.head());
   const cur=x.cur, sums=x.sums, cheapest=[...sums].sort((a,b)=>a.total-b.total)[0], closest=[...sums].sort((a,b)=>a.mins-b.mins)[0];
   const why = S.mode==='price' ? 'Lowest total this week.' : S.mode==='time' ? 'Closest store, one stop.' : S.mode==='both' ? (cur.mins<=S.maxMin?`Lowest total within ${S.maxMin} minutes.`:'Nothing is that close, so this is the closest store.') : 'You picked this store.';
   const vs = cur.k!==cheapest.k ? `${STORES[cheapest.k].name} would save ${money(cur.total-cheapest.total)} but is about ${cheapest.mins} min away.` : (cur.k!==closest.k ? `${STORES[closest.k].name} is closer (about ${closest.mins} min) but costs ${money(closest.total-cur.total)} more.` : '');
@@ -1624,10 +1628,11 @@ function vMe(){ const x=snapshot();
     <form class="add" data-add="like"><input placeholder="Add a food you like" aria-label="Food you like"><button>Add</button></form></section>
   </div></details>
   <button class="btn sec" data-redo="1">Answer the setup questions again</button>
-  <p class="small" style="text-align:center">Your settings are saved on this device only. Tablenomics does not collect your data.</p><p class="small" style="text-align:center">Tablenomics gives general meal-planning information, not medical advice. Follow your doctor's or dietitian's guidance.</p><p class="small" style="text-align:center"><a href="privacy.html" style="color:var(--accent)">Privacy policy</a> · <a href="mailto:hello@tablenomics.app" style="color:var(--accent)">hello@tablenomics.app</a></p>`;
+  <p class="small" style="text-align:center">Your settings, photos and receipts are saved on this phone only. Shelf scans, label checks and the mic use outside services when you choose them.</p><p class="small" style="text-align:center">Tablenomics gives general meal-planning information, not medical advice. Follow your doctor's or dietitian's guidance.</p><p class="small" style="text-align:center"><a href="privacy.html" style="color:var(--accent)">Privacy policy</a> · <a href="mailto:hello@tablenomics.app" style="color:var(--accent)">hello@tablenomics.app</a></p>`;
 }
 function memberHtml(m){ const pace=m.lbs/m.weeks;
   return `<div class="mem" data-mid="${m.id}">
+    <div class="mrow">${RECEIPTS.facePick(m)}</div>
     <div class="mrow"><input type="text" value="${esc(m.name)}" data-f="name" aria-label="Name">
       <select data-f="age" aria-label="Age group"><option value="adult"${m.age==='adult'?' selected':''}>Adult</option><option value="teen"${m.age==='teen'?' selected':''}>Teen or child</option></select></div>
     <div class="mrow"><button class="tog" data-t="wk" aria-pressed="${m.wk}">Home Mon–Thu</button><button class="tog" data-t="we" aria-pressed="${m.we}">Home Fri–Sun</button><button class="tog" data-t="lunch" aria-pressed="${m.lunch}">Packs lunch</button></div>
@@ -1771,7 +1776,7 @@ document.addEventListener('submit',e=>{ if(e.target.id==='mineForm'){ e.preventD
   if(e.target.id==='rotForm'){ e.preventDefault(); const id=e.target.querySelector('select').value; const r=R.find(x=>x.id===id); if(!r) return; toggleRot(id); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(`${r.name} is in your weekly rotation`); return; }
   const f=e.target.closest('[data-add]'); if(!f) return; e.preventDefault(); const key=f.dataset.add, w=f.querySelector('input').value.trim(); if(!w) return;
   if(!S[key].some(x=>x.toLowerCase()===w.toLowerCase())) S[key].push(w); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(key==='avoid'?`Dinners with ${w} removed`:`More dinners with ${w}`); });
-HOME.init(); if(S.mode!=='custom') applyMode(); else buildPlan(); render();
+HOME.init(); RECEIPTS.init(); if(S.mode!=='custom') applyMode(); else buildPlan(); render();
 if('serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 

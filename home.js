@@ -102,7 +102,7 @@ function say(msg,before){ $('toast').hidden=true;tip.firstChild.textContent=msg;
 /* ----- screens ----- */
 const CAM='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>';
 const shot=(t,c)=>`<label class="btn ${c||'pri'} hfile">${CAM}${t}<input type="file" accept="image/*" capture="environment" aria-label="${t}"></label>`;
-const head=()=>`<div class="seg h2seg" role="group" aria-label="Choose a list"><button data-h="buy" aria-pressed="${view==='buy'}">To buy</button><button data-h="stock" aria-pressed="${view==='stock'}">Current stock</button></div>`;
+const head=()=>`<div class="seg h2seg" role="group" aria-label="Choose a list"><button data-h="buy" aria-pressed="${view==='buy'}">To buy</button><button data-h="stock" aria-pressed="${view==='stock'}">Current stock</button><button data-h="receipts" aria-pressed="${view==='receipts'}">Receipts</button></div>`;
 function vStock(){ const all=sorted();let h='';
   for(const p of PLACES){const g=all.filter(([,d])=>d.at[p]);if(g.length)h+=`<div class="grp">${p}</div>`+g.map(([id,d])=>`<div class="khrow">${starBtn(id,d)}<button class="hname" data-h="edit" data-hid="${esc(id)}" aria-label="Edit ${esc(full(d))}">${esc(full(d))}</button><div class="stepper"><button data-h="less" data-hp="${p}" data-hid="${esc(id)}" aria-label="One less ${esc(full(d))}">−</button><output>${d.at[p]}</output><button data-h="more" data-hp="${p}" data-hid="${esc(id)}" aria-label="One more ${esc(full(d))}">+</button></div>${more(id,d)}</div>`).join('')}
   const none=all.filter(([,d])=>!total(d));
@@ -242,7 +242,7 @@ function init(){ // called once, after saved data has loaded
   document.addEventListener('click',e=>{ if(!tip.hidden&&!tip.contains(e.target)&&e.isTrusted)tip.hidden=true;
     const l=e.target.closest('label.hfile');if(l&&e.target.type==='file'){cont=!!l.closest('[data-next]');const lb=l.closest('[data-lab]');if(lb)labFor=lb.dataset.lab;else if(!l.closest('dialog'))labFor=null;if(!H().camOk){e.preventDefault();consent()}return}
     const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,id=b.dataset.hid,d=I()[id],p=b.dataset.hp;
-    if(a==='buy'||a==='stock'){view=a;render();scrollTo(0,0);return} if(a==='open'){view='stock';go('shop');return} if(!d)return;
+    if(a==='buy'||a==='stock'||a==='receipts'){view=a;render();scrollTo(0,0);return} if(a==='open'){view='stock';go('shop');return} if(!d)return;
     if(a==='edit')return edit(id);if(a==='label')return showLabel(id);const s=snap();
     if(a==='star'){star(id);render();say(d.star?`${d.brand} is your brand for ${d.name.toLowerCase()}`:'Star removed',s)}
     if(a==='need'){want(full(d),1);render();say(`${full(d)} added`,s)}
@@ -253,6 +253,6 @@ function init(){ // called once, after saved data has loaded
 function consent(){ dlg.onclose=null;dlg.onclick=e=>{if(e.target.closest('[data-x=close]'))dlg.close();if(e.target.closest('[data-x=ok]')&&e.target.type==='file'){H().camOk=true;save()}};
   // agreeing and opening the camera are the same tap
   open(`<h2>${labFor?'Read a label':'Scan your shelves'}</h2><p>Your photos, plus the item names in Current stock when you scan a shelf, are sent to Claude, an AI service made by Anthropic, to read. Your health settings and allergies stay on this phone. Tablenomics doesn’t keep photos. Anthropic normally deletes them within 30 days. Get close enough to read the labels. Keep people, mail and medicines out of the picture.</p><div class="hstack"><div data-x="ok">${shot('Agree and open camera')}</div><button class="btn sec" data-x="close">Not now</button></div>`); }
-function onRender(){ const on=S.onboarded&&TAB==='shop';bar.hidden=!on;document.body.classList.toggle('htalking',!!on);if(!on&&rec)rec.abort(); }
+function onRender(){ const on=S.onboarded&&TAB==='shop'&&view!=='receipts';bar.hidden=!on;document.body.classList.toggle('htalking',!!on);if(!on&&rec)rec.abort(); }
 return{init,onRender,checked,logPlan,saleCard,prefNote,notMilk,_verdict:verdict,_sales:sales,vStock,head,tile,stockNote,boughtBox,get view(){return view},_parse:parse};
 })();
