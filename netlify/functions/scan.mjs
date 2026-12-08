@@ -10,7 +10,9 @@ export default async (req) => {
   if (req.method !== 'POST') return reply(405, { error: 'method' });
   let from = ''; try { from = new URL(req.headers.get('origin')).host; } catch { /* no origin */ }
   if (from !== new URL(req.url).host) return reply(403, { error: 'origin' });
-  const apiKey = process.env.ANTHROPIC_API_KEY;
+  // Netlify's AI Gateway fills in a stand-in key plus ANTHROPIC_BASE_URL when we haven't set our own key. Don't use it:
+  // it spends the same Netlify credits that keep the site online.
+  const apiKey = process.env.ANTHROPIC_BASE_URL ? '' : process.env.ANTHROPIC_API_KEY;
   if (!apiKey) return reply(503, { error: 'off' });
 
   let image, known, mode;
@@ -27,7 +29,7 @@ export default async (req) => {
       body: JSON.stringify({ model: MODEL, max_tokens: 8000, output_config: { effort: 'low' }, messages: [{ role: 'user', content: [
         { type: 'image', source: { type: 'base64', media_type: 'image/jpeg', data: image } }, { type: 'text', text: prompt }] }] })
     });
-    if (!r.ok) { console.error('scan: API status', r.status); return reply(r.status === 429 || r.status === 529 ? 429 : 502, { error: 'reader' }); }
+    if (!r.ok) { console.error('scan: API status', r.status); return reply(r.status === 429 || r.status === 529 ? 429 : 502, { error: 'reader', code: r.status }); }
     const text = (await r.json()).content.filter(b => b.type === 'text').map(b => b.text).join('');
     if (mode === 'label') {
       const x = JSON.parse(text.slice(text.indexOf('{'), text.lastIndexOf('}') + 1)), str = (v, n) => typeof v === 'string' ? v.trim().slice(0, n) : '';
