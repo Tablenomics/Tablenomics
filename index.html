@@ -831,7 +831,7 @@ function vAlexa(){
   </div></details>`;
 }
 const short=n=>n.replace(/^(Nature's Promise |Stop & Shop |Taste of Inspirations |Good & Gather )/,'');
-const term=p=>p.name.replace(/,.*$/,'').replace(/\b(or|&)\b.*$/,'').trim();
+const term=p=>p.noPrice?p.name.replace(/,/g,''):p.name.replace(/,.*$/,'').replace(/\b(or|&)\b.*$/,'').trim();
 const findUrl=(p,store)=>STORES[store||S.store].find(term(p));
 const lunchFrom=i=>{ const prev=(i+6)%7; return (i>=3 && PACK.includes(DAYS[prev]) && lunchers(prev).length && S.plan[prev]) ? S.plan[prev] : null; }; // Mon–Thu lunches from last night
 const fridayLunch=()=> lunchers(6).length && S.plan[6] ? S.plan[6] : null; // Thu dinner → next Fri lunch
