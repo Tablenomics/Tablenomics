@@ -1014,7 +1014,7 @@ const ALG_ID={chobani:['milk'],eggs:['egg'],salmon:['fish'],tuna:['fish'],shrimp
 const ALG_RX={milk:/\bmilk|cheese|whey|casein|yogurt|butter/i,egg:/\begg/i,fish:/salmon|tuna|\bcod\b|\bfish/i,shellfish:/shrimp|crab|lobster|shellfish|clam|oyster|scallop/i,treenut:/almond|walnut|pecan|cashew|pistachio|hazelnut|macadamia/i,peanut:/peanut/i,wheat:/wheat|semolina|durum|\bflour/i,soy:/\bsoy/i,sesame:/sesame|tahini/i};
 const RECIPE_ALG={shrimpStir:['soy','wheat']}; // low-sodium soy sauce from the pantry
 function itemAllergens(p){ const s=new Set(ALG_ID[p.id]||[]); const text=(p.name||'')+' '+((p.label&&p.label.ingr)||'');
-  for(const k in ALG_RX) if(ALG_RX[k].test(k==='milk'?HOME.notMilk(text):text)) s.add(k); // butter beans and peanut butter aren't dairy return [...s]; }
+  for(const k in ALG_RX) if(ALG_RX[k].test(k==='milk'?HOME.notMilk(text):text)) s.add(k); /* butter beans and peanut butter aren't dairy */ return [...s]; }
 function recipeAllergens(rec,store){ const s=new Set(RECIPE_ALG[rec.id]||[]); rec.items.forEach(([id])=>itemAllergens(itemAt(store||S.store,id)).forEach(a=>s.add(a))); return [...s]; }
 const householdAllergies=()=>{ const out={}; S.members.forEach(m=>(m.allergies||[]).forEach(a=>{ (out[a]=out[a]||[]).push(m.name); })); return out; };
 const customAllergies=()=>{ const out={}; S.members.forEach(m=>(m.allergyOther||[]).forEach(w=>{ (out[w]=out[w]||[]).push(m.name); })); return out; };
