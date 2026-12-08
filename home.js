@@ -1,6 +1,6 @@
 /* Current stock, shelf scanning and the voice shopping list.
    Loaded before the main script in index.html and uses its S, esc, $, toast, render, go, currentRows, matchProduct, short.
-   Data: S.home = {items:{id:{name,brand,size,star,at:{Fridge,Pantry,Downstairs},home}}, place, micOk, camOk}. The shopping list itself is S.extra.
+   Data: S.home = {items:{id:{name,brand,size,star,label,at:{Fridge,Pantry,Downstairs},home}}, place, micOk, camOk}. The shopping list itself is S.extra.
    S.buys = purchase history for later spending insights: {t:day, id, b:brand, n:name, z:size, q:how many, p:price or null, est:price is our estimate, st:store}. It stays on the phone. */
 const HOME=(()=>{
 const PLACES=['Fridge','Pantry','Downstairs'],IN={Fridge:'in the fridge',Pantry:'in the pantry',Downstairs:'downstairs'};
@@ -13,7 +13,7 @@ const total=d=>PLACES.reduce((s,p)=>s+(d.at[p]||0),0);
 const where=d=>PLACES.filter(p=>d.at[p]).map(p=>`${d.at[p]} ${IN[p]}`).join(' and ');
 const one=w=>w.length<4||/(ss|us|is)$/.test(w)?w:/ies$/.test(w)&&w.length>5?w.slice(0,-3)+'y':/(oes|ches|shes|xes|sses)$/.test(w)?w.slice(0,-2):w.replace(/s$/,'');
 const key=n=>n.toLowerCase().replace(/['’]/g,'').replace(/[^\p{L}\p{N}%]+/gu,' ').trim().split(' ').map(one).join(' ');
-const clean=d=>{const at={};for(const p of PLACES)if(num(d.at&&d.at[p]))at[p]=num(d.at[p]);return{name:String(d.name||'Item').slice(0,60),brand:short1(d.brand),size:short1(d.size),star:!!d.star&&!!short1(d.brand),at,home:PLACES.includes(d.home)?d.home:''}};
+const clean=d=>{const at={};for(const p of PLACES)if(num(d.at&&d.at[p]))at[p]=num(d.at[p]);return{name:String(d.name||'Item').slice(0,60),brand:short1(d.brand),size:short1(d.size),star:!!d.star&&!!short1(d.brand),label:d.label&&typeof d.label==='object'?d.label:null,at,home:PLACES.includes(d.home)?d.home:''}};
 const guess=n=>/\b(ice cream|milk|cream|egg|yogurt|cheese|butter|juice|lettuce|salad|spinach|chicken|beef|pork|fish|salmon|shrimp|turkey|ham|bacon|berr|grape|carrot|celery|broccoli|frozen)/i.test(n)&&!/peanut|almond butter|broth|soup|canned|coconut|evaporated|cracker/i.test(n)?'Fridge':'Pantry';
 /* an item is brand + name + size. "Goya, Butter beans 15.5 oz" is its full label */
 const full=d=>(d.brand?d.brand+', ':'')+d.name+(d.size?' '+d.size:'');
@@ -55,6 +55,45 @@ function checked(e,on){ if(!e)return;
 function bought(name,q){ let e=wanted(name);if(!e){e={id:'x'+newId(),name,stock:name,qty:q||1,pid:null,mineId:null,src:'home'};S.extra.push(e)}else e.qty=Math.max(q||1,e.qty||1);
   S.done[e.id]=1;checked(e,true);const m=e.mineId&&S.mine.find(x=>x.id===e.mineId);if(m&&m.type==='staple')m.status='have'; }
 
+/* ----- starred brands in this week's sales ----- */
+const MON=['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
+function adDays(t){ const m=String(t||'').match(/([A-Za-z]{3})[a-z]*\s+(\d+)\s*[–-]\s*(?:([A-Za-z]{3})[a-z]*\s+)?(\d+)/);if(!m)return null;
+  const up=new Date(TN.updated+'T12:00:00'),mk=(mo,d)=>{const x=new Date(up.getFullYear(),MON.indexOf(mo.toLowerCase()),+d);if(x-up>15e9)x.setFullYear(x.getFullYear()-1);if(up-x>15e9)x.setFullYear(x.getFullYear()+1);return x};
+  const a=mk(m[1],m[2]),b=mk(m[3]||m[1],m[4]);b.setHours(23,59,59);return[a,b] }
+function sales(d){ if(!d.star||!d.brand||outOfArea())return[];const out=[],b=` ${key(d.brand)} `,n=key(d.name).split(' '),last=n[n.length-1],now=new Date();
+  for(const k of myStores()){const D=(TN.DEALS||{})[k],days=D&&adDays(D.dates);if(!days||now>days[1])continue;
+    for(const it of D.items){const t=` ${key(it[0])} `;if(t.includes(b)&&t.replace(b,' ').includes(` ${last} `))out.push({store:STORES[k].name,deal:it[1],what:it[0],from:now<days[0]?days[0].toLocaleDateString('en-US',{weekday:'long'}):''})}}
+  return out.slice(0,3) }
+const saleLine=d=>sales(d).map(x=>`<div class="hsale">On sale at ${esc(x.store)}${x.from?' from '+x.from:''}: ${esc(x.deal)}<small>${esc(x.what)}</small></div>`).join('');
+function saleCard(){ const L=sorted().map(([,d])=>[d,sales(d)]).filter(x=>x[1].length);if(!L.length)return'';
+  return `<section class="card"><div class="eyebrow">Your starred brands on sale</div>${L.slice(0,5).map(([d,x])=>`<div><b>${esc(full(d))}</b>${saleLine(d)}<div class="small">${total(d)?'You have '+esc(where(d)):'You’re out'}${wanted(full(d))?' · on your list':''}</div></div>`).join('')}<p class="small" style="margin:0">Check that the sale covers your kind and size.</p></section>` }
+const prefNote=p=>{const w=words(p.name),d=Object.values(I()).find(x=>{const n=words(x.name);return x.star&&n.length&&n.every(y=>w.includes(y)||(BSYN[y]||[]).some(z=>w.includes(sing(z))))});return d&&!(' '+key(p.name)+' ').includes(' '+key(d.brand)+' ')?`<div class="q">★ You prefer ${esc(d.brand)}</div>`:''};
+
+/* ----- label check: compares a product's label with this household's own settings, on the phone ----- */
+const LRX={milk:/\b(milk|cheese|whey|casein\w*|yogurt|butter|buttermilk|cream|lactose|ghee)\b/i,egg:/\b(eggs?|albumin)\b/i,fish:/\b(fish|salmon|tuna|cod|sardines?|anchov(?:y|ies)|pollock|tilapia|haddock|halibut|mackerel|herring|trout|bass|flounder)\b/i,shellfish:/\b(shellfish|shrimps?|prawns?|crabs?|lobsters?|crayfish|krill|clams?|oysters?|scallops?|mussels?)\b/i,treenut:/\b(tree nuts?|almonds?|walnuts?|pecans?|cashews?|pistachios?|hazelnuts?|macadamias?|brazil nuts?|pine nuts?)\b/i,peanut:/\bpeanuts?\b/i,wheat:/\b(wheat|semolina|durum|spelt|farro|graham|enriched flour|bleached flour|unbleached flour)\b/i,soy:/\b(soy\w*|tofu|edamame)\b/i,sesame:/\b(sesame|tahini)\b/i};
+const notMilk=t=>t.replace(/\b(?:(?:coconut|almond|oat|rice|soy|cashew) ?milk|(?:peanut|almond|cashew|cocoa|shea|nut|apple) butter|butter ?beans?|coconut cream|cream of tartar)\b/gi,x=>x.replace(/milk|butter|cream/gi,''));
+const NONFOOD=/towel|toilet|tissue|napkin|trash|bag|soap|detergent|pods?$|sponge|foil|shampoo|conditioner|toothpaste|cleaner|bleach|batter(?:y|ies)|dog|cat |pet |diaper|wrap/i;
+const who=m=>m.name==='Me'?'you':m.name;
+function verdict(d){ const L=d.label;if(!L)return null;const bad=[],mind=[],txt=L.ingr+', '+L.contains,al=t=>Object.keys(LRX).filter(a=>LRX[a].test(a==='milk'?notMilk(t):t));
+  const has=al(txt),may=al(L.may);
+  S.members.forEach(m=>{(m.allergies||[]).forEach(a=>{if(has.includes(a))bad.push(`Contains ${ALLERGENS[a].toLowerCase()}: allergy for ${who(m)}`);else if(may.includes(a))bad.push(`May contain ${ALLERGENS[a].toLowerCase()}: allergy for ${who(m)}`)});
+    (m.allergyOther||[]).forEach(w=>{if(pat(w).test(txt+' '+L.may+' '+d.name))bad.push(`May contain ${w}: allergy for ${who(m)}`)});
+    if((m.conds||[]).includes('celiac')&&(has.includes('wheat')||/\b(barley|rye|malt)\b/i.test(txt)||may.includes('wheat')))bad.push(`Gluten: celiac for ${who(m)}`);
+    if((m.conds||[]).includes('gout')&&/\b(sardine|anchov|herring|mackerel|shrimp|scallop|mussel|liver|beef)/i.test(d.name+' '+txt))mind.push(`High in purines: gout for ${who(m)}`);
+    const lim=limits(m);for(const k in lim)if(L[k]!=null){const t=`${NLAB[k][0]} ${L[k]} ${NLAB[k][1]} a serving`;if(L[k]>lim[k])bad.push(`${t}: over ${m.name==='Me'?'your':m.name+'’s'} ${lim[k]} ${NLAB[k][1]} meal limit`);else if(L[k]>lim[k]/2)mind.push(`${t}: more than half of ${m.name==='Me'?'your':m.name+'’s'} ${lim[k]} ${NLAB[k][1]} meal limit`)}});
+  S.avoid.forEach(w=>{if(pat(w).test(d.name+' '+L.ingr))bad.push(`You avoid ${w}`)});
+  const j=judge({processedMeat:/sodium nitrite|sodium nitrate|celery powder/i.test(L.ingr),grain:/pasta|spaghetti|noodle|bread|bagel|muffin|tortilla|cracker|cereal|bun|roll/i.test(d.name),label:{ingr:L.ingr,na:L.na||0,sug:L.sug||0,trans:L.trans||0,fiber:L.fiber||0}},S.rules);
+  if(j.v==='fail')bad.push(...j.why);if(j.v==='flag')mind.push(...j.why);
+  const miss=[!L.ingr?'ingredients':!L.whole&&'all of the ingredients',L.na==null&&'sodium',L.sug==null&&'added sugar',...new Set(S.members.flatMap(m=>Object.keys(limits(m)).filter(k=>k!=='na'&&L[k]==null).map(k=>NLAB[k][0].toLowerCase())))].filter(Boolean);
+  return{bad:[...new Set(bad)],mind:[...new Set(mind)],miss} }
+const labelShot=(id,t,c)=>`<div data-lab="${esc(id)}">${shot(t,c)}</div>`;
+function labelLine(id,d){ const v=verdict(d);if(v)return `<button class="hchk${v.bad.length?' bad':''}" data-h="label" data-hid="${esc(id)}">${v.bad.length?'⚠ '+esc(v.bad[0])+(v.bad.length>1?` +${v.bad.length-1} more`:''):v.mind.length?esc(v.mind[0]):v.miss.length?'Label partly read':'Nothing flagged on the label'}</button>`;
+  return d.star&&!NONFOOD.test(d.name)?`<button class="hchk" data-h="label" data-hid="${esc(id)}">Check ingredients</button>`:'' }
+const more=(id,d)=>{const h=saleLine(d)+labelLine(id,d);return h?`<div class="hmore">${h}</div>`:''};
+function showLabel(id){ const d=I()[id];if(!d)return;closer();const v=verdict(d),L=d.label,li=(a,c)=>a.length?`<ul class="hlist ${c}">${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:'';
+  if(!v)return open(`<h2>${esc(full(d))}</h2><p>Take a photo of the back of the package, with the ingredients and Nutrition Facts in view. We’ll check it against your household’s health settings, allergies and food standards.</p><div class="hstack">${labelShot(id,'Photo of the label')}<button class="btn sec" data-x="close">Not now</button></div>`);
+  open(`<h2>${esc(full(d))}</h2>${v.bad.length?'<b>Doesn’t fit your settings</b>'+li(v.bad,'bad'):''}${v.mind.length?'<b>Worth knowing</b>'+li(v.mind,''):''}${!v.bad.length&&!v.mind.length?'<b>Nothing flagged</b>':''}${v.miss.length?`<p><b>Couldn’t read:</b> ${esc(v.miss.join(', '))}. Those weren’t checked.</p>`:''}${L.ingr?`<details class="hwas"><summary>Ingredients</summary>${esc(L.ingr)}${L.contains?`<br><b>Contains:</b> ${esc(L.contains)}`:''}${L.may?`<br><b>May contain:</b> ${esc(L.may)}`:''}</details>`:''}<p class="small" style="margin-top:14px">Label read ${esc(L.t||'')}${L.serving?` · serving: ${esc(L.serving)}`:''}. Photos can be misread and recipes change. For an allergy, always read the package yourself. Not medical advice.</p><div class="hstack"><button class="btn pri" data-x="close">Done</button>${labelShot(id,'Read the label again','sec')}</div>`) }
+
 /* ----- one-step undo ----- */
 const snap=()=>JSON.stringify({extra:S.extra,done:S.done,mine:S.mine,items:I(),buys:S.buys});
 function back(s){const o=JSON.parse(s);S.extra=o.extra;S.done=o.done;S.mine=o.mine;S.home.items=o.items;S.buys=o.buys}
@@ -65,12 +104,12 @@ const CAM='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="c
 const shot=(t,c)=>`<label class="btn ${c||'pri'} hfile">${CAM}${t}<input type="file" accept="image/*" capture="environment" aria-label="${t}"></label>`;
 const head=()=>`<div class="seg h2seg" role="group" aria-label="Choose a list"><button data-h="buy" aria-pressed="${view==='buy'}">To buy</button><button data-h="stock" aria-pressed="${view==='stock'}">Current stock</button></div>`;
 function vStock(){ const all=sorted();let h='';
-  for(const p of PLACES){const g=all.filter(([,d])=>d.at[p]);if(g.length)h+=`<div class="grp">${p}</div>`+g.map(([id,d])=>`<div class="hrow">${starBtn(id,d)}<button class="hname" data-h="edit" data-hid="${esc(id)}" aria-label="Edit ${esc(full(d))}">${esc(full(d))}</button><div class="stepper"><button data-h="less" data-hp="${p}" data-hid="${esc(id)}" aria-label="One less ${esc(full(d))}">−</button><output>${d.at[p]}</output><button data-h="more" data-hp="${p}" data-hid="${esc(id)}" aria-label="One more ${esc(full(d))}">+</button></div></div>`).join('')}
+  for(const p of PLACES){const g=all.filter(([,d])=>d.at[p]);if(g.length)h+=`<div class="grp">${p}</div>`+g.map(([id,d])=>`<div class="khrow">${starBtn(id,d)}<button class="hname" data-h="edit" data-hid="${esc(id)}" aria-label="Edit ${esc(full(d))}">${esc(full(d))}</button><div class="stepper"><button data-h="less" data-hp="${p}" data-hid="${esc(id)}" aria-label="One less ${esc(full(d))}">−</button><output>${d.at[p]}</output><button data-h="more" data-hp="${p}" data-hid="${esc(id)}" aria-label="One more ${esc(full(d))}">+</button></div>${more(id,d)}</div>`).join('')}
   const none=all.filter(([,d])=>!total(d));
-  if(none.length)h+='<div class="grp">Out</div>'+none.map(([id,d])=>`<div class="hrow">${starBtn(id,d)}<button class="hname" data-h="edit" data-hid="${esc(id)}" aria-label="Edit ${esc(full(d))}">${esc(full(d))}</button>${wanted(full(d))?'<span class="hon">On your list</span>':`<button class="hadd" data-h="need" data-hid="${esc(id)}">Add to list</button>`}</div>`).join('');
+  if(none.length)h+='<div class="grp">Out</div>'+none.map(([id,d])=>`<div class="khrow">${starBtn(id,d)}<button class="hname" data-h="edit" data-hid="${esc(id)}" aria-label="Edit ${esc(full(d))}">${esc(full(d))}</button>${wanted(full(d))?'<span class="hon">On your list</span>':`<button class="khadd" data-h="need" data-hid="${esc(id)}">Add to list</button>`}${more(id,d)}</div>`).join('');
   return `<div><h1>Shop</h1></div>${head()}${shot('Scan shelves')}<section class="card">${all.length?h:'<h2>What’s at home?</h2><p class="sub">Take a photo of each shelf. We’ll make the list.</p>'}</section>`; }
 const tile=()=>`<button class="tile" data-h="open"><div class="ic">${CAM}</div><div><b>${Object.keys(I()).length?'Current stock':'See what you have at home'}</b><span>${Object.keys(I()).length?'Check before you buy':'Scan a shelf to start'}</span></div><span class="chev">${ICON.chev}</span></button>`;
-const stockNote=id=>{const e=S.extra.find(x=>x.id===id);if(!e||S.done[id])return'';const f=find(plain(e)),d=f&&I()[f];return d&&total(d)?`<div class="q">You have ${esc(where(d))}</div>`:''};
+const stockNote=id=>{const e=S.extra.find(x=>x.id===id);if(!e||S.done[id])return'';const f=find(plain(e)),d=f&&I()[f];if(!d)return'';const v=verdict(d);return(total(d)?`<div class="q">You have ${esc(where(d))}</div>`:'')+saleLine(d)+(v&&v.bad.length?`<div class="hwarn">⚠ ${esc(v.bad[0])}</div>`:'')};
 const boughtBox=(h,n)=>n?`<details class="hwas"${boughtOpen?' open':''}><summary>Bought (${n})</summary>${h}</details>`:'';
 
 /* ----- questions ----- */
@@ -80,7 +119,7 @@ function ask(title,text,opts){return new Promise(r=>{let v=null;dlg.onclick=e=>{
 function edit(id){ const d=I()[id];if(!d)return;dlg.onclose=null;
   dlg.onclick=e=>{const b=e.target.closest('[data-e]');if(!b)return;const s=snap();
     if(b.dataset.e==='del'){delete I()[id];dlg.close();render();return say(`${full(d)} deleted`,s)}
-    const at={};dlg.querySelectorAll('[data-ep]').forEach(i=>at[i.dataset.ep]=i.value);const n=clean({...d,name:$('hN').value.trim()||d.name,brand:$('hB').value,size:$('hZ').value,at});n.home=PLACES.find(p=>n.at[p])||n.home;relabel(full(d),full(n));I()[id]=n;dlg.close();render();say('Saved',s)};
+    const at={};dlg.querySelectorAll('[data-ep]').forEach(i=>at[i.dataset.ep]=i.value);const n=clean({...d,name:$('hN').value.trim()||d.name,brand:$('hB').value,size:$('hZ').value,at});n.home=PLACES.find(p=>n.at[p])||n.home;if(key(n.name)!==key(d.name)||(d.brand&&key(n.brand)!==key(d.brand)))n.label=null;relabel(full(d),full(n));I()[id]=n;dlg.close();render();say('Saved',s)};
   open(`<h2>${esc(full(d))}</h2><div class="hstack"><label>Name<input id="hN" maxlength="60" value="${esc(d.name)}"></label><label>Brand<input id="hB" maxlength="30" value="${esc(d.brand)}"></label><label>Size<input id="hZ" maxlength="30" placeholder="15.5 oz" value="${esc(d.size)}"></label>${PLACES.map(p=>`<label>How many ${IN[p]}<input type="number" inputmode="numeric" min="0" max="99" data-ep="${p}" value="${d.at[p]||0}"></label>`).join('')}<button class="btn pri" data-e="save">Save</button><button class="btn sec" data-e="del">Delete item</button></div>`); }
 
 /* ----- turn a sentence into actions ----- */
@@ -135,7 +174,7 @@ async function hear(text){ if(!text.trim())return;if(busy||dlg.open)return;busy=
       else if(r.act==='out')many.forEach(x=>x.at={});
       const p=matchProduct(d?d.name:label,currentRows().filter(x=>!S.done[x.p.id]).map(x=>x.p));
       if(p&&await ask('Already on your list for dinners',short(p.name),[['That covers it','no'],[`Add ${label} too`,'yes']])!=='yes')continue;
-      want(label,r.q);added.push(label); }
+      want(label,r.q);added.push(label);const v=d&&verdict(d);if(v&&v.bad.length)notes.push('Heads up: '+v.bad[0]); }
     const msg=[added.length&&'Added '+added.join(', '),got.length&&'Bought '+got.join(', '),...new Set(notes)].filter(Boolean).join('. '),changed=snap()!==before;
     if(changed){if(added.length)view='buy';render();const l=added.length&&$('yourList');if(l)l.scrollIntoView({block:'start'})}
     if(msg||!L.length||changed)say(msg||(changed?'Saved':'Didn’t catch an item. Try “We’re out of milk.”'),changed?before:null);
@@ -159,15 +198,24 @@ async function mic(){ if(rec){rec.stop();return}
 const live=on=>{$('hMic').classList.toggle('live',on);$('hMic').setAttribute('aria-label',on?'Stop':'Speak')};
 
 /* ----- one tap: camera opens, the photo is read, items are added ----- */
-let ctl=null,cont=false,sess={place:'',seen:{}};
+let ctl=null,cont=false,labFor=null,sess={place:'',seen:{}};
 const closer=()=>{dlg.onclose=null;dlg.onclick=e=>{if(e.target.closest('[data-x=close]'))dlg.close()}};
 function problem(t){closer();open(`<h2>${esc(t)}</h2><div class="hstack" data-next>${shot('Try again')}<button class="btn sec" data-x="close">Close</button></div>`)}
 async function shrink(f){ const b=await createImageBitmap(f),k=Math.min(1,2576/Math.max(b.width,b.height)),c=document.createElement('canvas');c.width=Math.round(b.width*k);c.height=Math.round(b.height*k);c.getContext('2d').drawImage(b,0,0,c.width,c.height);b.close();return c.toDataURL('image/jpeg',.82).split(',')[1]; }
+async function post(body,signal){ return fetch('/api/scan',{method:'POST',signal,headers:{'content-type':'application/json'},body:JSON.stringify(body)}) }
+const whyNot=c=>c===429?'Too many scans right now. Try again in a minute.':c===503||c===404?'Scanning isn’t turned on yet.':'That didn’t work.';
+async function readLabel(file,id){ const my=ctl=new AbortController();closer();dlg.onclose=()=>{my.abort();if(ctl===my)ctl=null};
+  open('<h2>Reading the label…</h2><p>This can take up to a minute.</p><button class="btn sec" data-x="close">Cancel</button>');
+  try{ let image;try{image=await shrink(file)}catch(e){if(ctl===my){ctl=null;problem('That photo couldn’t be read.')}return}
+    const r=await post({image,mode:'label'},my.signal);if(ctl!==my)return;if(!r.ok){ctl=null;return problem(whyNot(r.status))}
+    const L=(await r.json()).label;if(ctl!==my)return;ctl=null;if(!L||(!L.ingr&&L.na==null&&L.sug==null))return problem('Couldn’t read a label there. Try closer, with more light.');
+    if(!I()[id])return dlg.close();I()[id].label={...L,t:fmt(new Date())};render();showLabel(id);
+  }catch(e){if(ctl!==my)return;ctl=null;problem(navigator.onLine===false?'Scanning needs a signal.':'That didn’t work.')} }
 async function read(file){ const my=ctl=new AbortController();closer();dlg.onclose=()=>{my.abort();if(ctl===my)ctl=null};
   open('<h2>Adding your products…</h2><p>This can take up to a minute.</p><button class="btn sec" data-x="close">Cancel</button>');
   try{ let image;try{image=await shrink(file)}catch(e){if(ctl===my){ctl=null;problem('That photo couldn’t be read.')}return}
-    const r=await fetch('/api/scan',{method:'POST',signal:my.signal,headers:{'content-type':'application/json'},body:JSON.stringify({image,known:[...new Set(Object.values(I()).map(d=>d.name))].slice(0,200)})});
-    if(ctl!==my)return;if(!r.ok){ctl=null;return problem(r.status===429?'Too many scans right now. Try again in a minute.':r.status===503||r.status===404?'Scanning isn’t turned on yet.':'That didn’t work.')}
+    const r=await post({image,known:[...new Set(Object.values(I()).map(d=>d.name))].slice(0,200)},my.signal);
+    if(ctl!==my)return;if(!r.ok){ctl=null;return problem(whyNot(r.status))}
     const x=(await r.json()).items;if(ctl!==my)return;ctl=null;
     const rows=tidy(x);if(!rows.length)return problem('No products found. Try closer, with more light.');added(rows);
   }catch(e){if(ctl!==my)return;ctl=null;problem(navigator.onLine===false?'Scanning needs a signal.':'That didn’t work.')} }
@@ -176,7 +224,7 @@ function added(rows){ const was=cont?sess:{place:'',seen:{}},before=snap();let p
   const used=new Set();rows.sort((a,b)=>(b.b?1:0)+(b.z?1:0)-(a.b?1:0)-(a.z?1:0)).forEach(r=>{const f=sameAs(r,Object.entries(I()),used);r.id=f?f[0]:newId();used.add(r.id);r.old=f?JSON.parse(JSON.stringify(f[1])):null;r.d=fill(r.old||{name:r.n,at:{}},r)});
   const apply=()=>{const more=was.place===place;sess={place,seen:more?{...was.seen}:{}};
     for(const r of rows){const d=r.d,c=num(r.c+(sess.seen[r.id]||0));sess.seen[r.id]=c;if(r.old)relabel(full(r.old),full(d));I()[r.id]=clean({...d,at:{...d.at,[place]:c},home:place})}H().place=place;view='stock';render()};
-  const show=()=>open(`<h2>Added ${rows.length} item${rows.length>1?'s':''}</h2><div class="seg" role="group" aria-label="Where is this shelf?">${PLACES.map(p=>`<button data-pl="${p}" aria-pressed="${p===place}">${p}</button>`).join('')}</div><div style="margin:8px 0 18px">${rows.map(r=>`<div class="hrow"><span class="hname">${esc(full(r.d))}</span><b>${r.c}</b></div>`).join('')}</div>${rows.some(r=>!r.b||!r.z)?'<p>Missing a brand or size? Get closer, or tap the item in Current stock to add it.</p>':''}<div class="hstack"><div data-next>${shot('Scan next shelf')}</div><button class="btn sec" data-x="close">Done</button><button class="btn sec" data-x="undo">Undo</button></div>`);
+  const show=()=>open(`<h2>Added ${rows.length} item${rows.length>1?'s':''}</h2><div class="seg" role="group" aria-label="Where is this shelf?">${PLACES.map(p=>`<button data-pl="${p}" aria-pressed="${p===place}">${p}</button>`).join('')}</div><div style="margin:8px 0 18px">${rows.map(r=>`<div class="khrow"><span class="hname">${esc(full(r.d))}</span><b>${r.c}</b></div>`).join('')}</div>${rows.some(r=>!r.b||!r.z)?'<p>Missing a brand or size? Get closer, or tap the item in Current stock to add it.</p>':''}<div class="hstack"><div data-next>${shot('Scan next shelf')}</div><button class="btn sec" data-x="close">Done</button><button class="btn sec" data-x="undo">Undo</button></div>`);
   apply();dlg.onclose=null;dlg.onclick=e=>{const b=e.target.closest('[data-pl],[data-x]');if(!b)return;
     if(b.dataset.pl){place=b.dataset.pl;apply();return show()}
     if(b.dataset.x==='undo'){back(before);sess=was;render();say('Scan undone')}dlg.close()};show(); }
@@ -192,19 +240,19 @@ function init(){ // called once, after saved data has loaded
   bar.querySelector('form').onsubmit=e=>{e.preventDefault();const v=$('hTxt').value;$('hTxt').value='';hint('');$('hTxt').blur();hear(v)};
   $('hMic').onclick=mic;tip.lastChild.onclick=()=>{tip.hidden=true;if(undoTo){back(undoTo);undoTo=null;render()}};
   document.addEventListener('click',e=>{ if(!tip.hidden&&!tip.contains(e.target)&&e.isTrusted)tip.hidden=true;
-    const l=e.target.closest('label.hfile');if(l&&e.target.type==='file'){cont=!!l.closest('[data-next]');if(!H().camOk){e.preventDefault();consent()}return}
+    const l=e.target.closest('label.hfile');if(l&&e.target.type==='file'){cont=!!l.closest('[data-next]');const lb=l.closest('[data-lab]');if(lb)labFor=lb.dataset.lab;else if(!l.closest('dialog'))labFor=null;if(!H().camOk){e.preventDefault();consent()}return}
     const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,id=b.dataset.hid,d=I()[id],p=b.dataset.hp;
     if(a==='buy'||a==='stock'){view=a;render();scrollTo(0,0);return} if(a==='open'){view='stock';go('shop');return} if(!d)return;
-    if(a==='edit')return edit(id);const s=snap();
+    if(a==='edit')return edit(id);if(a==='label')return showLabel(id);const s=snap();
     if(a==='star'){star(id);render();say(d.star?`${d.brand} is your brand for ${d.name.toLowerCase()}`:'Star removed',s)}
     if(a==='need'){want(full(d),1);render();say(`${full(d)} added`,s)}
     if(a==='more'){d.at[p]=num(d.at[p]+1);render()}
     if(a==='less'){d.at[p]=num(d.at[p]-1);d.home=p;if(!d.at[p])delete d.at[p];const t=total(d),out=!t&&!wanted(full(d));if(out)want(full(d),1);render();if(out)say(`Out of ${full(d)}. Added to your list.`,s);else if(t&&!d.at[p])say(`${full(d)}: you still have ${where(d)}`,s)} });
-  document.addEventListener('change',e=>{if(e.target.type==='file'&&e.target.closest('.hfile')){const f=e.target.files[0];e.target.value='';if(f)read(f)}});
+  document.addEventListener('change',e=>{if(e.target.type==='file'&&e.target.closest('.hfile')){const f=e.target.files[0];e.target.value='';if(f)(labFor?readLabel(f,labFor):read(f))}});
   document.addEventListener('toggle',e=>{if(e.target.className==='hwas')boughtOpen=e.target.open},true); }
 function consent(){ dlg.onclose=null;dlg.onclick=e=>{if(e.target.closest('[data-x=close]'))dlg.close();if(e.target.closest('[data-x=ok]')&&e.target.type==='file'){H().camOk=true;save()}};
   // agreeing and opening the camera are the same tap
-  open(`<h2>Scan your shelves</h2><p>Your photo, and the item names in Current stock, are sent to Claude, an AI service made by Anthropic, to make your list. Tablenomics doesn’t keep the photo. Anthropic normally deletes it within 30 days. Get close enough to read the labels. Keep people, mail and medicines out of the picture.</p><div class="hstack"><div data-x="ok">${shot('Agree and open camera')}</div><button class="btn sec" data-x="close">Not now</button></div>`); }
+  open(`<h2>${labFor?'Read a label':'Scan your shelves'}</h2><p>Your photos, plus the item names in Current stock when you scan a shelf, are sent to Claude, an AI service made by Anthropic, to read. Your health settings and allergies stay on this phone. Tablenomics doesn’t keep photos. Anthropic normally deletes them within 30 days. Get close enough to read the labels. Keep people, mail and medicines out of the picture.</p><div class="hstack"><div data-x="ok">${shot('Agree and open camera')}</div><button class="btn sec" data-x="close">Not now</button></div>`); }
 function onRender(){ const on=S.onboarded&&TAB==='shop';bar.hidden=!on;document.body.classList.toggle('htalking',!!on);if(!on&&rec)rec.abort(); }
-return{init,onRender,checked,logPlan,vStock,head,tile,stockNote,boughtBox,get view(){return view},_parse:parse};
+return{init,onRender,checked,logPlan,saleCard,prefNote,notMilk,_verdict:verdict,_sales:sales,vStock,head,tile,stockNote,boughtBox,get view(){return view},_parse:parse};
 })();
