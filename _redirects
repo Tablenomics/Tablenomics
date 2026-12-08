@@ -1,2 +1,3 @@
 /.well-known/assetlinks.json  /assetlinks.json  200
 /tools/*  /404  404
+/netlify/*  /404  404!
