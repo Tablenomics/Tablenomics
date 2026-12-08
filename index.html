@@ -397,6 +397,19 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{font-size:14px;font-weight:700;border-radius:99px;padding:5px 11px;background:var(--soft);color:var(--accent)}
 .tags span.al{background:var(--bad-bg);color:var(--bad)}
+/* current stock and voice list (home.js) */
+.h2seg{grid-template-columns:1fr 1fr}.h2seg button{font-size:17px}
+.hfile{position:relative;overflow:hidden;width:100%;cursor:pointer}.hfile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.hfile:focus-within{outline:3px solid var(--accent);outline-offset:3px}
+.hrow{display:flex;align-items:center;gap:8px;min-height:60px;border-bottom:1px solid var(--line)}.hname{flex:1;min-width:0;border:0;background:none;text-align:left;font-size:18px;min-height:48px;padding:8px 0;overflow-wrap:anywhere;display:flex;align-items:center}
+button.hname{cursor:pointer}.hrow .stepper{gap:2px}.hrow .stepper output{min-width:38px}.hadd{border:0;background:none;color:var(--accent);font-weight:700;min-height:48px;cursor:pointer}.hon{color:var(--warm);font-weight:700;font-size:16px}
+.hwas summary{cursor:pointer;color:var(--muted);padding:16px 0 8px}
+.htalk{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:7;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}.htalk form,.hhint{max-width:528px;margin:0 auto}.hhint{color:var(--muted);font-size:16px;padding-bottom:8px}.htalk form{display:flex;gap:10px;align-items:center}
+.htalk input{flex:1;min-width:0;height:56px;font:inherit;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}.htalk input::placeholder{color:var(--muted);opacity:1}
+#hMic{width:64px;height:64px;border-radius:50%;border:0;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center;flex:none;cursor:pointer}#hMic.live{background:var(--warm);color:#fff;animation:pop 1.2s infinite}
+body.htalking .app{padding-bottom:calc(var(--nav-h) + 120px + env(safe-area-inset-bottom,0px))}body.htalking .toast{bottom:calc(var(--nav-h) + 100px + env(safe-area-inset-bottom,0px))}#yourList{scroll-margin-top:70px}
+.htip{position:fixed;left:16px;right:16px;bottom:calc(var(--nav-h) + 100px + env(safe-area-inset-bottom,0px));max-width:528px;margin:auto;background:var(--ink);color:var(--bg);border-radius:14px;padding:4px 8px 4px 18px;min-height:56px;display:flex;align-items:center;justify-content:space-between;gap:10px;z-index:31;font-weight:700}.htip button{border:0;background:none;color:inherit;font-weight:700;text-decoration:underline;min-height:48px;padding:0 12px;cursor:pointer}
+.hdlg{border:0;background:var(--card);color:var(--ink);width:100%;max-width:560px;margin:auto auto 0;border-radius:26px 26px 0 0;padding:26px 20px calc(26px + env(safe-area-inset-bottom,0px));max-height:90vh;overflow:auto}.hdlg::backdrop{background:rgba(10,18,14,.55)}.hdlg h2{font-size:26px;margin-bottom:8px;overflow-wrap:anywhere}.hdlg p{margin:0 0 16px;color:var(--muted)}.hdlg .btn{width:100%}
+.hstack{display:grid;gap:10px}.hstack label:not(.btn){font-weight:700;font-size:16px}.hstack label:not(.btn) input{display:block;width:100%;height:50px;font:inherit;font-size:18px;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink);padding:0 12px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -421,6 +434,7 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 <div class="toast" id="toast" hidden></div>
 
 <script src="prices.js"></script>
+<script src="home.js"></script>
 <script>
 const TN=window.TN_PRICES;
 const P = TN.P;
@@ -481,7 +495,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','home']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -761,7 +775,7 @@ function vBulk(){
 
 /* ---------- Items pasted from the Alexa shopping list ---------- */
 if(!Array.isArray(S.extra)) S.extra=[];
-const ALEXA_CAT='Extra items';
+const ALEXA_CAT='You asked for';
 const SKIP_LINE=/^(shopping( list)?|to-?do( list)?|lists?|add (an )?item|completed( items)?|items?|active|done|edit|share|show completed|alexa)$/i;
 const sing=w=>w.length>3&&/s$/.test(w)&&!/ss$/.test(w)?w.replace(/(ies)$/,'y').replace(/(oes)$/,'o').replace(/s$/,''):w;
 const words=t=>t.toLowerCase().replace(/[^a-z0-9 ]/g,' ').split(/\s+/).filter(w=>w.length>1&&!/^(the|and|of|or|a|oz|lb|lbs|pack|pk|bag|box|can|cans|jar|bottle)$/.test(w)).map(sing);
@@ -1465,6 +1479,7 @@ function vToday(x){
     </div></section>`:`<div class="card"><h2>No dinner fits tonight</h2><p class="sub">Loosen a food standard or remove a food you avoid in Me.</p></div>`}
   <button class="tile" data-go="week"><div class="ic warm">${ICON.lunch}</div><div><b>${lf?'Lunch: leftover '+lf.name.toLowerCase():'No packed lunch today'}</b><span>${lf?'Packed from last night\'s dinner':'Turn on "Packs lunch" in Me to plan leftovers'}</span></div><span class="chev">${ICON.chev}</span></button>
   ${tmr?`<button class="tile" data-day="${(i+1)%7}"><div class="ic">${ICON.clock}</div><div><b>Tomorrow: ${tmr.name}</b><span>${tmr.mins} minutes</span></div><span class="chev">${ICON.chev}</span></button>`:''}
+  ${HOME.tile()}
   <button class="tile" data-go="shop"><div class="ic">${ICON.bag}</div><div style="flex:1;min-width:0"><b>${x.inCart===x.rows.length?'Shopping done':'Shopping at '+STORES[S.store].name}</b><span>${x.inCart} of ${x.rows.length} items in your cart</span><div class="bar" style="margin-top:6px"><i style="width:${x.rows.length?x.inCart/x.rows.length*100:0}%"></i></div></div><span class="chev">${ICON.chev}</span></button>
   ${loser?`<button class="tile" data-go="me"><div class="ic warm">${ICON.target}</div><div style="flex:1;min-width:0"><b>${esc(loser.name==='Me'?'Your':loser.name+"'s")} goal: ${loser.lbs} lbs in ${loser.weeks} weeks</b><span>${goalLine(loser)}</span>${goalBar(loser)}</div><span class="chev">${ICON.chev}</span></button>`:''}
   <p class="small" style="text-align:center;margin:0">Estimated prices · updated ${fmtD(TN.updated)}</p>
@@ -1495,6 +1510,7 @@ function vWeek(){
 
 /* ---------- Shop ---------- */
 function vShop(x){
+  if(HOME.view==='stock') return HOME.vStock();
   const cur=x.cur, sums=x.sums, cheapest=[...sums].sort((a,b)=>a.total-b.total)[0], closest=[...sums].sort((a,b)=>a.mins-b.mins)[0];
   const why = S.mode==='price' ? 'Lowest total this week.' : S.mode==='time' ? 'Closest store, one stop.' : S.mode==='both' ? (cur.mins<=S.maxMin?`Lowest total within ${S.maxMin} minutes.`:'Nothing is that close, so this is the closest store.') : 'You picked this store.';
   const vs = cur.k!==cheapest.k ? `${STORES[cheapest.k].name} would save ${money(cur.total-cheapest.total)} but is about ${cheapest.mins} min away.` : (cur.k!==closest.k ? `${STORES[closest.k].name} is closer (about ${closest.mins} min) but costs ${money(closest.total-cur.total)} more.` : '');
@@ -1503,11 +1519,14 @@ function vShop(x){
     : (sp.other && sp.save>=5) ? `<div class="split"><div><b>Worth a second stop?</b> ${(n=>n+(n===1?' item':' items'))(sp.rows.filter(r=>r.store===sp.other).length)} at ${STORES[sp.other].name} saves another ${money(sp.save)}.</div><div class="row2"><button class="btn pri" data-split="${sp.other}">Split my list</button><button class="btn sec" data-split="">Keep one store</button></div></div>` : '';
   let last=null;
   const unpriced=x.rows.filter(r=>r.p.noPrice).length;
-  const items=x.rows.map(r=>{ const id=r.p.id, done=!!S.done[id]; const g=r.p.bj?BJ.full:r.extra?ALEXA_CAT:S.split?STORES[r.store].name:r.p.cat; const head=g!==last?`<div class="grp">${g}</div>`:''; last=g;
-    return head+`<div class="item${done?' done':''}"><input type="checkbox" id="c-${id}" data-done="${id}" ${done?'checked':''} aria-label="${esc(r.p.name)} is in my cart"><label for="c-${id}"><div class="nm">${short(r.p.name)}</div><div class="q">Buy ${r.qty} · ${r.p.noPrice?'price not loaded':money(r.cost)}${r.p.est?'<span class="est">est.</span>':''}${r.p.deal?' · sale '+r.p.deal:''}${r.extra?`<span class="atag">${r.p.src2==='mine'?'My items':r.p.src2==='bj'?'Bulk':'Alexa'}</span>`:''}${r.yours?'<span class="yb">Your brand</span>':''}</div>${r.extra&&!r.p.noPrice&&!r.p.bj?`<div class="q">You asked for ${esc(r.p.alexa)}</div>`:''}${allergyNote(r.p)}</label><span class="acts"><a href="${r.p.bj?BJ.find(r.p.name.replace(/,.*$/,'')):findUrl(r.p,r.store)}" target="_blank" rel="noopener">Find</a>${r.extra?`<button class="xrm" data-xrm="${id}" aria-label="Remove ${esc(r.p.alexa)}">✕</button>`:''}</span></div>`; }).join('');
+  const isAsk=r=>r.extra&&!r.p.bj;
+  const listOf=rows=>{ last=null; return rows.map(r=>{ const id=r.p.id, done=!!S.done[id]; const g=r.p.bj?BJ.full:r.extra?ALEXA_CAT:S.split?STORES[r.store].name:r.p.cat; const head=g!==last?`<div class="grp">${g}</div>`:''; last=g;
+    return head+`<div class="item${done?' done':''}"><input type="checkbox" id="c-${id}" data-done="${id}" ${done?'checked':''} aria-label="${esc(r.p.name)} is in my cart"><label for="c-${id}"><div class="nm">${esc(short(r.p.name))}</div><div class="q">Buy ${r.qty}${r.p.src2==='home'?'':' · '}${r.p.noPrice?(r.p.src2==='home'?'':'price not loaded'):money(r.cost)}${r.p.est?'<span class="est">est.</span>':''}${r.p.deal?' · sale '+r.p.deal:''}${r.extra&&r.p.src2!=='home'?`<span class="atag">${r.p.src2==='mine'?'My items':r.p.src2==='bj'?'Bulk':'Alexa'}</span>`:''}${r.yours?'<span class="yb">Your brand</span>':''}</div>${r.extra&&!r.p.noPrice&&!r.p.bj?`<div class="q">You asked for ${esc(r.p.alexa)}</div>`:''}${r.extra?HOME.stockNote(id):''}${allergyNote(r.p)}</label><span class="acts"><a href="${r.p.bj?BJ.find(r.p.name.replace(/,.*$/,'')):findUrl(r.p,r.store)}" target="_blank" rel="noopener">Find</a>${r.extra?`<button class="xrm" data-xrm="${id}" aria-label="Remove ${esc(r.p.alexa)}">✕</button>`:''}</span></div>`; }).join(''); };
+  const toBuy=x.rows.filter(r=>!S.done[r.p.id]), gotRows=x.rows.filter(r=>S.done[r.p.id]);
+  const items=listOf([...toBuy.filter(isAsk),...toBuy.filter(r=>!isAsk(r))])+HOME.boughtBox(listOf(gotRows),gotRows.length);
   const chip=(v,p)=>S.avoid.some(w=>pat(w).test(p.name))?'<span class="chip bad">You avoid this</span>':v==='pass'||v==='flag'?'<span class="chip good">Good choice</span>':v==='fail'?'<span class="chip bad">Skip</span>':'<span class="chip unk">Not checked</span>';
   const dealItems=S.store==='ss'?P.filter(p=>p.src!=='staple'):Object.keys(OV[S.store]).map(id=>itemAt(S.store,id));
-  return `${areaNote()}<div><p class="sub">What matters most this week?</p><h1>Shop</h1></div>
+  return `${areaNote()}<div><h1>Shop</h1></div>${HOME.head()}<p class="sub">What matters most this week?</p>
   <div class="seg" role="group" aria-label="Shopping priority">
     <button data-mode="price" aria-pressed="${S.mode==='price'}">Lowest price</button>
     <button data-mode="time" aria-pressed="${S.mode==='time'}">Quickest trip</button>
@@ -1517,12 +1536,12 @@ function vShop(x){
     <p class="sub">About ${cur.mins} min away. ${why}${vs?' '+vs:''}</p>
     <div class="bar"><i style="width:${Math.min(100,x.total/S.budget*100)}%"></i></div>
     ${priceNote()}
-    <p class="small">${x.total<=S.budget?money(S.budget-x.total)+' under your '+money(S.budget)+' budget':money(x.total-S.budget)+' over your budget'}${unpriced?` · ${unpriced} Alexa item${unpriced===1?'':'s'} not priced yet`:''}</p></section>
+    <p class="small">${x.total<=S.budget?money(S.budget-x.total)+' under your '+money(S.budget)+' budget':money(x.total-S.budget)+' over your budget'}${unpriced?` · ${unpriced} item${unpriced===1?'':'s'} not priced yet`:''}</p></section>
   ${splitHtml}
   <details class="more mine"${MINE_SHOP?' open':''}><summary>Add from My items${needCount()?` <span class="small">${needCount()} on your list</span>`:S.mine.length?` <span class="small">${S.mine.length} saved</span>`:''}</summary><div class="in">
     ${S.mine.length?mineGroups('all'):'<p class="small">You haven\'t saved any items yet.</p>'}
     <button class="btn sec" data-go="me" style="width:100%;margin-top:10px">Manage My items</button></div></details>
-  <section class="card"><div class="ctl"><h2>Your list</h2><span class="small">${x.inCart} of ${x.rows.length} in cart</span></div>
+  <section class="card" id="yourList"><div class="ctl"><h2>Your list</h2><span class="small">${x.inCart} of ${x.rows.length} in cart</span></div>
     <div class="bar"><i style="width:${x.rows.length?x.inCart/x.rows.length*100:0}%"></i></div>
     <p class="small">Tap <b>Find</b> to open the item on ${S.split?'that store\'s':STORES[S.store].name+'\'s'} site, add it to your cart there, then check it off. Check out on the store's site and choose a pickup time.</p>
     <div class="items">${items}</div>
@@ -1651,7 +1670,7 @@ function closeSheet(){ $('scrim').hidden=true; }
 
 /* ---------- Render ---------- */
 function render(){
-  save();
+  save(); HOME.onRender();
   document.querySelector('nav.tabs').hidden=!S.onboarded;
   $('wkChip').hidden=!S.onboarded;
   if(!S.onboarded){ $('view').innerHTML=`<div class="view">${vSetup()}</div>`; return; }
@@ -1732,7 +1751,7 @@ document.addEventListener('change',e=>{
   if(el.id==='bjMember'){ S.bulk.member=el.value; BULK_SHOP=true; render(); return; }
   if(el.id==='actual'){ const w=S.log[weekKey()]; if(w){ w.actual=el.value===''?null:+el.value; render(); } return; }
   if(d.done){ if(el.checked) S.done[d.done]=1; else delete S.done[d.done];
-    const ex=S.extra.find(e=>e.id===d.done), mm=ex&&ex.mineId&&S.mine.find(m=>m.id===ex.mineId); if(mm&&mm.type==='staple') mm.status=el.checked?'have':'low'; const x=snapshot(); if(x.inCart===x.rows.length) toast('Everything is in your cart. Time to check out!'); render(); return; }
+    const ex=S.extra.find(e=>e.id===d.done), mm=ex&&ex.mineId&&S.mine.find(m=>m.id===ex.mineId); if(mm&&mm.type==='staple') mm.status=el.checked?'have':'low'; HOME.checked(ex,el.checked); const x=snapshot(); if(x.inCart===x.rows.length) toast('Everything is in your cart. Time to check out!'); render(); return; }
   if(d.rule){ S.rules[d.rule]=el.checked; if(S.mode!=='custom') applyMode(); else buildPlan(); render(); return; }
   if(d.opt==='cal'){ S.cal=el.checked; render(); return; }
   if(d.f){ const m=memOf(el); if(!m) return; m[d.f]=el.value; if(d.f==='age'&&m.age==='teen') m.goal='maintain';
@@ -1750,7 +1769,7 @@ document.addEventListener('submit',e=>{ if(e.target.id==='mineForm'){ e.preventD
   if(e.target.id==='rotForm'){ e.preventDefault(); const id=e.target.querySelector('select').value; const r=R.find(x=>x.id===id); if(!r) return; toggleRot(id); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(`${r.name} is in your weekly rotation`); return; }
   const f=e.target.closest('[data-add]'); if(!f) return; e.preventDefault(); const key=f.dataset.add, w=f.querySelector('input').value.trim(); if(!w) return;
   if(!S[key].some(x=>x.toLowerCase()===w.toLowerCase())) S[key].push(w); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(key==='avoid'?`Dinners with ${w} removed`:`More dinners with ${w}`); });
-if(S.mode!=='custom') applyMode(); else buildPlan(); render();
+HOME.init(); if(S.mode!=='custom') applyMode(); else buildPlan(); render();
 if('serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 
