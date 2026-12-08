@@ -107,7 +107,7 @@ function view(head){ const ym=iso(new Date()).slice(0,7),mine=list.filter(r=>r.d
   return `<div><h1>Shop</h1></div>${head}
   <section class="card">${mine.length?`<div class="eyebrow">${new Date().toLocaleDateString('en-US',{month:'long'})}</div><div style="font:800 34px/1 var(--f-display)">${money(sum)}</div><p class="small" style="margin:0">From ${priced.length} receipt${priced.length===1?'':'s'}${mine.length>priced.length?`. ${mine.length-priced.length} without a total.`:''}</p>`:'<h2>Keep your receipts here</h2><p class="sub">Snap a paper one, or add one from your email.</p>'}
     <div class="hstack"><label class="btn pri hfile2">Take a photo<input type="file" accept="image/*" capture="environment" data-rfile aria-label="Take a photo of a receipt"></label><label class="btn sec hfile2">Upload a file<input type="file" accept="image/*,application/pdf" data-rfile aria-label="Upload a receipt picture or PDF"></label><button class="btn sec" data-r="paste">Paste from email</button></div></section>
-  ${report()}
+  ${SAVINGS.card()}${report()}
   ${failed?'<div class="banner">This browser can’t save receipts. Try Chrome, not in a private tab.</div>':''}
   ${list.length?`<section class="card"><h2>Your receipts</h2>${list.map(r=>{const m=new Date(r.date+'T12:00:00').toLocaleDateString('en-US',{month:'long',year:'numeric'}),h=m!==last?`<div class="grp">${m}</div>`:'';last=m;return h+`<button class="rrow" data-r="open" data-rid="${esc(r.id)}"><span><b>${esc(r.store||'Receipt')}</b><small>${show(r.date)} · ${r.kind==='pdf'?'PDF':r.kind==='text'?'Email':'Photo'}</small></span><b>${r.total!=null?money(r.total):'Add total'}</b></button>`}).join('')}</section>`:''}
   <p class="small" style="text-align:center">Receipts are saved only on this phone. Deleting the app or clearing its data deletes them.</p>`; }
@@ -149,5 +149,6 @@ function init(){ document.body.insertAdjacentHTML('beforeend','<dialog class="hd
       if(f.dataset.new&&!f.dataset.dup&&r.total!=null&&list.some(x=>x.date===r.date&&x.total===r.total&&x.store===r.store)){form(r,true,'You already saved a receipt like this. Save again only if it’s a different trip.');$('rForm').dataset.dup=1;return}
       try{await tx('readwrite',s=>s.put(r));list=[...list.filter(x=>x.id!==r.id),r];order();failed=false;dlg.close();render();toast('Receipt saved');if(again)paste();if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{})}
       catch(x){form(r,!!f.dataset.new,x&&x.name==='QuotaExceededError'?'This phone is out of space for receipts.':'That didn’t save. Try again.')}} }); }
-return{init,view,family,_items:items,_stats:stats,_brand:brand,facePick,plateFace,_guess:guess,get count(){return list.length}};
+const between=(a,b)=>list.filter(r=>r.total!=null&&r.date>=a&&r.date<=b).reduce((s,r)=>s+r.total,0);
+return{init,view,family,between,weeks:()=>stats().weeks,_items:items,_stats:stats,_brand:brand,facePick,plateFace,_guess:guess,get count(){return list.length}};
 })();

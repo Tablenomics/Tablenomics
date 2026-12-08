@@ -401,6 +401,7 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .h2seg button{font-size:16px;padding:10px 2px}
 .face{width:56px;height:56px;border-radius:50%;object-fit:cover;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-weight:800;font-size:22px;flex:none}.face.sm{display:inline-block;width:30px;height:30px;vertical-align:middle;margin-right:8px}.facepick{display:flex;align-items:center;gap:12px;position:relative;min-height:56px;color:var(--accent);font-weight:700;font-size:16px;cursor:pointer;overflow:hidden}.facepick input,.hfile2 input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}.facepick:focus-within,.hfile2:focus-within{outline:3px solid var(--accent);outline-offset:2px}.hfile2{position:relative;overflow:hidden;cursor:pointer}
 .famrow{display:flex;flex-wrap:wrap;gap:14px}.fam{position:relative;width:78px;display:grid;justify-items:center;text-align:center;font-weight:700;font-size:15px;line-height:1.25;gap:4px;overflow:hidden;cursor:pointer}.fam span{max-width:100%;overflow-wrap:anywhere}.fam small{color:var(--accent);font-weight:400;text-decoration:underline}.fam .face{width:64px;height:64px}.fam input{position:absolute;inset:0;width:100%;height:100%;opacity:0;font-size:0;cursor:pointer}.fam:focus-within{outline:3px solid var(--accent);outline-offset:2px}
+.swrap{display:grid;gap:8px}.sidea{display:block;width:100%;border:2px solid var(--line);border-radius:16px;background:var(--card);text-align:left;padding:10px 14px;min-height:56px;cursor:pointer}.sidea b{display:block;font-size:17px}.sidea span{color:var(--muted);font-size:15px}
 .rbig{font:800 34px/1 var(--f-display)}.rline{display:flex;justify-content:space-between;gap:12px;font-size:16px;padding:8px 0;border-bottom:1px solid var(--line)}.rline b{white-space:nowrap;font-variant-numeric:tabular-nums}.rline small{display:block;color:var(--muted);font-size:14px}.rline span{min-width:0;overflow-wrap:anywhere}.rtrend{width:100%;height:auto;display:block;touch-action:manipulation}.rtrend text{font-size:12px;fill:var(--muted)}.rcol{fill:var(--accent);opacity:.45}.rcol.on{opacity:1}.rhit{cursor:pointer}.rkey{display:flex;gap:18px;font-size:14px;color:var(--muted)}.rkey span{display:flex;align-items:center;gap:6px}.kc{width:10px;height:12px;border-radius:2px;background:var(--accent);opacity:.45}.kl{width:18px;height:3px;border-radius:2px;background:var(--warm)}
 .rseg{display:flex;gap:2px;height:44px;border-radius:8px;overflow:hidden}.rseg i{min-width:3px}.rrow2{display:flex;align-items:center;gap:12px;min-height:52px;border-bottom:1px solid var(--line);font-size:16px}.rrow2 .rn{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.3}.rn i{display:block;height:8px;border-radius:0 4px 4px 0;background:var(--accent);margin-top:5px}.rrow2 b{width:72px;flex:none;text-align:right;font-variant-numeric:tabular-nums}.rrow2 small{display:block;font-weight:400;color:var(--muted);font-size:14px}.rrow2 .dot{width:14px;height:14px;border-radius:4px;flex:none}.rspark{width:44px;height:28px;flex:none}.rchk{display:flex;align-items:center;gap:10px;min-height:48px}.hstack label.rchk input{width:24px;height:24px;flex:none}
 :root{--v1:#257de0;--v2:#f47230;--v3:#00b894;--v4:#f2a600;--v5:#ee7fac}@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--v1:#338ced;--v2:#e76624;--v3:#00a888;--v4:#d28e05;--v5:#e24d8b}}:root[data-theme="dark"]{--v1:#338ced;--v2:#e76624;--v3:#00a888;--v4:#d28e05;--v5:#e24d8b}
@@ -443,6 +444,7 @@ body.htalking .app{padding-bottom:calc(var(--nav-h) + 120px + env(safe-area-inse
 <script src="prices.js"></script>
 <script src="home.js"></script>
 <script src="receipts.js"></script>
+<script src="savings.js"></script>
 <script>
 const TN=window.TN_PRICES;
 const P = TN.P;
@@ -503,7 +505,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','home','buys','doneWk','brandMap']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','home','buys','doneWk','brandMap','moved','moveSkip']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -1475,6 +1477,7 @@ function vToday(x){
   return `${areaNote()}${sameWeek?'':'<div class="banner">These prices are from the ${adRange()} sale. New deals arrive every Friday.</div>'}
   <div><p class="sub">${greet()}${me&&me.name!=='Me'?', '+esc(me.name):''}</p><h1>${FULL[DAYS[i]]}, ${fmt(now)}</h1></div>
   ${goalCard(x)}
+  ${SAVINGS.card()}
   ${checkinCard()}
   ${r?`<section class="hero" aria-label="Tonight's dinner">
     <div class="eyebrow">Tonight</div>
@@ -1557,6 +1560,7 @@ function vShop(x){
     <div class="items">${items}</div>
     <div class="row2"><button class="btn pri" id="copy">Copy list</button><a class="btn sec" href="${STORES[S.store].home}" target="_blank" rel="noopener">Open ${STORES[S.store].name}</a></div></section>
   ${doneCard(x)}
+  ${SAVINGS.card()}
   <details class="more"><summary>Compare stores</summary><div class="in cmp">
     ${sums.map(t=>`<button class="r" data-store="${t.k}" aria-pressed="${t.k===S.store}"><span><b>${STORES[t.k].name}</b>${t.k===cheapest.k?'<span class="tag">Lowest</span>':''}${t.k===closest.k?'<span class="tag">Closest</span>':''}<br><span class="small">About ${t.mins} min${t.est?` · ${t.est} est.`:''}</span></span><b class="p">${money(t.total)}</b></button>`).join('')}
     <div class="ctl"><div class="lbl">"Nearby" means within<small>Used by Best of both</small></div><div class="stepper"><button data-k="maxMin" data-d="-5" aria-label="Shorter drive">−</button><output>${S.maxMin} min</output><button data-k="maxMin" data-d="5" aria-label="Longer drive">+</button></div></div>
@@ -1607,6 +1611,7 @@ function vSavings(x){ const ym=weekKey().slice(0,7), m=x.month;
 function vMe(){ const x=snapshot();
   return `<div><p class="sub">Your personal plan</p><h1>Me</h1></div>
   ${RECEIPTS.family()}
+  ${SAVINGS.tally()}
   ${planCard()}
   ${valueCard(x)}
   ${goalsCard()}
@@ -1781,7 +1786,7 @@ document.addEventListener('submit',e=>{ if(e.target.id==='mineForm'){ e.preventD
   if(e.target.id==='rotForm'){ e.preventDefault(); const id=e.target.querySelector('select').value; const r=R.find(x=>x.id===id); if(!r) return; toggleRot(id); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(`${r.name} is in your weekly rotation`); return; }
   const f=e.target.closest('[data-add]'); if(!f) return; e.preventDefault(); const key=f.dataset.add, w=f.querySelector('input').value.trim(); if(!w) return;
   if(!S[key].some(x=>x.toLowerCase()===w.toLowerCase())) S[key].push(w); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(key==='avoid'?`Dinners with ${w} removed`:`More dinners with ${w}`); });
-HOME.init(); RECEIPTS.init(); if(S.mode!=='custom') applyMode(); else buildPlan(); render();
+HOME.init(); RECEIPTS.init(); SAVINGS.init(); if(S.mode!=='custom') applyMode(); else buildPlan(); render();
 if('serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 
