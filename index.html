@@ -445,6 +445,7 @@ body.htalking .app{padding-bottom:calc(var(--nav-h) + 120px + env(safe-area-inse
 <script src="home.js"></script>
 <script src="receipts.js"></script>
 <script src="savings.js"></script>
+<script src="feedback.js"></script>
 <script>
 const TN=window.TN_PRICES;
 const P = TN.P;
@@ -1496,7 +1497,8 @@ function vToday(x){
   ${loser?`<button class="tile" data-go="me"><div class="ic warm">${ICON.target}</div><div style="flex:1;min-width:0"><b>${esc(loser.name==='Me'?'Your':loser.name+"'s")} goal: ${loser.lbs} lbs in ${loser.weeks} weeks</b><span>${goalLine(loser)}</span>${goalBar(loser)}</div><span class="chev">${ICON.chev}</span></button>`:''}
   <p class="small" style="text-align:center;margin:0">Estimated prices · updated ${fmtD(TN.updated)}</p>
   <button class="tile" data-go="insights"><div class="ic warm">${ICON.clock}</div><div><b>${timingHeadline()}</b><span>Sale days and today's tip</span></div><span class="chev">${ICON.chev}</span></button>
-  <button class="tile" data-go="insights"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>Store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>`;
+  <button class="tile" data-go="insights"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>Store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>
+  ${FEEDBACK.tile()}`;
 }
 function goalLine(m){ const sw=parseFloat(m.startW), cw=parseFloat(m.curW); if(!sw||!cw) return 'Add your weight on Fridays to see progress'; const lost=Math.round((sw-cw)*10)/10; return `${lost} of ${m.lbs} lbs lost`; }
 function goalBar(m){ const sw=parseFloat(m.startW), cw=parseFloat(m.curW); const f=(sw&&cw)?Math.max(0,Math.min(1,(sw-cw)/m.lbs)):0; return `<div class="bar warm" style="margin-top:6px"><i style="width:${f*100}%"></i></div>`; }
@@ -1618,6 +1620,7 @@ function vMe(){ const x=snapshot();
   ${spendCard()}
   ${healthCard()}
   ${compareCard()}
+  ${FEEDBACK.card()}
   <details class="more" id="meSettings"${ME_SET_OPEN?' open':''}><summary>Settings: household, health, budget, foods</summary><div class="in">
   ${vMine()}
   ${vRot()}
@@ -1786,7 +1789,7 @@ document.addEventListener('submit',e=>{ if(e.target.id==='mineForm'){ e.preventD
   if(e.target.id==='rotForm'){ e.preventDefault(); const id=e.target.querySelector('select').value; const r=R.find(x=>x.id===id); if(!r) return; toggleRot(id); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(`${r.name} is in your weekly rotation`); return; }
   const f=e.target.closest('[data-add]'); if(!f) return; e.preventDefault(); const key=f.dataset.add, w=f.querySelector('input').value.trim(); if(!w) return;
   if(!S[key].some(x=>x.toLowerCase()===w.toLowerCase())) S[key].push(w); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(key==='avoid'?`Dinners with ${w} removed`:`More dinners with ${w}`); });
-HOME.init(); RECEIPTS.init(); SAVINGS.init(); if(S.mode!=='custom') applyMode(); else buildPlan(); render();
+HOME.init(); RECEIPTS.init(); SAVINGS.init(); FEEDBACK.init(); if(S.mode!=='custom') applyMode(); else buildPlan(); render();
 if('serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 
