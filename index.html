@@ -401,7 +401,7 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .h2seg{grid-template-columns:1fr 1fr}.h2seg button{font-size:17px}
 .hfile{position:relative;overflow:hidden;width:100%;cursor:pointer}.hfile input{position:absolute;inset:0;width:100%;height:100%;opacity:0;cursor:pointer;font-size:0}.hfile:focus-within{outline:3px solid var(--accent);outline-offset:3px}
 .hrow{display:flex;align-items:center;gap:8px;min-height:60px;border-bottom:1px solid var(--line)}.hname{flex:1;min-width:0;border:0;background:none;text-align:left;font-size:18px;min-height:48px;padding:8px 0;overflow-wrap:anywhere;display:flex;align-items:center}
-button.hname{cursor:pointer}.hrow .stepper{gap:2px}.hrow .stepper output{min-width:38px}.hadd{border:0;background:none;color:var(--accent);font-weight:700;min-height:48px;cursor:pointer}.hon{color:var(--warm);font-weight:700;font-size:16px}
+button.hname{cursor:pointer}.hstar{width:40px;min-height:48px;flex:none;border:0;background:none;padding:0;color:var(--warm);cursor:pointer;display:grid;place-items:center;margin-left:-8px}span.hstar{cursor:auto}.hrow .stepper{gap:2px}.hrow .stepper output{min-width:38px}.hadd{border:0;background:none;color:var(--accent);font-weight:700;min-height:48px;cursor:pointer}.hon{color:var(--warm);font-weight:700;font-size:16px}
 .hwas summary{cursor:pointer;color:var(--muted);padding:16px 0 8px}
 .htalk{position:fixed;left:0;right:0;bottom:calc(var(--nav-h) + env(safe-area-inset-bottom,0px));z-index:7;background:var(--card);border-top:1px solid var(--line);padding:10px 16px}.htalk form,.hhint{max-width:528px;margin:0 auto}.hhint{color:var(--muted);font-size:16px;padding-bottom:8px}.htalk form{display:flex;gap:10px;align-items:center}
 .htalk input{flex:1;min-width:0;height:56px;font:inherit;border-radius:16px;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:0 14px}.htalk input::placeholder{color:var(--muted);opacity:1}
@@ -495,7 +495,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','home']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','home','buys','doneWk']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -1751,7 +1751,7 @@ document.addEventListener('change',e=>{
   if(el.id==='bjMember'){ S.bulk.member=el.value; BULK_SHOP=true; render(); return; }
   if(el.id==='actual'){ const w=S.log[weekKey()]; if(w){ w.actual=el.value===''?null:+el.value; render(); } return; }
   if(d.done){ if(el.checked) S.done[d.done]=1; else delete S.done[d.done];
-    const ex=S.extra.find(e=>e.id===d.done), mm=ex&&ex.mineId&&S.mine.find(m=>m.id===ex.mineId); if(mm&&mm.type==='staple') mm.status=el.checked?'have':'low'; HOME.checked(ex,el.checked); const x=snapshot(); if(x.inCart===x.rows.length) toast('Everything is in your cart. Time to check out!'); render(); return; }
+    const ex=S.extra.find(e=>e.id===d.done), mm=ex&&ex.mineId&&S.mine.find(m=>m.id===ex.mineId); if(mm&&mm.type==='staple') mm.status=el.checked?'have':'low'; HOME.checked(ex,el.checked); const x=snapshot(); if(!ex) HOME.logPlan(x.rows.find(r=>r.p.id===d.done),el.checked); if(x.inCart===x.rows.length) toast('Everything is in your cart. Time to check out!'); render(); return; }
   if(d.rule){ S.rules[d.rule]=el.checked; if(S.mode!=='custom') applyMode(); else buildPlan(); render(); return; }
   if(d.opt==='cal'){ S.cal=el.checked; render(); return; }
   if(d.f){ const m=memOf(el); if(!m) return; m[d.f]=el.value; if(d.f==='age'&&m.age==='teen') m.goal='maintain';

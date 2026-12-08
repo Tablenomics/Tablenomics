@@ -1,6 +1,7 @@
 /* Current stock, shelf scanning and the voice shopping list.
    Loaded before the main script in index.html and uses its S, esc, $, toast, render, go, currentRows, matchProduct, short.
-   Data: S.home = {items:{id:{name,brand,size,at:{Fridge,Pantry,Downstairs},home}}, place, micOk, camOk}. The shopping list itself is S.extra. */
+   Data: S.home = {items:{id:{name,brand,size,star,at:{Fridge,Pantry,Downstairs},home}}, place, micOk, camOk}. The shopping list itself is S.extra.
+   S.buys = purchase history for later spending insights: {t:day, id, b:brand, n:name, z:size, q:how many, p:price or null, est:price is our estimate, st:store}. It stays on the phone. */
 const HOME=(()=>{
 const PLACES=['Fridge','Pantry','Downstairs'],IN={Fridge:'in the fridge',Pantry:'in the pantry',Downstairs:'downstairs'};
 const H=()=>S.home, I=()=>S.home.items;
@@ -12,7 +13,7 @@ const total=d=>PLACES.reduce((s,p)=>s+(d.at[p]||0),0);
 const where=d=>PLACES.filter(p=>d.at[p]).map(p=>`${d.at[p]} ${IN[p]}`).join(' and ');
 const one=w=>w.length<4||/(ss|us|is)$/.test(w)?w:/ies$/.test(w)&&w.length>5?w.slice(0,-3)+'y':/(oes|ches|shes|xes|sses)$/.test(w)?w.slice(0,-2):w.replace(/s$/,'');
 const key=n=>n.toLowerCase().replace(/['’]/g,'').replace(/[^\p{L}\p{N}%]+/gu,' ').trim().split(' ').map(one).join(' ');
-const clean=d=>{const at={};for(const p of PLACES)if(num(d.at&&d.at[p]))at[p]=num(d.at[p]);return{name:String(d.name||'Item').slice(0,60),brand:short1(d.brand),size:short1(d.size),at,home:PLACES.includes(d.home)?d.home:''}};
+const clean=d=>{const at={};for(const p of PLACES)if(num(d.at&&d.at[p]))at[p]=num(d.at[p]);return{name:String(d.name||'Item').slice(0,60),brand:short1(d.brand),size:short1(d.size),star:!!d.star&&!!short1(d.brand),at,home:PLACES.includes(d.home)?d.home:''}};
 const guess=n=>/\b(ice cream|milk|cream|egg|yogurt|cheese|butter|juice|lettuce|salad|spinach|chicken|beef|pork|fish|salmon|shrimp|turkey|ham|bacon|berr|grape|carrot|celery|broccoli|frozen)/i.test(n)&&!/peanut|almond butter|broth|soup|canned|coconut|evaporated|cracker/i.test(n)?'Fridge':'Pantry';
 /* an item is brand + name + size. "Goya, Butter beans 15.5 oz" is its full label */
 const full=d=>(d.brand?d.brand+', ':'')+d.name+(d.size?' '+d.size:'');
@@ -39,17 +40,24 @@ function want(name,q){ const k=key(name),it=I()[find(name)],old=S.extra.filter(e
   const m=S.mine.find(x=>key(x.name)===k||(it&&key(x.name)===key(it.name)&&(!x.brand||!it.brand||key(x.brand)===key(it.brand))));if(m&&m.type==='staple')m.status='low';
   S.extra.push({id:'x'+newId(),name:m&&!(it&&it.brand)?mineLabel(m):name,stock:name,qty:q||1,pid:null,mineId:m?m.id:null,src:m?'mine':'home'}); }
 function unwant(name){ const e=wanted(name);if(e){S.extra=S.extra.filter(x=>x!==e);const m=e.mineId&&S.mine.find(x=>x.id===e.mineId);if(m&&m.type==='staple')m.status='have'} }
+/* one preferred brand for each kind of product */
+function star(id){ const d=I()[id],on=!d.star;Object.values(I()).forEach(x=>{if(key(x.name)===key(d.name))x.star=false});d.star=on }
+const starBtn=(id,d)=>d.brand?`<button class="hstar" data-h="star" data-hid="${esc(id)}" aria-pressed="${!!d.star}" aria-label="Preferred brand: ${esc(d.brand)} ${esc(d.name)}"><svg viewBox="0 0 24 24" width="24" height="24" fill="${d.star?'currentColor':'none'}" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 16.9l-5.2 2.8 1-5.9L3.500 9.700l5.900-.8z"/></svg></button>`:'<span class="hstar"></span>';
+/* purchase history; unchecking by mistake takes the entry back out */
+function logBuy(id,on,x){ if(on){const t=new Date(),day=`${t.getFullYear()}-${String(t.getMonth()+1).padStart(2,'0')}-${String(t.getDate()).padStart(2,'0')}`;S.buys.push({t:day,id,...x});if(S.buys.length>5000)S.buys.splice(0,S.buys.length-5000)}
+  else{const i=S.buys.map(b=>b.id).lastIndexOf(id);if(i>=0)S.buys.splice(i,1)} }
+const logPlan=(row,on)=>{if(row)logBuy(row.p.id,on,{b:'',n:row.p.name,z:'',q:row.qty,p:Math.round(row.cost*100)/100,est:true,st:row.store})};
 /* checking something off puts it into Current stock; unchecking takes it back out */
 function checked(e,on){ if(!e)return;
   if(on){ if(e.got)return;const n=plain(e);let id=find(n);if(!id){id=newId();I()[id]=clean({name:n})}
-    const d=I()[id],p=d.home||guess(n),q=num(e.qty)||1;d.at[p]=num((d.at[p]||0)+q);d.home=p;e.got={id,p,q,t:Date.now()}; }
-  else if(e.got){ const d=I()[e.got.id];if(d){d.at[e.got.p]=num((d.at[e.got.p]||0)-e.got.q);if(!d.at[e.got.p])delete d.at[e.got.p]}delete e.got; } }
+    const d=I()[id],p=d.home||guess(n),q=num(e.qty)||1;d.at[p]=num((d.at[p]||0)+q);d.home=p;e.got={id,p,q,t:Date.now()};logBuy(e.id,true,{b:d.brand,n:d.name,z:d.size,q,p:e.src==='bj'?e.cost:null,est:e.src==='bj',st:e.src==='bj'?'bj':S.store}); }
+  else if(e.got){ logBuy(e.id,false);const d=I()[e.got.id];if(d){d.at[e.got.p]=num((d.at[e.got.p]||0)-e.got.q);if(!d.at[e.got.p])delete d.at[e.got.p]}delete e.got; } }
 function bought(name,q){ let e=wanted(name);if(!e){e={id:'x'+newId(),name,stock:name,qty:q||1,pid:null,mineId:null,src:'home'};S.extra.push(e)}else e.qty=Math.max(q||1,e.qty||1);
   S.done[e.id]=1;checked(e,true);const m=e.mineId&&S.mine.find(x=>x.id===e.mineId);if(m&&m.type==='staple')m.status='have'; }
 
 /* ----- one-step undo ----- */
-const snap=()=>JSON.stringify({extra:S.extra,done:S.done,mine:S.mine,items:I()});
-function back(s){const o=JSON.parse(s);S.extra=o.extra;S.done=o.done;S.mine=o.mine;S.home.items=o.items}
+const snap=()=>JSON.stringify({extra:S.extra,done:S.done,mine:S.mine,items:I(),buys:S.buys});
+function back(s){const o=JSON.parse(s);S.extra=o.extra;S.done=o.done;S.mine=o.mine;S.home.items=o.items;S.buys=o.buys}
 function say(msg,before){ $('toast').hidden=true;tip.firstChild.textContent=msg;undoTo=before||null;tip.lastChild.hidden=!before;tip.hidden=false;clearTimeout(tt);tt=setTimeout(()=>tip.hidden=true,before?7000:4500); }
 
 /* ----- screens ----- */
@@ -57,9 +65,9 @@ const CAM='<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="c
 const shot=(t,c)=>`<label class="btn ${c||'pri'} hfile">${CAM}${t}<input type="file" accept="image/*" capture="environment" aria-label="${t}"></label>`;
 const head=()=>`<div class="seg h2seg" role="group" aria-label="Choose a list"><button data-h="buy" aria-pressed="${view==='buy'}">To buy</button><button data-h="stock" aria-pressed="${view==='stock'}">Current stock</button></div>`;
 function vStock(){ const all=sorted();let h='';
-  for(const p of PLACES){const g=all.filter(([,d])=>d.at[p]);if(g.length)h+=`<div class="grp">${p}</div>`+g.map(([id,d])=>`<div class="hrow"><button class="hname" data-h="edit" data-hid="${esc(id)}" aria-label="Edit ${esc(full(d))}">${esc(full(d))}</button><div class="stepper"><button data-h="less" data-hp="${p}" data-hid="${esc(id)}" aria-label="One less ${esc(full(d))}">−</button><output>${d.at[p]}</output><button data-h="more" data-hp="${p}" data-hid="${esc(id)}" aria-label="One more ${esc(full(d))}">+</button></div></div>`).join('')}
+  for(const p of PLACES){const g=all.filter(([,d])=>d.at[p]);if(g.length)h+=`<div class="grp">${p}</div>`+g.map(([id,d])=>`<div class="hrow">${starBtn(id,d)}<button class="hname" data-h="edit" data-hid="${esc(id)}" aria-label="Edit ${esc(full(d))}">${esc(full(d))}</button><div class="stepper"><button data-h="less" data-hp="${p}" data-hid="${esc(id)}" aria-label="One less ${esc(full(d))}">−</button><output>${d.at[p]}</output><button data-h="more" data-hp="${p}" data-hid="${esc(id)}" aria-label="One more ${esc(full(d))}">+</button></div></div>`).join('')}
   const none=all.filter(([,d])=>!total(d));
-  if(none.length)h+='<div class="grp">Out</div>'+none.map(([id,d])=>`<div class="hrow"><button class="hname" data-h="edit" data-hid="${esc(id)}" aria-label="Edit ${esc(full(d))}">${esc(full(d))}</button>${wanted(full(d))?'<span class="hon">On your list</span>':`<button class="hadd" data-h="need" data-hid="${esc(id)}">Add to list</button>`}</div>`).join('');
+  if(none.length)h+='<div class="grp">Out</div>'+none.map(([id,d])=>`<div class="hrow">${starBtn(id,d)}<button class="hname" data-h="edit" data-hid="${esc(id)}" aria-label="Edit ${esc(full(d))}">${esc(full(d))}</button>${wanted(full(d))?'<span class="hon">On your list</span>':`<button class="hadd" data-h="need" data-hid="${esc(id)}">Add to list</button>`}</div>`).join('');
   return `<div><h1>Shop</h1></div>${head()}${shot('Scan shelves')}<section class="card">${all.length?h:'<h2>What’s at home?</h2><p class="sub">Take a photo of each shelf. We’ll make the list.</p>'}</section>`; }
 const tile=()=>`<button class="tile" data-h="open"><div class="ic">${CAM}</div><div><b>${Object.keys(I()).length?'Current stock':'See what you have at home'}</b><span>${Object.keys(I()).length?'Check before you buy':'Scan a shelf to start'}</span></div><span class="chev">${ICON.chev}</span></button>`;
 const stockNote=id=>{const e=S.extra.find(x=>x.id===id);if(!e||S.done[id])return'';const f=find(plain(e)),d=f&&I()[f];return d&&total(d)?`<div class="q">You have ${esc(where(d))}</div>`:''};
@@ -110,19 +118,21 @@ async function hear(text){ if(!text.trim())return;if(busy||dlg.open)return;busy=
   try{ const added=[],got=[],notes=[],L=parse(text);
     for(const r of L){ if(r.act==='no'){notes.push('Nothing changed');continue}
       let name=r.name,id=find(name),on=wanted(name),picked=false;
-      if(!id&&!on){ let same=Object.values(I()).filter(d=>calls(d,key(name)));if(/got|off/.test(r.act)&&same.some(d=>wanted(full(d))))same=same.filter(d=>wanted(full(d)));
+      let grp=null;if(!id&&!on){ let same=Object.values(I()).filter(d=>calls(d,key(name)));if(/got|off/.test(r.act)&&same.some(d=>wanted(full(d))))same=same.filter(d=>wanted(full(d)));
+        const fav=same.find(d=>d.star);
         if(same.length===1)name=full(same[0]);
+        else if(fav){name=full(fav);grp=same}
         else if(same.length){const c=await ask(`Which ${name.toLowerCase()}?`,'',[...same.slice(0,6).map(d=>[full(d)+(total(d)?` (${where(d)})`:''),full(d)]),[`Any ${name.toLowerCase()}`,'']]);if(c===null)continue;picked=true;if(c)name=c}
         id=find(name);on=wanted(name) }
       if(!id&&!on&&!picked){ const k=key(name).split(' '),last=k[k.length-1],near=[...new Set([...Object.values(I()).map(full),...S.extra.filter(e=>!S.done[e.id]).map(plain)])].filter(n=>{const f=find(n),x=key(f?I()[f].name:n).split(' ');return x[x.length-1]===last&&(k.every(w=>x.includes(w))||x.every(w=>k.includes(w)))&&(!/got|off/.test(r.act)||wanted(n))}).slice(0,4);
         if(near.length){const c=await ask(`Which ${name.toLowerCase()}?`,'',[...near.map(n=>{const f=find(n);return[n+(f&&total(I()[f])?` (${where(I()[f])})`:''),n]}),[`Just “${name}”`,'']]);if(c===null)continue;if(c)name=c} }
-      id=find(name);on=wanted(name);const d=id&&I()[id],n=d?total(d):0,label=d?full(d):name;
+      id=find(name);on=wanted(name);const d=id&&I()[id],many=grp||(d?[d]:[]),n=many.reduce((t,x)=>t+total(x),0),down=many.some(x=>x.at.Downstairs),label=d?full(d):name;
       if(r.act==='off'){if(on){bought(label,0);got.push(label)}else notes.push(`${label} isn’t on the list`);continue}
       if(r.act==='got'){bought(label,r.q);got.push(label);continue}
       if(on){if(r.q>on.qty)on.qty=r.q;notes.push(`${label} is already on the list`);continue}
-      if(!picked&&(r.act==='add'?n>0:(n>1||(d&&d.at.Downstairs>0)))){const a=await ask(`You have ${where(d)}`,`Add ${label} anyway?`,[['Don’t add it','no'],...(r.act==='out'?[]:[['Add it anyway','yes']]),['They’re gone. Add it.','gone']]);
-        if(a==='gone')d.at={};else if(a!=='yes')continue}
-      else if(d&&r.act==='out')d.at={};
+      if(!picked&&(r.act==='add'?n>0:(n>1||down))){const a=await ask(grp?`You have ${n} ${r.name.toLowerCase()}`:`You have ${where(d)}`,(grp?many.filter(total).map(x=>`${full(x)}: ${where(x)}`).join('. ')+'. ':'')+`Add ${label} anyway?`,[['Don’t add it','no'],...(r.act==='out'?[]:[['Add it anyway','yes']]),['They’re gone. Add it.','gone']]);
+        if(a==='gone')many.forEach(x=>x.at={});else if(a!=='yes')continue}
+      else if(r.act==='out')many.forEach(x=>x.at={});
       const p=matchProduct(d?d.name:label,currentRows().filter(x=>!S.done[x.p.id]).map(x=>x.p));
       if(p&&await ask('Already on your list for dinners',short(p.name),[['That covers it','no'],[`Add ${label} too`,'yes']])!=='yes')continue;
       want(label,r.q);added.push(label); }
@@ -174,6 +184,8 @@ function added(rows){ const was=cont?sess:{place:'',seen:{}},before=snap();let p
 /* ----- wiring ----- */
 function init(){ // called once, after saved data has loaded
   if(!S.home||typeof S.home!=='object')S.home={};const it=S.home.items||{};S.home.items={};for(const id in it)S.home.items[id]=clean(it[id]);
+  if(!Array.isArray(S.buys))S.buys=[];
+  const wk=weekKey();if(S.doneWk&&S.doneWk!==wk)Object.keys(S.done).forEach(k=>{if(!S.extra.some(e=>e.id===k))delete S.done[k]});S.doneWk=wk; // a new week's dinner ingredients start unchecked
   const old=S.extra.filter(e=>e.got&&S.done[e.id]&&Date.now()-e.got.t>2592e5);old.forEach(e=>delete S.done[e.id]);S.extra=S.extra.filter(e=>!old.includes(e)); // bought over 3 days ago
   document.body.insertAdjacentHTML('beforeend',`<div class="htip" role="status" hidden><span></span><button hidden>Undo</button></div><div class="htalk" hidden><div class="hhint" id="hHint" aria-live="polite" hidden></div><form><input id="hTxt" aria-label="What do you need?" placeholder="“We’re out of milk”" autocomplete="off" enterkeyhint="done"><button type="button" id="hMic" aria-label="Speak"><svg viewBox="0 0 24 24" width="30" height="30" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg></button></form></div><dialog class="hdlg"></dialog>`);
   dlg=document.querySelector('.hdlg');bar=document.querySelector('.htalk');tip=document.querySelector('.htip');
@@ -184,6 +196,7 @@ function init(){ // called once, after saved data has loaded
     const b=e.target.closest('[data-h]');if(!b)return;const a=b.dataset.h,id=b.dataset.hid,d=I()[id],p=b.dataset.hp;
     if(a==='buy'||a==='stock'){view=a;render();scrollTo(0,0);return} if(a==='open'){view='stock';go('shop');return} if(!d)return;
     if(a==='edit')return edit(id);const s=snap();
+    if(a==='star'){star(id);render();say(d.star?`${d.brand} is your brand for ${d.name.toLowerCase()}`:'Star removed',s)}
     if(a==='need'){want(full(d),1);render();say(`${full(d)} added`,s)}
     if(a==='more'){d.at[p]=num(d.at[p]+1);render()}
     if(a==='less'){d.at[p]=num(d.at[p]-1);d.home=p;if(!d.at[p])delete d.at[p];const t=total(d),out=!t&&!wanted(full(d));if(out)want(full(d),1);render();if(out)say(`Out of ${full(d)}. Added to your list.`,s);else if(t&&!d.at[p])say(`${full(d)}: you still have ${where(d)}`,s)} });
@@ -193,5 +206,5 @@ function consent(){ dlg.onclose=null;dlg.onclick=e=>{if(e.target.closest('[data-
   // agreeing and opening the camera are the same tap
   open(`<h2>Scan your shelves</h2><p>Your photo, and the item names in Current stock, are sent to Claude, an AI service made by Anthropic, to make your list. Tablenomics doesn’t keep the photo. Anthropic normally deletes it within 30 days. Get close enough to read the labels. Keep people, mail and medicines out of the picture.</p><div class="hstack"><div data-x="ok">${shot('Agree and open camera')}</div><button class="btn sec" data-x="close">Not now</button></div>`); }
 function onRender(){ const on=S.onboarded&&TAB==='shop';bar.hidden=!on;document.body.classList.toggle('htalking',!!on);if(!on&&rec)rec.abort(); }
-return{init,onRender,checked,vStock,head,tile,stockNote,boughtBox,get view(){return view},_parse:parse};
+return{init,onRender,checked,logPlan,vStock,head,tile,stockNote,boughtBox,get view(){return view},_parse:parse};
 })();
