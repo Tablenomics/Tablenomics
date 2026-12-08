@@ -1,7 +1,7 @@
 // Tablenomics service worker.
 // Our own files (app, prices): try the network first so new prices show right away; use the saved copy when offline.
 // Fonts: saved copy first.
-const VERSION = 'tn-2026-12-08-receipts';
+const VERSION = 'tn-2026-12-08-trends';
 const CORE = ['/', '/index.html', '/prices.js', '/home.js', '/receipts.js', '/privacy.html', '/manifest.webmanifest',
   '/icons/icon-192.png', '/icons/icon-512.png', '/icons/maskable-512.png'];
 
