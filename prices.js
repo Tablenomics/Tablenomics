@@ -1,6 +1,6 @@
 /* Tablenomics prices. Everything after "window.TN_PRICES=" is plain JSON. Updated weekly. */
 window.TN_PRICES={
- "updated": "2026-12-04",
+ "updated": "2026-12-09",
  "P": [
   {
    "id": "chicken",
@@ -505,7 +505,7 @@ window.TN_PRICES={
  "OV": {
   "aldi": {
    "chicken": {
-    "name": "Boneless Skinless Chicken Breasts Family Pack (weekly ad, through Dec 8)",
+    "name": "Boneless Skinless Chicken Breasts Family Pack",
     "price": 1.99,
     "unit": "lb",
     "whole": true
@@ -573,8 +573,8 @@ window.TN_PRICES={
     }
    },
    "sweetPot": {
-    "name": "Sweet Potatoes, 3 lb bag (out of stock online Dec 4)",
-    "price": 1.95,
+    "name": "Sweet Potatoes, 3 lb bag",
+    "price": 2.49,
     "size": 3,
     "whole": true
    },
@@ -621,7 +621,7 @@ window.TN_PRICES={
    },
    "campari": {
     "name": "Grape Tomatoes, 10 oz",
-    "price": 1.99,
+    "price": 2.19,
     "size": 0.83,
     "whole": true
    },
@@ -775,7 +775,7 @@ window.TN_PRICES={
    ]
   },
   "aldi": {
-   "checked": "2026-12-04"
+   "checked": "2026-12-09"
   },
   "target": {
    "checked": "2026-11-13"
@@ -786,7 +786,7 @@ window.TN_PRICES={
  },
  "WHEN": {
   "ss": "Weekly ad Dec 4–10",
-  "aldi": "Prices read from aldi.us on Dec 4 (weekly ad Dec 2–8)",
+  "aldi": "Prices read from aldi.us on Dec 9 (weekly ad Dec 9–15)",
   "target": "Everyday prices read from target.com on Nov 13"
  },
  "DEALS": {
@@ -2134,32 +2134,107 @@ window.TN_PRICES={
    ]
   },
   "aldi": {
-   "dates": "Dec 2–8",
+   "dates": "Dec 9–15",
    "items": [
-    [
-     "Blackberries",
-     "$1.49",
-     "6 oz"
-    ],
-    [
-     "Raspberries",
-     "$2.29",
-     "6 oz"
-    ],
     [
      "Mandarin Oranges",
      "$2.69",
      "3 lb"
     ],
     [
-     "Fremont Fish Market Raw Bay Scallops",
-     "$5.99",
+     "Cosmic Crisp Apples",
+     "$2.69",
+     "2 lb"
+    ],
+    [
+     "Kiwi",
+     "price not online",
+     "2 lb"
+    ],
+    [
+     "Bite Size Medley Potatoes",
+     "$2.79",
+     "24 oz"
+    ],
+    [
+     "Medjool Dates",
+     "$2.99",
+     "8 oz"
+    ],
+    [
+     "Baby Bella Mushrooms",
+     "$0.99",
+     "8 oz"
+    ],
+    [
+     "Simply Nature Organic Spring Mix",
+     "$4.29",
      "16 oz"
     ],
     [
-     "Boneless Skinless Chicken Breasts Family Pack",
-     "$1.99/lb",
-     "about 5 lb"
+     "Simply Nature Organic Zucchini",
+     "$2.39/lb",
+     "about 1.5 lb"
+    ],
+    [
+     "Specially Selected Bone In Ribeye Roast",
+     "$8.99/lb",
+     "about 5.9 lb"
+    ],
+    [
+     "Family Pack Chicken Tenderloin",
+     "$1.49/lb",
+     "about 3.5 lb"
+    ],
+    [
+     "Specially Selected Lamb Rack Roast",
+     "$11.99/lb",
+     "about 1.9 lb"
+    ],
+    [
+     "Specially Selected USDA Choice Beef Tenderloin",
+     "$12.99/lb",
+     "about 7 lb"
+    ],
+    [
+     "Appleton Farms Spiral Sliced Half Ham",
+     "price not online",
+     ""
+    ],
+    [
+     "Appleton Farms Boneless Spiral Sliced Ham",
+     "$3.49/lb",
+     "about 4 lb"
+    ],
+    [
+     "Park Street Deli Quiche",
+     "$9.49",
+     "23 oz"
+    ],
+    [
+     "Appleton Farms Thick Cut Bacon",
+     "$3.95",
+     "16 oz"
+    ],
+    [
+     "Countryside Creamery Unsalted Butter",
+     "$1.99",
+     "16 oz"
+    ],
+    [
+     "Countryside Creamery Salted Butter Quarters",
+     "$1.99",
+     "16 oz"
+    ],
+    [
+     "Season's Choice Shredded Hash Browns",
+     "$3.69",
+     "30 oz"
+    ],
+    [
+     "Millville Buttermilk Pancake & Waffle Mix",
+     "$1.95",
+     "32 oz"
     ],
     [
      "Happy Farms Cream Cheese",
@@ -2167,179 +2242,54 @@ window.TN_PRICES={
      "8 oz"
     ],
     [
-     "Simply Nature Organic Grass Fed 85% Lean Ground Beef",
-     "$5.99",
-     "1 lb"
+     "Specially Selected Pure Maple Syrup",
+     "$5.29",
+     "12.5 fl oz"
     ],
     [
-     "Never Any! Ground Lamb",
-     "$7.99",
-     "1 lb"
-    ],
-    [
-     "Baker's Corner Sweetened Coconut Flakes",
+     "L'oven Fresh Protein Bagels",
      "$2.99",
-     "14 oz"
+     "15.5 oz"
     ],
     [
-     "ALDI Natural Unsweetened Baking Cocoa",
-     "$4.49",
-     "8 oz"
-    ],
-    [
-     "ALDI Vanilla Melting Wafers",
+     "Specially Selected Cold Smoked Salmon",
      "$3.99",
-     "10 oz"
+     "3 oz"
     ],
     [
-     "Baker's Corner Baking Powder",
-     "$1.85",
-     "8.1 oz"
+     "Specially Selected All Butter Croissants",
+     "$3.49",
+     "6 ct"
     ],
     [
-     "USDA Choice Black Angus Bottom Round Roast",
-     "$6.49/lb",
-     "about 3.5 lb"
+     "Specially Selected Mini Brioche Swirls",
+     "$3.99",
+     "10.6 oz"
     ],
     [
-     "Lightly Smoked Atlantic Salmon Portion",
-     "$11.49/lb",
-     "about 0.75 lb"
+     "L'oven Fresh Pains au Chocolat",
+     "$4.99",
+     "8 ct"
     ],
     [
-     "Baker's Corner Granulated Sugar",
-     "$2.79",
-     "4 lb"
-    ],
-    [
-     "Friendly Farms Nonfat Plain, Vanilla or Strawberry Greek Yogurt",
-     "$2.99",
-     "32 oz"
-    ],
-    [
-     "USDA Choice Black Angus Sirloin Tip Roast",
-     "$7.49/lb",
-     "about 4 lb"
-    ],
-    [
-     "USDA Premium Boneless Center Cut Pork Chops",
-     "$4.99/lb",
-     "about 1.1 lb"
-    ],
-    [
-     "Country Style Pork Ribs",
-     "$3.89/lb",
-     "about 1.9 lb"
-    ],
-    [
-     "Baker's Corner Baking Soda",
-     "$0.89",
-     "16 oz"
-    ],
-    [
-     "Baker's Corner All Purpose Flour",
-     "$1.85",
-     "5 lb"
-    ],
-    [
-     "Granny Smith Apples",
-     "$2.99",
-     "3 lb bag"
-    ],
-    [
-     "Family Pack Chicken Tenderloins",
-     "$1.49",
+     "Simply Nature Organic Flax & Chia Granola",
+     "price not online",
      ""
     ],
     [
-     "Never Any! Bone-In Lamb Loin Chop",
-     "$10.99/lb",
-     "about 1 lb"
-    ],
-    [
-     "Mild Pork Italian Style Meatballs",
-     "$3.99",
-     "16 oz"
-    ],
-    [
-     "Southern Grove Chopped Walnuts",
-     "$2.79",
-     "8 oz"
-    ],
-    [
-     "Specially Selected Sliced Sourdough Round",
-     "$3.49",
-     "24 oz"
-    ],
-    [
-     "Happy Farms Neufchatel Cheese",
-     "$1.45",
-     "8 oz"
-    ],
-    [
-     "Baker's Corner Light Brown Sugar",
-     "$1.85",
+     "Specially Selected Indulgent Greek Yogurt",
+     "$3.59",
      "32 oz"
     ],
     [
-     "Baker's Corner Powdered Sugar",
-     "$1.85",
-     "2 lb"
+     "Nature's Nectar Pulp Free Orange Juice",
+     "$3.75",
+     "52 fl oz"
     ],
     [
-     "Park Street Deli Classic or Cranberry Almond Chicken Salad",
-     "$4.99",
-     "16 oz"
-    ],
-    [
-     "Half Pork Loin",
-     "$2.09/lb",
-     "about 3.8 lb"
-    ],
-    [
-     "Park Street Deli Cheese and Sausage Bites",
-     "$3.39",
-     "4.5 oz"
-    ],
-    [
-     "Vitalife Kombucha",
-     "$1.99",
-     "16 fl oz"
-    ],
-    [
-     "Atlantic Norwegian Salmon Portion",
-     "$11.29/lb",
-     "about 1 lb"
-    ],
-    [
-     "Skinless Atlantic Salmon",
-     "$9.99/lb",
-     "about 1 lb"
-    ],
-    [
-     "Friendly Farms Almondmilk (several kinds)",
-     "$2.29",
+     "Nature's Nectar 100% Mango Juice",
+     "$2.99",
      "64 fl oz"
-    ],
-    [
-     "Baker's Corner Classic Yellow Cake Mix",
-     "$1.09",
-     "15.25 oz"
-    ],
-    [
-     "Clancy's Kettle Chips",
-     "$1.89",
-     "8 oz"
-    ],
-    [
-     "Baker's Corner Frosting",
-     "$1.75",
-     "16 oz"
-    ],
-    [
-     "Elevation Protein Bars, 4 count",
-     "$3.89",
-     "4 x 2.05 oz"
     ],
     [
      "Barissimo Iced Coffee",
@@ -2347,184 +2297,249 @@ window.TN_PRICES={
      "64 fl oz"
     ],
     [
-     "Baker's Corner Baking Morsels",
-     "$3.65",
-     "10-12 oz"
-    ],
-    [
-     "Specially Selected Brioche Buns, 6 count",
-     "$3.99",
-     ""
-    ],
-    [
-     "Family Pack Chicken Drumsticks",
-     "$1.09/lb",
-     "about 4.5 lb"
-    ],
-    [
-     "Specially Selected Extra Colossal Black Tiger Shrimp",
-     "$11.99",
-     "16 oz"
-    ],
-    [
-     "Simms Sausage Snack Sticks",
-     "$3.89",
-     "7-8 oz"
-    ],
-    [
-     "Breakfast Best Breakfast Bowls",
-     "$1.99",
-     "7 oz"
-    ],
-    [
-     "Kirkwood Turkey Breast Tenderloins",
-     "$7.99",
-     "24 oz"
-    ],
-    [
-     "Smithfield Boneless Pork Shoulder Butt Roast",
-     "$1.99/lb",
-     "about 7.4 lb"
-    ],
-    [
-     "Choceur Chocolate Bars",
-     "$1.99",
-     "5.29 oz"
-    ],
-    [
-     "Simply Nature Organic Fruit Snacks",
-     "$4.95",
-     "9.6 oz"
-    ],
-    [
-     "Specially Selected Everything Sourdough",
-     "$3.49",
-     "24 oz"
-    ],
-    [
      "Barissimo Coffee Creamer",
      "$2.69",
      "32 fl oz"
     ],
     [
-     "ALDI Seasoned Beef Chuck Roast",
-     "$6.99/lb",
-     "about 2.4-2.75 lb"
-    ],
-    [
-     "Boneless Half Butt Pork Roast",
-     "$3.99/lb",
-     "about 4.5 lb"
-    ],
-    [
-     "Kirkwood Whole Duck",
-     "$3.69/lb",
-     "about 5.25 lb"
-    ],
-    [
-     "Friendly Farms Lactose Free Milk",
-     "$2.89",
+     "Friendly Farms Original Oatmilk",
+     "$3.49",
      "64 fl oz"
     ],
     [
-     "Puraqua Sparkling Mineral Water, 6 pack",
-     "$4.69",
-     ""
+     "Fresh Norwegian Salmon Portion",
+     "$11.29/lb",
+     "about 1 lb"
     ],
     [
-     "L'oven Fresh Keto Friendly Bread",
-     "$4.49",
-     "14 oz"
+     "Never Any! Lamb Loin Chops",
+     "$10.99/lb",
+     "about 1 lb"
     ],
     [
-     "Puraqua Sparkling Flavored Water",
-     "$0.59",
-     "17 fl oz"
+     "Never Any! Family Pack Chicken Breasts",
+     "$3.69/lb",
+     "about 2 lb"
     ],
     [
-     "73/27 Ground Beef Chub",
-     "$13.95",
-     ""
+     "USDA Choice Seasoned Chuck Roast",
+     "$6.99/lb",
+     "about 2.4 lb"
     ],
     [
-     "One Fine Chicken Boneless Skinless Chicken Thighs, family pack",
-     "$2.29",
-     ""
-    ],
-    [
-     "Buffalo Party Pack Chicken Wings",
-     "$4.99",
-     "40 oz"
-    ],
-    [
-     "ALDI Melting Wafers",
-     "$3.99",
-     "10 oz"
-    ],
-    [
-     "Crisco Shortening Sticks, 3 count",
-     "$6.52",
-     "20 oz"
-    ],
-    [
-     "Simply Nature Organic Whole Bean Coffee",
-     "$7.99",
+     "Fremont Fish Market Toss & Serve Shrimp",
+     "$6.99",
      "12 oz"
     ],
     [
-     "Simply Nature Organic Whole Chicken",
-     "$2.79/lb",
-     "about 5.2 lb"
+     "Reggano Oven Ready Lasagna Noodles",
+     "$1.55",
+     "12 oz"
     ],
     [
-     "Grass Fed Stew Meat",
-     "$7.49/lb",
-     "about 1.5 lb"
+     "Priano Pasta Sauces",
+     "$2.19",
+     "24 oz"
     ],
     [
-     "Slow Cooker Beef Roast with Vegetables",
-     "$4.49/lb",
-     "about 2.75 lb"
+     "Friendly Farms Ricotta",
+     "$2.49",
+     "15 oz"
     ],
     [
-     "Fresh Spaghetti Squash",
-     "$0.89/lb",
-     "about 3 lb"
+     "Happy Farms Shredded Mozzarella",
+     "$3.29",
+     "16 oz"
     ],
     [
-     "Butternut Squash",
-     "$0.89/lb",
-     "about 2.75 lb"
+     "Specially Selected Margherita Pinsa Flatbread",
+     "$5.99",
+     "12.3 oz"
     ],
     [
-     "Choceur European Chocolate Collection",
-     "$6.49",
-     "14.1 oz"
+     "Specially Selected Brioche Rolls",
+     "$4.19",
+     "12 pk"
     ],
     [
-     "ALDI Sugar Cookie Mix",
-     "$1.79",
-     "16.75 oz"
+     "Simply Nature Organic Frozen Spinach or Broccoli",
+     "$1.95",
+     "10–16 oz"
     ],
     [
-     "Moser Roth Belgian Seashells",
-     "$4.49",
-     "8.8 oz"
+     "Savoritz Artisan Crisps",
+     "$4.29",
+     "5.3 oz"
     ],
     [
-     "USDA Family Pack Boneless Skinless Chicken Thighs",
-     "$2.99/lb",
-     "about 2.75 lb"
+     "Specially Selected Imported Swiss Assortment",
+     "price not online",
+     ""
     ],
     [
-     "Freshire Farms Zucchini",
-     "$1.19/lb",
-     "about 1.5 lb"
+     "Specially Selected Award Winning Cheese Assortment",
+     "price not online",
+     ""
     ],
     [
-     "Choceur Milk Chocolate Coins",
+     "Specially Selected Mascarpone Strudel",
+     "$4.29",
+     "21.2 oz"
+    ],
+    [
+     "Specially Selected Mini Cream Puffs",
+     "$4.69",
+     "17.6 oz"
+    ],
+    [
+     "Specially Selected Mini Eclairs",
+     "$4.69",
+     "15 oz"
+    ],
+    [
+     "Specially Selected Apple Blossoms",
+     "$3.49",
+     "8 oz"
+    ],
+    [
+     "Specially Selected Mousse Desserts, 2 pk",
+     "$3.99",
+     "4.2 oz"
+    ],
+    [
+     "Friendly Farms Whipped Dairy Topping",
+     "$2.39",
+     "13 oz"
+    ],
+    [
+     "Specially Selected Aged Cheese Assortment",
+     "price not online",
+     ""
+    ],
+    [
+     "Specially Selected Manuka Honey",
+     "price not online",
+     ""
+    ],
+    [
+     "Appleton Farms Sliced Italian Dry Salami",
+     "$8.49",
+     "16 oz"
+    ],
+    [
+     "Savoritz 6 Cracker Assortment",
+     "$3.79",
+     "13.1 oz"
+    ],
+    [
+     "Tuscan Garden Spanish Manzanilla Olives",
+     "price not online",
+     "10 oz"
+    ],
+    [
+     "Specially Selected Cocktail Salami",
+     "$2.99",
+     "3.5 oz"
+    ],
+    [
+     "Emporium Selection Aged Reserve White Cheddar",
+     "$2.69",
+     "10 oz"
+    ],
+    [
+     "Priano Italian Dry Cured Meat",
+     "$3.19",
+     "3 oz"
+    ],
+    [
+     "Priano Mini Italian Tray",
+     "price not online",
+     ""
+    ],
+    [
+     "Appleton Farms Prosciutto",
+     "$3.59",
+     "4 oz"
+    ],
+    [
+     "Happy Farms / Emporium Selection Cheese Tray",
+     "$3.99",
+     "13.7–16 oz"
+    ],
+    [
+     "Emporium Selection Artisan Cheese Assortment",
+     "price not online",
+     ""
+    ],
+    [
+     "Savoritz Entertainment Crackers",
+     "price not online",
+     ""
+    ],
+    [
+     "Savoritz Flatbread Crackers",
      "$1.99",
-     "5.29 oz"
+     "5 oz"
+    ],
+    [
+     "Savoritz Avocado Oil Crackers",
+     "$2.99",
+     "5 oz"
+    ],
+    [
+     "Savoritz Sourdough Pita Crackers",
+     "$2.49",
+     "5 oz"
+    ],
+    [
+     "Savoritz Thin Wheat Crackers",
+     "$2.99",
+     "8.5 oz"
+    ],
+    [
+     "Savoritz Round Crackers",
+     "$2.19",
+     "13 oz"
+    ],
+    [
+     "Park Street Deli Specialty Dip",
+     "price not online",
+     "14 oz"
+    ],
+    [
+     "Great Gherkins Kosher Baby Dill Pickles",
+     "$1.99",
+     "16 fl oz"
+    ],
+    [
+     "Simply Nature Organic Cashews",
+     "$7.49",
+     "14 oz"
+    ],
+    [
+     "Southern Grove Deluxe Mixed Nuts",
+     "$12.99",
+     "30 oz"
+    ],
+    [
+     "Choceur Chocolate Almonds Mix",
+     "price not online",
+     ""
+    ],
+    [
+     "Specially Selected Acacia Honey with Honeycomb",
+     "$6.69",
+     "12 oz"
+    ],
+    [
+     "Simply Nature Chocolate Covered Freeze Dried Fruit",
+     "$3.99",
+     "4 oz"
+    ],
+    [
+     "Southern Grove Dried Mediterranean Apricots",
+     "$3.79",
+     "6 oz"
     ]
    ]
   },
