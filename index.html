@@ -4,7 +4,7 @@
 .nudge{border-radius:24px;padding:18px;color:#fff;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}.nudge .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.85}.nudge h2{margin:0;font-size:21px;color:#fff;line-height:1.2}.nudge .row2 .btn{min-width:0}.nudge .btn.w{background:#fff;color:var(--accent)}.nudge .btn.o{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55)}
 .tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles3 button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;cursor:pointer;color:var(--ink);font:inherit;min-height:60px}.tiles3 small{font-size:12px;color:var(--muted)}.tiles3 b{font-size:15px}.tiles3 .warn{background:var(--warm-soft)}.tiles3 .badt{background:var(--bad-bg)}
 .addbar{display:flex;gap:8px;background:var(--card);border-radius:18px;padding:8px;box-shadow:var(--shadow);margin:0}.addbar input{flex:1;min-width:0;border:0;background:transparent;font:inherit;font-size:17px;padding:8px;color:var(--ink)}.addbar .mic{width:48px;min-height:46px;border-radius:14px;border:0;background:var(--soft);color:var(--accent);display:flex;align-items:center;justify-content:center;cursor:pointer}.addbar .mic.on{background:var(--warm);color:#fff}.addbar .go{border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:0 16px;cursor:pointer;font-size:16px}
-.welcome{display:flex;flex-direction:column;gap:18px;padding-top:12px}.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wgrid button{position:relative;min-height:156px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:16px 14px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;cursor:pointer;font:inherit;box-shadow:var(--shadow)}.wgrid button svg{width:30px;height:30px;margin-bottom:auto}.wgrid b{font-family:var(--f-display);font-size:19px}.wgrid span{font-size:14px;opacity:.8;line-height:1.3}.wgrid .fast{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.wgrid .fast i{position:absolute;top:10px;right:10px;background:var(--warm);color:#fff;font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:3px 8px}
+.welcome{display:flex;flex-direction:column;gap:18px;padding-top:12px}.wgrid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}.wgrid button{position:relative;min-height:156px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:16px 14px;text-align:left;display:flex;flex-direction:column;justify-content:flex-end;gap:6px;cursor:pointer;font:inherit;box-shadow:var(--shadow)}.wgrid button svg{width:30px;height:30px;margin-bottom:auto}.wgrid b{font-family:var(--f-display);font-size:19px}.wgrid span{font-size:14px;opacity:.8;line-height:1.3}.wgrid .fast{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}.wgrid .here{position:absolute;top:10px;right:10px;background:var(--warm);color:#fff;font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:3px 8px}.wgrid .fast i{position:absolute;top:10px;right:10px;background:var(--warm);color:#fff;font-style:normal;font-size:12px;font-weight:700;border-radius:99px;padding:3px 8px}
 .pcb{border:0;border-radius:99px;font-size:12px;font-weight:700;padding:4px 9px;cursor:pointer;white-space:nowrap}.pcb.low{background:var(--soft);color:var(--accent)}.pcb.ok{background:var(--unk-bg);color:var(--unk)}.pcb.est{background:var(--warm-soft);color:var(--warm)}
 .fab{position:fixed;right:max(16px,calc(50% - 264px));bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom,0px));z-index:7;width:56px;height:56px;border-radius:50%;border:0;background:var(--warm);color:#fff;box-shadow:0 6px 18px rgba(0,0,0,.25);display:flex;align-items:center;justify-content:center;cursor:pointer}.fab[hidden]{display:none}.fab svg{width:26px;height:26px}
 .bub{max-width:85%;padding:10px 12px;border-radius:14px;font-size:15px;line-height:1.4}.bub.me{align-self:flex-end;background:var(--accent);color:var(--accent-ink)}.bub.ai{align-self:flex-start;background:var(--bg)}
@@ -1079,19 +1079,23 @@ function obFresh(){ return {step:0,adults:1,kids:0,lunch:0,budget:150,alg:[],alg
 let OB=obFresh();
 function obChips(list,key){ return list.length?`<div class="chips">${list.map((w,i)=>`<button data-obrm="${key}" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''; }
 function obStepper(key,label,sub,min,max,val){ return `<div class="ctl"><div class="lbl">${label}${sub?`<small>${sub}</small>`:''}</div><div class="stepper"><button data-obn="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Fewer ${label.toLowerCase()}">−</button><output>${val}</output><button data-obn="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`; }
+function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&&((k==='plan'&&st==='plan')||(k==='shop'&&st==='shop')||(k==='rec'&&(st==='receipt'||st==='close')))?'<i class="here">You\u2019re here</i>':'';
+  return `<div class="welcome"><div><p class="sub" style="color:var(--accent);font-weight:700">${onb?'Welcome back':'Tablenomics'}</p><h1>Where are you this week?</h1><p class="small" style="margin:6px 0 0">Pick one. You can change it anytime.</p></div>
+    <div class="wgrid">
+      <button data-welcome="setup">${SVG.home}<b>${onb?'My setup':'Getting started'}</b><span>${onb?'Household, budget, stores and pantry':'Set up your household and stores'}</span></button>
+      <button data-welcome="plan">${here('plan')}${SVG.cal}<b>Planning</b><span>Meals and a list for this week</span></button>
+      <button data-welcome="shop">${here('shop')}${SVG.cart}<b>Shopping</b><span>I have a list and I\u2019m buying soon</span></button>
+      <button data-welcome="rec" class="fast">${here('rec')||'<i>Fastest start</i>'}${SVG.rec}<b>Just shopped</b><span>Review my receipt and savings</span></button>
+    </div>
+    ${onb?'<button class="btn pri" data-welcome="resume">Continue where I left off</button>':''}
+    <p class="small" style="text-align:center;margin:0">Ad · Plan · Shop · Receipt · Close</p>
+    <p class="small" style="text-align:center;margin:0">Your answers stay on this phone.</p></div>`; }
+let WELCOME_DONE=false;
 function vSetup(){
   const s=OB.step, prog=`<div class="prog" aria-hidden="true">${Array.from({length:OB_STEPS+1},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
   const nav=(next,label)=>`<div class="nav2">${s?'<button class="btn sec" data-obgo="-1">Back</button>':''}<button class="btn pri" data-obgo="1"${next===false?' disabled style="opacity:.5"':''}>${label||'Next'}</button></div>`;
   let body='';
-  if(s===0) return `<div class="welcome"><div><p class="sub" style="color:var(--accent);font-weight:700">Tablenomics</p><h1>Where are you this week?</h1><p class="small" style="margin:6px 0 0">Pick one. You can change it anytime.</p></div>
-    <div class="wgrid">
-      <button data-welcome="setup">${SVG.home}<b>Getting started</b><span>Set up your household and stores</span></button>
-      <button data-welcome="plan">${SVG.cal}<b>Planning</b><span>Meals and a list for this week</span></button>
-      <button data-welcome="shop">${SVG.cart}<b>Shopping</b><span>I have a list and I’m buying soon</span></button>
-      <button data-welcome="rec" class="fast"><i>Fastest start</i>${SVG.rec}<b>Just shopped</b><span>Review my receipt and savings</span></button>
-    </div>
-    <p class="small" style="text-align:center;margin:0">Ad · Plan · Shop · Receipt · Close</p>
-    <p class="small" style="text-align:center;margin:0">Your answers stay on this phone.</p></div>`;
+  if(s===0) return vWelcome();
   if(s===1) body=`<div><p class="step">Question 1 of ${OB_STEPS}</p><h1>Who's eating dinner?</h1></div>
     <section class="card">${obStepper('adults','Adults','',1,8,OB.adults)}${obStepper('kids','Kids and teens','They get full portions for growing',0,8,OB.kids)}
     ${obStepper('lunch','Adults who pack lunch','We cook extra on weeknights for leftovers',0,OB.adults,OB.lunch)}</section>${nav()}`;
@@ -1142,12 +1146,12 @@ function finishSetup(){
   for(let i=0;i<OB.kids;i++) mem.push({...base,id:id++,name:'Kid '+(i+1),age:'teen',lunch:false});
   mem[0].allergies=[...OB.alg]; mem[0].allergyOther=[...OB.algOther]; mem[0].conds=[...OB.conds];
   Object.assign(S,{members:mem,budget:OB.budget,avoid:[...OB.avoid],stores:[...OB.stores],mode:OB.mode,otherStore:OB.otherStore.trim(),zip:OB.zip,split:null,done:{},onboarded:true});
-  applyMode(); TAB='plan'; S.loop={wk:weekKey(),step:'plan'}; window.scrollTo(0,0); render(); toast('Here\u2019s your plan for the week');
+  applyMode(); TAB='plan'; WELCOME_DONE=true; S.loop={wk:weekKey(),step:'plan'}; window.scrollTo(0,0); render(); toast('Here\u2019s your plan for the week');
 }
 function obRedraw(){ render(); window.scrollTo(0,0); }
 document.addEventListener('click',e=>{
   if(S.onboarded) return; const t=e.target.closest('button,a'); if(!t) return; const d=t.dataset;
-  if(d.welcome){ if(d.welcome==='setup'){ OB.step=1; obRedraw(); return; }
+  if(d.welcome){ WELCOME_DONE=true; if(d.welcome==='setup'){ OB.step=1; obRedraw(); return; }
     finishSetup(); setLoop(d.welcome==='rec'?'receipt':d.welcome); render(); toast('Using a starter household. Adjust it anytime in Me.'); if(d.welcome==='rec') openReceipt(); return; }
   if(d.obgo){ OB.step=Math.max(0,Math.min(OB_STEPS+1,OB.step+(+d.obgo))); obRedraw(); return; }
   if(d.obskip){ S.onboarded=true; render(); return; }
@@ -1677,6 +1681,7 @@ function render(){
   document.querySelector('nav.tabs').hidden=!S.onboarded; $('fab').hidden=!S.onboarded;
   $('wkChip').hidden=!S.onboarded;
   if(!S.onboarded){ $('view').innerHTML=`<div class="view">${vSetup()}</div>`; return; }
+  if(!WELCOME_DONE){ document.querySelector('nav.tabs').hidden=true; $('fab').hidden=true; $('wkChip').hidden=true; $('view').innerHTML=`<div class="view">${vWelcome()}</div>`; return; }
   $('wkChip').textContent=`${fmt(dayDate(0))} – ${fmt(dayDate(6))}`;
   const x=snapshot();
   const left=x.rows.length-x.inCart; const b=$('shopBadge'); b.hidden=!left; b.textContent=left;
@@ -1829,6 +1834,10 @@ function startMic(btn,target){ const SR=window.SpeechRecognition||window.webkitS
 function copyList(){ const txt='Shopping list\n'+snapshot().rows.map(r=>`- ${r.extra&&r.p.noPrice?r.p.name:short(r.p.name)} (${r.qty})`).join('\n'); try{ navigator.clipboard.writeText(txt).catch(()=>{}); }catch(e){} }
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,a'); if(!t||!S.onboarded) return; const d=t.dataset;
+  if(d.welcome){ WELCOME_DONE=true; const w=d.welcome; window.scrollTo(0,0);
+    if(w==='resume'){ render(); return; }
+    if(w==='setup'){ ME_SET_OPEN=true; go('me'); setTimeout(()=>{ const m=$('meSettings'); m&&m.scrollIntoView({block:'start'}); },60); return; }
+    setLoop(w==='rec'?'receipt':w); TAB='plan'; render(); if(w==='rec') openReceipt(); return; }
   if(d.loop){ setLoop(d.loop); render(); return; }
   if(d.pickup){ copyList(); setLoop('receipt'); render(); toast('List copied. Paste it at '+STORES[S.store].name+' and pick a pickup time.'); return; }
   if(d.instore){ setLoop('shop'); const c=$('listCard'); c&&c.scrollIntoView({behavior:'smooth',block:'start'}); toast('Check items off as they go in your cart'); return; }
