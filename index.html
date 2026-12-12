@@ -1736,7 +1736,7 @@ function dietFlags(x){ return x.rows.filter(r=>!r.extra&&!r.p.noPrice&&judge(r.p
 function vLoop(x){
   const st=loopStep(), cur=LIDX[st], exp=expSave(x), ver=S.verified[weekKey()]||0, closed=st==='close'||st==='done';
   const steps=LOOP.map(([k,l],n)=>`<button class="${n<cur?'done':n===cur?'now':''}" data-loop="${n<2?'plan':k}"${n===cur?' aria-current="step"':''}><span class="dot">${n<cur?'✓':n+1}</span>${l}</button>`).join('');
-  const nb={plan:['#24466f','Step 2 of 5 · Build your list','Add what you need, then approve your list',`<button class="btn w" data-approve="1">Approve list</button><button class="btn o" data-go="meals">Meals</button>`],
+  const nb={plan:['#24466f','Step 2 of 5 · Build your list','Add what you need, then approve your list',`<button class="btn o" data-go="meals">Meals</button><button class="btn w" data-approve="1">Approve list</button>`],
     shop:['var(--accent)','Step 3 of 5 · Send to store','Send your list to '+STORES[S.store].name+' for final prices',`<button class="btn w" data-send="1">Send to ${STORES[S.store].name}</button><button class="btn o" data-instore="1">Shop in store</button>`],
     receipt:['var(--warm)','Step 4 of 5 · Receipt','Shopped? Load your receipt for review',`<button class="btn w" data-rec="open" style="color:var(--warm)">Load receipt</button>`],
     close:['var(--accent)','Step 5 of 5 · Close the week','Move your verified savings',`<button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button>`],
