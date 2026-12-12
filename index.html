@@ -11,6 +11,11 @@
 .ushelf{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.ucard{min-width:150px;background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}.ucard .row2 .btn{min-height:40px;font-size:13px;min-width:0;padding:4px}
 .vault{background:var(--accent);color:var(--accent-ink);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}.vault .big2{font-family:var(--f-display);font-size:32px;font-weight:800}.vault .vb{height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}.vault .vb i{display:block;height:100%;background:var(--accent-ink)}.vault .seg button[aria-pressed="true"]{background:var(--accent-ink);color:var(--accent)}
 .demo{font-size:12px;color:var(--muted);text-align:center}
+.pick{display:flex;flex-direction:column;gap:4px;text-align:left;background:var(--card);border:2px solid var(--line);border-radius:18px;padding:14px 16px;width:100%;cursor:pointer;font:inherit;color:var(--ink)}
+.pick[aria-pressed=true]{border-color:var(--accent);background:var(--soft)}
+.pick .t{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+.pick .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:20px;font-weight:700}
+.stepk{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
 .disc{font-size:13px;color:var(--muted);margin:0;line-height:1.4}
 .audit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}.audit3>div{border-radius:14px;padding:10px 4px;background:var(--soft)}.audit3 b{display:block;font-family:var(--f-display);font-size:20px}
 </style></head><body>
@@ -882,7 +887,7 @@ function insights(rows,total){
   const st=STORES[S.store], sums=storeSummaries(), cur=sums.find(x=>x.k===S.store);
   const others=sums.filter(x=>x.k!==S.store).map(x=>`${STORES[x.k].name} ${money(x.total)} (about ${x.mins} min)`).join(', ');
   const modeWhy={price:'You chose <b>Lowest price</b>, so we compared every store and picked the cheapest total.',
-                 time:'You chose <b>Quickest trip</b>, so we picked the closest store and kept it to one stop.',
+                 time:'You chose <b>Closest store</b>, so we picked the closest store and kept it to one stop.',
                  both:`You chose <b>Best of both</b>, so we picked the cheapest store within ${S.maxMin} minutes.`,
                  custom:'You picked this store yourself, so we planned around it.'}[S.mode];
   const used=[...new Set(S.plan.filter(Boolean))];
@@ -1080,16 +1085,16 @@ function obFresh(){ return {step:0,adults:1,kids:0,lunch:0,budget:150,alg:[],alg
 let OB=obFresh();
 function obChips(list,key){ return list.length?`<div class="chips">${list.map((w,i)=>`<button data-obrm="${key}" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''; }
 function obStepper(key,label,sub,min,max,val){ return `<div class="ctl"><div class="lbl">${label}${sub?`<small>${sub}</small>`:''}</div><div class="stepper"><button data-obn="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Fewer ${label.toLowerCase()}">−</button><output>${val}</output><button data-obn="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`; }
-function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&&((k==='plan'&&st==='plan')||(k==='shop'&&st==='shop')||(k==='rec'&&(st==='receipt'||st==='close')))?'<i class="here">You\u2019re here</i>':'';
+function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&&((k==='plan'&&['start','meals','sales'].includes(st))||(k==='shop'&&st==='list')||(k==='rec'&&(st==='receipt'||st==='close')))?'<i class="here">You\u2019re here</i>':'';
   return `<div class="welcome"><div><p class="sub" style="color:var(--accent);font-weight:700">${onb?'Welcome back':'Tablenomics'}</p><h1>Where are you this week?</h1><p class="small" style="margin:6px 0 0">Pick one. You can change it anytime.</p></div>
     <div class="wgrid">
       <button data-welcome="setup">${SVG.home}<b>${onb?'My setup':'Getting started'}</b><span>${onb?'Household, budget, stores and pantry':'Set up your household and stores'}</span></button>
       <button data-welcome="plan">${here('plan')}${SVG.cal}<b>Building my list</b><span>This week\u2019s dinners and what we need</span></button>
-      <button data-welcome="shop">${here('shop')}${SVG.cart}<b>Ready to buy</b><span>Send my list to the store, or shop in person</span></button>
+      <button data-welcome="shop">${here('shop')}${SVG.cart}<b>Ready to buy</b><span>Send my list to the store, or take it with me</span></button>
       <button data-welcome="rec" class="fast">${here('rec')||'<i>Fastest start</i>'}${SVG.rec}<b>Just shopped</b><span>Review my receipt and savings</span></button>
     </div>
     ${onb?'<button class="btn pri" data-welcome="resume">Continue where I left off</button>':''}
-    <p class="small" style="text-align:center;margin:0">Deals · List · Send · Receipt · Close</p>
+    <p class="small" style="text-align:center;margin:0">Meals · Sales · List · Receipt · Close</p>
     <p class="small" style="text-align:center;margin:0">Your answers stay on this phone.</p></div>`; }
 let WELCOME_DONE=false;
 function vSetup(){
@@ -1125,7 +1130,7 @@ function vSetup(){
     <label class="lbl" for="obOther" style="margin-top:6px">Somewhere else?<small>We're choosing which store to add next</small></label>
     <input id="obOther" value="${esc(OB.otherStore)}" placeholder="Like Market Basket or Walmart" style="font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)">
     <div class="lbl" style="margin-top:8px">What matters most?</div>
-    <div class="opts">${[['price','Lowest price','We compare your stores and pick the cheapest'],['time','Quickest trip','The closest store, one stop'],['both','Best of both','The cheapest store that\'s nearby']].map(([k,l,h])=>`<button class="tog big" data-obmode="${k}" aria-pressed="${OB.mode===k}">${l}<small>${h}</small></button>`).join('')}</div>
+    <div class="opts">${[['price','Lowest price','We compare your stores and pick the cheapest'],['time','Closest store','The nearest store, one order or stop'],['both','Best of both','The cheapest store that\'s nearby']].map(([k,l,h])=>`<button class="tog big" data-obmode="${k}" aria-pressed="${OB.mode===k}">${l}<small>${h}</small></button>`).join('')}</div>
     ${OB.stores.length?'':'<p class="small" style="margin:0;color:var(--bad)">Pick at least one store.</p>'}</section>${nav(!!OB.stores.length)}`;
   if(s===6){ const n=OB.adults+OB.kids;
     body=`<div><p class="sub">All set</p><h1>Your week is ready</h1></div>
@@ -1524,6 +1529,9 @@ function vWeek(){
 }
 
 /* ---------- Shop ---------- */
+function shopItems(x){ let last=null;
+  return x.rows.map(r=>{ const id=r.p.id, done=!!S.done[id]; const g=r.p.bj?BJ.full:r.extra?ALEXA_CAT:S.split?STORES[r.store].name:r.p.cat; const head=g!==last?`<div class="grp">${g}</div>`:''; last=g;
+    return head+`<div class="item${done?' done':''}"><input type="checkbox" id="c-${id}" data-done="${id}" ${done?'checked':''} aria-label="${esc(r.p.name)} is in my cart"><label for="c-${id}"><div class="nm">${short(r.p.name)}</div><div class="q">Buy ${r.qty} · ${r.p.noPrice?'price not loaded':money(r.cost)}${r.p.est?'<span class="est">est.</span>':''}${r.p.deal?' · sale '+r.p.deal:''}${r.extra?`<span class="atag">${r.p.src2==='mine'?'My items':r.p.src2==='bj'?'Bulk':'Alexa'}</span>`:''}${r.yours?'<span class="yb">Your brand</span>':''}</div>${r.extra&&!r.p.noPrice&&!r.p.bj?`<div class="q">You asked for ${esc(r.p.alexa)}</div>`:''}${allergyNote(r.p)}</label><span class="acts">${pcBtn(r)}<a href="${r.p.bj?BJ.find(r.p.name.replace(/,.*$/,'')):findUrl(r.p,r.store)}" target="_blank" rel="noopener">Find</a>${r.extra?`<button class="xrm" data-xrm="${id}" aria-label="Remove ${esc(r.p.alexa)}">✕</button>`:''}</span></div>`; }).join(''); }
 function vShop(x){
   const cur=x.cur, sums=x.sums, cheapest=[...sums].sort((a,b)=>a.total-b.total)[0], closest=[...sums].sort((a,b)=>a.mins-b.mins)[0];
   const why = S.mode==='price' ? 'Lowest total this week.' : S.mode==='time' ? 'Closest store, one stop.' : S.mode==='both' ? (cur.mins<=S.maxMin?`Lowest total within ${S.maxMin} minutes.`:'Nothing is that close, so this is the closest store.') : 'You picked this store.';
@@ -1533,8 +1541,7 @@ function vShop(x){
     : (sp.other && sp.save>=5) ? `<div class="split"><div><b>Worth a second stop?</b> ${(n=>n+(n===1?' item':' items'))(sp.rows.filter(r=>r.store===sp.other).length)} at ${STORES[sp.other].name} saves another ${money(sp.save)}.</div><div class="row2"><button class="btn pri" data-split="${sp.other}">Split my list</button><button class="btn sec" data-split="">Keep one store</button></div></div>` : '';
   let last=null;
   const unpriced=x.rows.filter(r=>r.p.noPrice).length;
-  const items=x.rows.map(r=>{ const id=r.p.id, done=!!S.done[id]; const g=r.p.bj?BJ.full:r.extra?ALEXA_CAT:S.split?STORES[r.store].name:r.p.cat; const head=g!==last?`<div class="grp">${g}</div>`:''; last=g;
-    return head+`<div class="item${done?' done':''}"><input type="checkbox" id="c-${id}" data-done="${id}" ${done?'checked':''} aria-label="${esc(r.p.name)} is in my cart"><label for="c-${id}"><div class="nm">${short(r.p.name)}</div><div class="q">Buy ${r.qty} · ${r.p.noPrice?'price not loaded':money(r.cost)}${r.p.est?'<span class="est">est.</span>':''}${r.p.deal?' · sale '+r.p.deal:''}${r.extra?`<span class="atag">${r.p.src2==='mine'?'My items':r.p.src2==='bj'?'Bulk':'Alexa'}</span>`:''}${r.yours?'<span class="yb">Your brand</span>':''}</div>${r.extra&&!r.p.noPrice&&!r.p.bj?`<div class="q">You asked for ${esc(r.p.alexa)}</div>`:''}${allergyNote(r.p)}</label><span class="acts">${pcBtn(r)}<a href="${r.p.bj?BJ.find(r.p.name.replace(/,.*$/,'')):findUrl(r.p,r.store)}" target="_blank" rel="noopener">Find</a>${r.extra?`<button class="xrm" data-xrm="${id}" aria-label="Remove ${esc(r.p.alexa)}">✕</button>`:''}</span></div>`; }).join('');
+  const items=shopItems(x);
   const chip=(v,p)=>S.avoid.some(w=>pat(w).test(p.name))?'<span class="chip bad">You avoid this</span>':v==='pass'||v==='flag'?'<span class="chip good">Good choice</span>':v==='fail'?'<span class="chip bad">Skip</span>':'<span class="chip unk">Not checked</span>';
   const dealItems=S.store==='ss'?P.filter(p=>p.src!=='staple'):Object.keys(OV[S.store]).map(id=>itemAt(S.store,id));
   return `${areaNote()}<div><p class="sub">What matters most this week?</p><h1>Shop</h1></div>
@@ -1551,7 +1558,7 @@ function vShop(x){
   <h2 style="margin:6px 0 -4px">Where to buy</h2>
   <div class="seg" role="group" aria-label="Shopping priority">
     <button data-mode="price" aria-pressed="${S.mode==='price'}">Lowest price</button>
-    <button data-mode="time" aria-pressed="${S.mode==='time'}">Quickest trip</button>
+    <button data-mode="time" aria-pressed="${S.mode==='time'}">Closest store</button>
     <button data-mode="both" aria-pressed="${S.mode==='both'}">Best of both</button></div>
   <section class="card reco"><div class="eyebrow">${S.mode==='custom'?'Your store':'Our pick'}</div>
     <div class="big">${STORES[S.store].name} · ${money(x.total)}</div>
@@ -1705,8 +1712,9 @@ function go(tab){ tab=TAB_ALIAS[tab]||tab; if(tab==='me'&&TAB!=='me') TIP_SHOWN=
 window.addEventListener('hashchange',()=>{ let t=location.hash.slice(1); t=TAB_ALIAS[t]||t; if(TABS.includes(t)&&t!==TAB){ TAB=t; render(); } });
 
 /* ================= Redesign (Dec 2026): weekly loop, welcome, Plan / Meals / Pantry / Me ================= */
-const LOOP=[['ad','Deals'],['plan','List'],['shop','Send'],['receipt','Receipt'],['close','Close']];
-const LIDX={plan:1,shop:2,receipt:3,close:4,done:5};
+const LOOP=[['meals','Meals'],['sales','Sales'],['list','List'],['receipt','Receipt'],['close','Close']];
+const LIDX={start:0,meals:0,sales:1,list:2,receipt:3,close:4,done:5};
+const MODE_LAB={price:'Lowest price',time:'Closest store',both:'Best of both',custom:'Your store'};
 const SVG={
  mic:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
  cam:'<svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
@@ -1725,7 +1733,7 @@ if(!S.verified||typeof S.verified!=='object') S.verified={};
 if(!S.waste||typeof S.waste!=='object') S.waste={};
 if(!Array.isArray(S.useFirst)) S.useFirst=[{id:'u1',name:'Spinach',days:2,cost:2.99},{id:'u2',name:'Leftover rice',days:1,cost:0.8},{id:'u3',name:'Greek yogurt',days:3,cost:1.29},{id:'u4',name:'Bananas',days:2,cost:1.1}];
 let SAVP='week', REC={stage:'pick',n:0,total:'',res:null}, CHAT=null, MIC=null;
-function loopStep(){ if(!S.loop||S.loop.wk!==weekKey()) S.loop={wk:weekKey(),step:'plan'}; return S.loop.step; }
+function loopStep(){ if(!S.loop||S.loop.wk!==weekKey()) S.loop={wk:weekKey(),step:'start'}; const old={plan:'start',shop:'list'}[S.loop.step]; if(old) S.loop.step=old; return S.loop.step; }
 function setLoop(st){ loopStep(); S.loop.step=st; }
 function pcInfo(p){ if(!p||p.noPrice) return null;
   if((p.src==='ad'||p.src==='coupon')&&p.reg&&p.reg>p.price){ const pct=(p.reg-p.price)/p.reg; return pct>=.2?['low','Good price']:['low','Sale']; }
@@ -1748,7 +1756,55 @@ function vLoop(x){
   <div class="loop" role="group" aria-label="This week's steps">${steps}</div>
   <section class="nudge" style="background:${nb[0]}"><div class="k">${nb[1]}</div><h2>${nb[2]}</h2><div class="row2">${nb[3]}</div></section>`;
 }
-function vPlan(x){ return `<div><p class="sub">Week of ${fmt(dayDate(0))}</p><h1>Your Weekly Plan</h1></div>${sameWeek?'':`<div class="banner">These prices are from the ${adRange()} sale. New deals arrive every Friday.</div>`}${vLoop(x)}`+vShop(x).replace(/<div><p class="sub">What matters most this week\?<\/p><h1>Shop<\/h1><\/div>/,'').replace('<section class="card"><div class="ctl"><h2>Shopping list</h2>','<section class="card" id="listCard"><div class="ctl"><h2>Shopping list</h2>'); }
+function budgetCard(x){ const st=loopStep(), exp=expSave(x), ver=S.verified[weekKey()]||0, closed=st==='close'||st==='done';
+  return `<section class="card"><div class="stat3"><div><small>Budget</small><b>$${S.budget}</b></div><div><small>Planned</small><b>$${Math.round(x.total)}</b></div><div><small>Savings target</small><b style="color:var(--accent)">$${S.saveTarget}</b></div></div>
+    <div class="bar"><i style="width:${Math.min(100,(closed?ver:exp)/S.saveTarget*100)}%"></i></div>
+    <div class="small" style="display:flex;justify-content:space-between"><span>${closed?money(ver)+' verified by receipt':money(exp)+' expected from sales and store'}</span><span>Target $${S.saveTarget}</span></div>${priceDisc()}</section>`; }
+function doneRow(txt,key){ return `<button class="tile" data-loop="${key}" style="padding:12px 16px"><div class="ic" style="background:var(--accent);color:var(--accent-ink)">${ICON.check}</div><div style="flex:1;min-width:0"><b>${txt}</b></div><span class="small" style="color:var(--accent);font-weight:700">Change</span></button>`; }
+function saleOpts(){ const sums=myStores().map(k=>{ const rows=list(k,S.plan); return {k,rows,total:rows.reduce((a,r)=>a+r.cost,0),mins:STORES[k].mins,deals:rows.filter(r=>r.p.deal).length}; });
+  return {sums,opts:['price','time','both'].map(m=>({m,w:pick(sums,m)}))}; }
+function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]||0, store=STORES[S.store].name, nD=S.plan.filter(Boolean).length;
+  const dots=LOOP.map(([k,l],n)=>`<button class="${n<cur?'done':n===cur?'now':''}" ${n<=cur?`data-loop="${k}"`:'disabled'}${n===cur?' aria-current="step"':''}><span class="dot">${n<cur?'✓':n+1}</span>${l}</button>`).join('');
+  const out=[`<div><p class="sub">Week of ${fmt(dayDate(0))}</p><h1>Your Weekly Plan</h1></div>`, sameWeek?'':`<div class="banner">These prices are from the ${adRange()} sale. New deals arrive every Friday.</div>`, budgetCard(x), `<div class="loop" role="group" aria-label="This week's steps">${dots}</div>`];
+  // 1 Meals
+  if(st==='start') out.push(`<section class="nudge" style="background:#24466f"><div class="k">This week</div><h2>Build this week's list?</h2><p style="margin:0;opacity:.92">We'll plan ${nD} dinners from your profile and usual meals, then check this week's sales.</p><div class="row2"><button class="btn w" data-loop="meals">Build my week</button></div></section>`);
+  else if(st==='meals') out.push(`<section class="card"><div class="stepk">Step 1 of 5 · Meals</div><h2 style="margin:0">Approve this week's dinners</h2><p class="small" style="margin:0">Swap any dinner you don't want.${(n=>n<nD?` Only ${n} dinners fit your food standards this week, so one repeats. Loosen a standard in Me for more choices.`:'')(R.filter(okHere).length)}</p>
+    <div class="week">${S.plan.map((p,i)=>`<div class="wrow" style="cursor:default"><span class="d">${DAYS[i]}<small>${fmt(dayDate(i))}</small></span><span class="t" style="flex:1">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}</span><button class="addbtn" data-swap="${i}">Swap</button></div>`).join('')}</div>
+    <div class="row2"><button class="btn sec" id="regen">${ICON.shuffle}New ideas</button><button class="btn pri" data-loop="sales">${ICON.check}Approve meals</button></div>${healthDisc()}</section>`);
+  else out.push(doneRow(`${nD} dinners approved`,'meals'));
+  // 2 Sales
+  if(cur>=1){ if(st==='sales'){ const o=saleOpts();
+      out.push(`<section class="card"><div class="stepk">Step 2 of 5 · Sales</div><h2 style="margin:0">Pick where to buy</h2><p class="small" style="margin:0">We checked this week's sales at ${o.sums.length} store${o.sums.length===1?'':'s'} for your dinners. Order online for pickup or delivery, or shop in person.</p>
+      ${o.opts.map(({m,w})=>`<button class="pick" data-pick="${m}" aria-pressed="${S.mode===m}"><span class="t">${MODE_LAB[m]}</span><span class="s"><span>${STORES[w.k].name}</span><span>${money(w.total)}</span></span><span class="small">${w.deals?w.deals+' on sale this week':'No sales on your items, regular prices'} · about ${w.mins} min away</span></button>`).join('')}
+      ${priceDisc()}</section>`); }
+    else out.push(doneRow(`${store} · ${money(x.total)} · ${MODE_LAB[S.mode]||'Your store'}`,'sales')); }
+  // 3 List
+  if(cur>=2){ if(st==='list'){ const df=dietFlags(x), sp=S.mode==='price'?splitPlan():{other:null,save:0};
+      const split=(S.split&&sp.other===S.split)?`<div class="split"><div><b>Two stores:</b> ${store} + ${STORES[S.split].name}, saving ${money(sp.save)}.</div><button class="btn sec" data-split="">Go back to one store</button></div>`:(sp.other&&sp.save>=5)?`<div class="split"><div><b>Worth a second store?</b> ${sp.rows.filter(r=>r.store===sp.other).length} items at ${STORES[sp.other].name} save another ${money(sp.save)}.</div><div class="row2"><button class="btn pri" data-split="${sp.other}">Split my list</button><button class="btn sec" data-split="">Keep one store</button></div></div>`:'';
+      out.push(`<section class="card" id="listCard"><div class="stepk">Step 3 of 5 · List</div><div class="ctl" style="margin:0"><h2 style="margin:0">Shopping list</h2><span class="small">${x.rows.length} items · ${money(x.total)}</span></div>
+      <p class="small" style="margin:0">Add anything else you need, then send it to ${store} or take it with you.</p>
+      <form class="addbar" id="planAdd"><input id="addTxt" placeholder="Add an item, like milk" aria-label="Add an item" autocomplete="off"><button type="button" class="mic" data-mic="1" aria-label="Say items to add">${SVG.mic}</button><button class="go">Add</button></form>
+      <details class="more mine"${MINE_SHOP?' open':''}><summary>My usual items${needCount()?` <span class="small">${needCount()} on your list</span>`:S.mine.length?` <span class="small">${S.mine.length} saved</span>`:''}</summary><div class="in">${S.mine.length?mineGroups('all'):'<p class="small">You haven\'t saved any items yet.</p>'}<button class="btn sec" data-go="pantry" style="width:100%;margin-top:10px">Manage my usual items</button></div></details>
+      ${df?`<div class="tile" style="cursor:default;background:var(--bad-bg)"><div class="ic" style="background:var(--card);color:var(--bad)">${SVG.warn}</div><div style="flex:1"><b>${df} item${df===1?'':'s'} don't fit your food standards</b><span>Swap or remove before you buy</span></div><button class="addbtn" data-go="me">Review</button></div>${healthDisc()}`:''}
+      ${split}
+      <div class="items">${shopItems(x)}</div>
+      ${priceDisc()}
+      <div class="row2"><button class="btn pri" data-send="1">Send to ${store}</button><button class="btn sec" data-shopdone="1">${ICON.check}Done shopping</button></div>
+      <p class="small" style="margin:0">Shopping in person? Check items off as they go in your cart, then tap Done shopping.</p></section>`); }
+    else out.push(doneRow(`List ready · ${x.rows.length} items at ${store}`,'list')); }
+  // 4 Receipt
+  if(cur>=3){ if(st==='receipt') out.push(`<section class="nudge" style="background:var(--warm)"><div class="k">Step 4 of 5 · Receipt</div><h2>Load your receipt to check prices and savings</h2><div class="row2"><button class="btn w" data-rec="open" style="color:var(--warm)">Load receipt</button></div></section>
+      <details class="more"><summary>No receipt? Log what you spent</summary><div class="in">${doneCard(x)}</div></details>`);
+    else out.push(doneRow(`Receipt checked · ${money(ver)} verified savings`,'receipt')); }
+  // 5 Close
+  if(st==='close') out.push(`<section class="nudge" style="background:var(--accent)"><div class="k">Step 5 of 5 · Close the week</div><h2>Move your verified savings</h2><div class="row2"><button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button></div></section>`);
+  if(st==='done') out.push(`<section class="nudge" style="background:#134d30"><div class="k">Week closed</div><h2>${money(ver)} moved to ${esc(S.goalName)}</h2><div class="row2"><button class="btn w" data-go="me">See your savings</button></div></section>`);
+  // More
+  out.push(`<details class="more"><summary>More: deals, stores and sale days</summary><div class="in" style="display:flex;flex-direction:column;gap:12px">
+    <button class="tile" data-why="timing"><div class="ic warm">${ICON.clock}</div><div><b>${timingHeadline()}</b><span>Sale days and today's tip</span></div><span class="chev">${ICON.chev}</span></button>
+    <button class="tile" data-why="plan"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>Store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>
+    ${vDeals()}</div></details>`);
+  return out.join('\n'); }
 function vMeals(x){ return vWeek(); }
 function vPantry(){ const ym=weekKey().slice(0,7), w=S.waste[ym]||0;
   const cards=S.useFirst.map(u=>`<div class="ucard"><span class="chip ${u.days<=1?'bad':'unk'}" style="align-self:flex-start">${u.days} day${u.days===1?'':'s'} left</span><b>${esc(u.name)}</b><div class="row2"><button class="btn sec" data-uplan="${u.id}">Plan it</button><button class="btn sec" data-utoss="${u.id}" style="color:var(--bad)">Tossed</button></div></div>`).join('');
@@ -1804,7 +1860,7 @@ function recRead(){ REC.stage='read'; REC.n=0; openSheet(recHtml()); const tick=
 /* ----- send list to store ----- */
 function listText(){ return 'Shopping list\n'+snapshot().rows.map(r=>`- ${r.extra&&r.p.noPrice?r.p.name:short(r.p.name)} (${r.qty})${r.p.bj?' @ '+BJ.name:S.split&&!r.extra?' @ '+STORES[r.store].name:''}`).join('\n'); }
 function sendSheet(){ const x=snapshot(), st=STORES[S.store], rows=x.rows.filter(r=>!S.done[r.p.id]);
-  return `<div class="small">Step 3 of 5</div><h2 id="sheetTitle" style="margin:0">Send to ${st.name}</h2>
+  return `<div class="small">Send your list</div><h2 id="sheetTitle" style="margin:0">Send to ${st.name}</h2>
     <div class="tile" style="cursor:default"><div class="ic">1</div><div><b>Your list is copied</b><span>${x.rows.length} items, ready to paste in ${st.name}'s search or notes</span></div></div>
     <div class="tile" style="cursor:default"><div class="ic">2</div><div style="flex:1"><b>Add each item to your cart</b><span>Tap Find: it opens that item on ${st.name}'s site</span></div></div>
     <div style="display:flex;flex-direction:column">${rows.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><b style="display:block;font-size:16px">${esc(short(r.p.name))}</b><span class="small">Buy ${r.qty}</span></div><a class="addbtn" style="text-decoration:none" href="${r.p.bj?BJ.find(r.p.name.replace(/,.*$/,'')):findUrl(r.p,r.store)}" target="_blank" rel="noopener">Find</a></div>`).join('')||'<p class="small">Everything is checked off.</p>'}</div>
@@ -1859,11 +1915,13 @@ document.addEventListener('click',e=>{
   if(d.welcome){ WELCOME_DONE=true; const w=d.welcome; window.scrollTo(0,0);
     if(w==='resume'){ render(); return; }
     if(w==='setup'){ ME_SET_OPEN=true; go('me'); setTimeout(()=>{ const m=$('meSettings'); m&&m.scrollIntoView({block:'start'}); },60); return; }
-    setLoop(w==='rec'?'receipt':w); TAB='plan'; render(); if(w==='rec') openReceipt(); return; }
+    setLoop(w==='rec'?'receipt':w==='shop'?'list':(['start','meals','sales'].includes(loopStep())?loopStep():'start')); TAB='plan'; render(); if(w==='rec') openReceipt(); return; }
   if(d.loop){ setLoop(d.loop); render(); return; }
   if(d.why){ const x=snapshot(); openSheet(`<h2 id="sheetTitle">${d.why==='timing'?'Sale days and tips':'Why this plan?'}</h2><div class="ins">${d.why==='timing'?insightsTiming()+insightsTip():insights(x.planRows,x.planTotal)}</div><button class="btn pri" id="closeSheet">Got it</button>`); return; }
+  if(d.pick){ const o=saleOpts(), w=o.opts.find(z=>z.m===d.pick).w; S.mode=d.pick; S.store=w.k; S.split=null; setLoop('list'); render(); setTimeout(()=>{ const c=$('listCard'); c&&c.scrollIntoView({behavior:'smooth',block:'start'}); },60); toast('Shopping list ready for '+STORES[w.k].name); return; }
+  if(d.shopdone){ setLoop('receipt'); window.scrollTo(0,0); render(); toast('Nice. Load your receipt when you can.'); return; }
   if(d.approve){ setLoop('shop'); window.scrollTo(0,0); render(); toast('Shopping list approved'); return; }
-  if(d.send){ try{ navigator.clipboard.writeText(listText()).catch(()=>{}); }catch(e){} if(loopStep()==='plan') setLoop('shop'); openSheet(sendSheet()); return; }
+  if(d.send){ try{ navigator.clipboard.writeText(listText()).catch(()=>{}); }catch(e){} openSheet(sendSheet()); return; }
   if(d.sent){ closeSheet(); setLoop('receipt'); window.scrollTo(0,0); render(); toast('Nice. Load your receipt after pickup.'); return; }
   if(d.pickup){ copyList(); setLoop('receipt'); render(); toast('List copied. Paste it at '+STORES[S.store].name+' and pick a pickup time.'); return; }
   if(d.instore){ setLoop('shop'); const c=$('listCard'); c&&c.scrollIntoView({behavior:'smooth',block:'start'}); toast('Check items off as they go in your cart'); return; }
@@ -1905,11 +1963,11 @@ document.addEventListener('click',e=>{
   if(d.recipe!==undefined){ openRecipe(+d.recipe); return; }
   if(t.id==='closeSheet'){ closeSheet(); return; }
   if(d.cook!==undefined){ const k=iso(+d.cook); if(S.cooked[k]) delete S.cooked[k]; else { S.cooked[k]=1; const n=cookedCount(); toast(n===1?'First home-cooked dinner this week!':`Nice! ${n} home-cooked dinners this week`); } render(); const b=document.querySelector(`[data-cook="${d.cook}"]`); b&&b.classList.add('pop'); return; }
-  if(d.swap!==undefined){ const pool=R.filter(okHere); if(!pool.length) return; const i=+d.swap; S.plan[i]=pool[(pool.indexOf(S.plan[i])+1)%pool.length]; render(); return; }
+  if(d.swap!==undefined){ const i=+d.swap, all=R.filter(okHere), used=S.plan.filter((p,k)=>p&&k!==i).map(p=>p.id), pool=all.filter(r=>!used.includes(r.id)||r===S.plan[i]); const src=pool.length>1?pool:all; if(!src.length) return; S.plan[i]=src[(src.indexOf(S.plan[i])+1)%src.length]; render(); return; }
   if(t.id==='regen'){ S.seed=Math.floor(Math.random()*9999)+1; buildPlan(); render(); toast('Here are some new dinners'); return; }
   if(d.mode){ S.mode=d.mode; applyMode(); render(); toast('Shopping at '+STORES[S.store].name); return; }
   if(d.store){ S.store=d.store; S.mode='custom'; S.split=null; buildPlan(); render(); toast('Shopping at '+STORES[S.store].name); return; }
-  if(d.shopped){ const bought=S.extra.filter(e=>S.done[e.id]); bought.forEach(e=>delete S.done[e.id]); S.extra=S.extra.filter(e=>!bought.includes(e)); const w=S.log[weekKey()]; w.shopped=true; setLoop('receipt'); const v=$('actual').value; if(v!=='') w.actual=+v; const sp=w.actual!=null?w.actual:w.planned; render(); toast(sp<=w.budget?`Logged! ${money(w.budget-sp)} under budget this week`:'Logged. A little over budget this week'); return; }
+  if(d.shopped){ const bought=S.extra.filter(e=>S.done[e.id]); bought.forEach(e=>delete S.done[e.id]); S.extra=S.extra.filter(e=>!bought.includes(e)); const w=S.log[weekKey()]; w.shopped=true; setLoop(loopStep()==='receipt'?'close':'receipt'); const v=$('actual').value; if(v!=='') w.actual=+v; const sp=w.actual!=null?w.actual:w.planned; render(); toast(sp<=w.budget?`Logged! ${money(w.budget-sp)} under budget this week`:'Logged. A little over budget this week'); return; }
   if(d.split!==undefined){ S.split=d.split||null; render(); return; }
   if(t.id==='copy'){ const txt='Shopping list\n'+snapshot().rows.map(r=>`- ${r.extra&&r.p.noPrice?r.p.name:short(r.p.name)} (${r.qty})${r.p.bj?' @ '+BJ.name:S.split&&!r.extra?' @ '+STORES[r.store].name:''}`).join('\n');
     navigator.clipboard.writeText(txt).then(()=>toast('List copied')).catch(()=>{ const ta=document.createElement('textarea'); ta.value=txt; document.body.appendChild(ta); ta.select(); try{document.execCommand('copy'); toast('List copied');}catch(err){toast('Select and copy the list by hand');} ta.remove(); }); return; }
