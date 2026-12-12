@@ -1284,10 +1284,13 @@ function checkinCard(){
   return ''; }
 
 /* Progress screen pieces */
+function spendGoal(){ const g=S.goal, last=S.spend[LAST_YM]?+S.spend[LAST_YM].g:null;
+  if(!g) return `<div class="tile" style="cursor:default;background:var(--soft);box-shadow:none;padding:10px 14px"><div style="flex:1"><b>No grocery goal yet</b><span>Pick a monthly number to aim for</span></div><button class="addbtn" data-goaledit="1">Set goal</button></div>`;
+  return `<div class="tile" style="cursor:default;background:var(--soft);box-shadow:none;padding:10px 14px"><div style="flex:1"><b>Goal: groceries under ${$0(g)} a month</b><span>${last!=null?`${monName(LAST_YM)}: ${$0(last)}, ${last<=g?$0(g-last)+' under goal':$0(last-g)+' over goal'}`:'Add last month\'s groceries to see how you did'}</span></div><button class="addbtn" data-goaledit="1">Change</button></div>`; }
 function spendCard(){ const months=[...Array(6)].map((_,i)=>prevYm(NOW_YM,6-i)), vals=months.map(spendTotal), has=vals.some(v=>v!=null);
   if(!has) return `<section class="card"><h2>Food & drink spending</h2><p class="sub" style="margin:0">See if your food spending goes down month by month.</p>
     <p class="small" style="margin:0">Check last month's credit or bank card total for groceries and eating out. A round number is fine.</p>
-    <button class="btn pri" data-spend="${LAST_YM}">Add ${monName(LAST_YM)}</button></section>`;
+    <button class="btn pri" data-spend="${LAST_YM}">Add ${monName(LAST_YM)}</button>${spendGoal()}</section>`;
   const lastK=[...months].reverse().find(k=>spendTotal(k)!=null), last=spendTotal(lastK), prevK=prevYm(lastK), prev=spendTotal(prevK);
   const max=Math.max(...vals.filter(v=>v!=null),monthlyBudget(),1);
   const bars=months.map(k=>{ const s=S.spend[k]||{}, g=+s.g||0, o=+s.o||0;
@@ -1297,7 +1300,7 @@ function spendCard(){ const months=[...Array(6)].map((_,i)=>prevYm(NOW_YM,6-i)),
     <div><div class="big">${$0(last)}</div><span class="small">${monName(lastK)}</span> ${d!=null?`<span class="delta ${d<=0?'good':'up'}">${d<=0?'▼':'▲'} ${$0(Math.abs(d))} vs ${monName(prevK,'short')}</span>`:''}</div>
     <div class="bars" aria-label="Food spending by month">${bars}</div>
     <div class="legend"><span><i style="background:var(--accent)"></i>Groceries</span><span><i style="background:var(--warm)"></i>Eating out</span></div>
-    <p class="small" style="margin:0">Your weekly plan budget is about ${$0(monthlyBudget())} a month.</p></section>`; }
+    ${spendGoal()}<p class="small" style="margin:0">Your weekly plan budget is about ${$0(monthlyBudget())} a month.</p></section>`; }
 function spark(k){ const E=entries(k).slice(-8); if(E.length<2) return ''; const v=E.map(e=>+e.v), lo=Math.min(...v), hi=Math.max(...v), r=hi-lo||1;
   const pts=v.map((x,i)=>`${(i/(v.length-1)*60+2).toFixed(1)},${(24-(x-lo)/r*20).toFixed(1)}`).join(' ');
   return `<svg class="sp" viewBox="0 0 64 28" aria-hidden="true"><polyline points="${pts}" fill="none" stroke="var(--accent)" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/></svg>`; }
@@ -1305,7 +1308,9 @@ function healthCard(){ const T=tracked();
   const rows=T.map(k=>{ const E=entries(k), L=E.slice(-1)[0], F=E[0];
     const ch=L&&F&&L!==F?(+L.v-+F.v):null;
     return `<div class="hrow"><div class="tx"><b>${METRICS[k].label}</b><span>${L?`${fmtD(L.d)}${ch!=null?` · ${ch<0?'▼':ch>0?'▲':''} ${Math.abs(Math.round(ch*10)/10)} since ${fmtD(F.d)}`:''}`:'No numbers yet'}</span></div>${spark(k)}<span class="val">${L?fmtV(k,L):''}</span><button class="addbtn" data-hadd="${k}" aria-label="Add ${METRICS[k].label}">Add</button></div>`; }).join('');
+  const H=healthGoal();
   return `<section class="card"><h2>Health numbers</h2>
+    <div class="tile" style="cursor:default;background:var(--soft);box-shadow:none;padding:10px 14px;flex-direction:column;align-items:stretch;gap:4px"><b>Goal: ${H.title}</b><span class="small">${H.sub}</span>${H.bar}</div>
     ${rows||'<p class="small" style="margin:0">Track numbers like weight or blood pressure and see how they change as you eat better.</p>'}
     <button class="btn sec" data-hadd="">${T.length?'Track another number':'Start tracking a number'}</button>
     <p class="small" style="margin:0">Saved on this phone only. Bring your trends to your next doctor's visit.</p></section>`; }
@@ -1518,6 +1523,7 @@ function goalBar(m){ const sw=parseFloat(m.startW), cw=parseFloat(m.curW); const
 function vWeek(){
   const i=DAYSEL, r=S.plan[i], h=heads(i), lf=i===0?null:lunchFrom(i), cooked=!!S.cooked[iso(i)];
   return `<div><p class="sub">${FULL.Fri} ${fmt(dayDate(0))} – ${FULL.Thu} ${fmt(dayDate(6))}</p><h1>Your week</h1></div>
+  <p class="small" style="margin:0">${ICON.flame.replace('<svg','<svg width="16" height="16" style="vertical-align:-3px;color:var(--warm)"')} ${cookedCount()} of ${S.plan.filter(Boolean).length} dinners cooked this week</p>
   <div class="days" role="group" aria-label="Pick a day">${DAYS.map((d,k)=>`<button class="day" data-day="${k}" aria-pressed="${k===i}"><span>${d}</span><b>${dayDate(k).getDate()}</b><i class="dot ${S.cooked[iso(k)]?'on':(k===todayIdx&&sameWeek?'today':'')}"></i></button>`).join('')}</div>
   ${r?`<section class="card">
     <div class="eyebrow">${i===todayIdx&&sameWeek?'Tonight':FULL[DAYS[i]]}</div>
@@ -1866,7 +1872,6 @@ function moneyGoesCard(x){ const cats={}; x.rows.forEach(r=>{ if(r.p.noPrice) re
     ${list.map(([c,v])=>`<div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:120px">${esc(c)}</span><span style="flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${v/mx*100}%;background:var(--accent)"></i></span><b style="width:44px;text-align:right">${Math.round(v/tot*100)}%</b></div>`).join('')}</section>`; }
 function vAnalytics(x){ return `<div><p class="sub">Savings, spending and progress</p><h1>Your analytics</h1></div>
   ${savingsCard(x)}
-  ${goalCard(x)}
   ${valueCard(x)}
   ${moneyGoesCard(x)}
   ${checkinCard()}
