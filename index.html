@@ -16,6 +16,7 @@
 .pick .t{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
 .pick .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:20px;font-weight:700}
 .stepk{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
+button.logo{border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left}
 .disc{font-size:13px;color:var(--muted);margin:0;line-height:1.4}
 .audit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}.audit3>div{border-radius:14px;padding:10px 4px;background:var(--soft)}.audit3 b{display:block;font-family:var(--f-display);font-size:20px}
 </style></head><body>
@@ -422,7 +423,7 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 
 <div class="app">
   <header class="top">
-    <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--accent)"/><path d="M9 17h14M11 17c0 4 2.5 6 5 6s5-2 5-6" stroke="var(--accent-ink)" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M16 8v5" stroke="var(--warm)" stroke-width="2.6" stroke-linecap="round"/></svg>Tablenomics</div>
+    <button class="logo" id="homeBtn" type="button" aria-label="Tablenomics: back to the start screen"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="16" r="14" fill="var(--accent)"/><path d="M9 17h14M11 17c0 4 2.5 6 5 6s5-2 5-6" stroke="var(--accent-ink)" stroke-width="2.4" fill="none" stroke-linecap="round"/><path d="M16 8v5" stroke="var(--warm)" stroke-width="2.6" stroke-linecap="round"/></svg>Tablenomics</button>
     <div class="wk" id="wkChip"></div>
   </header>
   <main id="view" aria-live="polite"></main>
@@ -1957,6 +1958,7 @@ function startMic(btn,target){ const SR=window.SpeechRecognition||window.webkitS
   r.onerror=()=>{ toast('Didn’t catch that. Try again.'); }; r.onend=()=>{ MIC=null; document.querySelectorAll('.mic.on').forEach(b=>b.classList.remove('on')); };
   try{ r.start(); }catch(e){ MIC=null; btn.classList.remove('on'); } }
 function copyList(){ const txt='Shopping list\n'+snapshot().rows.map(r=>`- ${r.extra&&r.p.noPrice?r.p.name:short(r.p.name)} (${r.qty})`).join('\n'); try{ navigator.clipboard.writeText(txt).catch(()=>{}); }catch(e){} }
+document.addEventListener('click',e=>{ if(e.target.closest('#homeBtn')&&S.onboarded){ WELCOME_DONE=false; $('scrim').hidden=true; window.scrollTo(0,0); render(); } });
 document.addEventListener('click',e=>{
   const t=e.target.closest('button,a'); if(!t||!S.onboarded) return; const d=t.dataset;
   if(d.welcome){ WELCOME_DONE=true; const w=d.welcome; window.scrollTo(0,0);
