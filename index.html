@@ -502,7 +502,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -1620,11 +1620,19 @@ function vSavings(x){ const ym=weekKey().slice(0,7), m=x.month;
   ${priceDisc()}<button class="btn sec" data-go="shop">Log this week's shopping</button></div></details>`; }
 
 /* ---------- Me ---------- */
+function storesCard(){ const mine=myStores(), r=S.radius||10;
+  return `<section class="card" id="storesCard"><h2>Your stores</h2>
+    <div class="ctl"><label class="lbl" for="meZip">Zip code<small>${zipMsg(S.zip||'')||'Used to find stores near you'}</small></label><input id="meZip" inputmode="numeric" maxlength="5" value="${esc(S.zip||'')}" placeholder="02917" style="width:110px;font:inherit;font-size:18px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></div>
+    <div class="ctl"><div class="lbl">Stores within<small>Of your zip code</small></div><div class="stepper"><button data-rad="-5" aria-label="Smaller distance">−</button><output>${r} mi</output><button data-rad="5" aria-label="Larger distance">+</button></div></div>
+    <div class="lbl">Stores we compare for you</div>
+    <div class="opts">${Object.entries(STORES).map(([k,v])=>`<button class="tog" data-mystore="${k}" aria-pressed="${mine.includes(k)}">${v.name}<small style="display:block;font-weight:400">about ${v.mins} min</small></button>`).join('')}</div>
+    <p class="small" style="margin:0">Today we have weekly prices for these 3 stores in northern Rhode Island. As we add stores, the ones within ${r} miles of your zip code will show up here for you to pick.</p></section>`; }
 function vMe(){ const x=snapshot();
   return `<div><p class="sub">Your personal plan</p><h1>Me</h1></div>
   ${planCard()}
   ${goalsCard()}
-  <details class="more" id="meSettings"${ME_SET_OPEN?' open':''}><summary>Settings: household, health, budget, foods</summary><div class="in">
+  <details class="more" id="meSettings"${ME_SET_OPEN?' open':''}><summary>Settings: stores, household, health, budget, foods</summary><div class="in">
+  ${storesCard()}
   ${vRot()}
   <section class="card"><h2>Who's eating</h2><p class="small">Everyone eats the same dinner, with portions sized for each person.</p>
     ${S.members.map(memberHtml).join('')}
@@ -1961,6 +1969,8 @@ document.addEventListener('click',e=>{
   if(d.refund){ toast('Show this at the service desk. We’ll remind you to check the refund.'); return; }
   if(d.closewk){ const v=S.verified[weekKey()]||0; S.vault=+(S.vault+v).toFixed(2); if(!Array.isArray(S.vaultLog)) S.vaultLog=[]; if(v>0) S.vaultLog.push({d:new Date().toISOString(),amt:v}); setLoop('done'); render(); toast(money(v)+' moved to your '+S.goalName+' vault'); return; }
   if(d.pc){ pcSheet(d.pc); return; }
+  if(d.mystore){ const k=d.mystore; let st=myStores().slice(); st=st.includes(k)?st.filter(x=>x!==k):[...st,k]; if(!st.length){ toast('Keep at least one store'); return; } S.stores=st; if(!st.includes(S.store)) S.store=st[0]; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if(d.rad){ S.radius=Math.max(5,Math.min(50,(S.radius||10)+(+d.rad))); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if(d.savp){ SAVP=d.savp; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if(d.goaledit){ go('me'); setTimeout(()=>{ const g=$('goalsCard'); g&&g.scrollIntoView({block:'start'}); },60); return; }
   if(d.uplan){ const u=S.useFirst.find(x=>x.id===d.uplan); S.useFirst=S.useFirst.filter(x=>x.id!==d.uplan); render(); toast((u?u.name:'It')+' goes into this week’s meals'); return; }
@@ -1970,7 +1980,7 @@ document.addEventListener('click',e=>{
   if(d.askq!==undefined){ const a=chatAnswers()[+d.askq]; CHAT.push(['me',a[0]],['ai',a[1]]); $('sheet').innerHTML=`<div class="grab"></div>${chatHtml()}`; return; }
   if(d.ask){ const last=CHAT[CHAT.length-1], m=S.mine.find(x=>x.id===last[2]); last[2]=null; if(d.ask==='yes'){ CHAT.push(['me','Yes, still have it'],['ai','Got it. I’ll keep it off your list.']); } else { if(m) setStatus(m,'out'); CHAT.push(['me','No, it’s gone'],['ai',(m?m.name:'It')+' is on your list now.']); render(); } $('sheet').innerHTML=`<div class="grab"></div>${chatHtml()}`; return; }
 });
-document.addEventListener('change',e=>{ if(e.target.dataset&&e.target.dataset.recfile){ recRead(); } });
+document.addEventListener('change',e=>{ if(e.target.dataset&&e.target.dataset.recfile){ recRead(); } if(e.target.id==='meZip'){ const z=e.target.value.trim(); if(/^\d{5}$/.test(z)||!z){ S.zip=z; const y=window.scrollY; render(); window.scrollTo(0,y); toast(z?'Zip code saved':'Zip code cleared'); } else toast('Enter a 5-digit zip code'); } });
 document.addEventListener('submit',e=>{
   if(e.target.id==='planAdd'){ e.preventDefault(); e.stopPropagation(); const v=$('addTxt').value.trim(); if(!v) return; const res=addAlexa(v.replace(/,/g,'\n')); render(); toast(res.added.length?`Added ${res.added.length} item${res.added.length===1?'':'s'}`:'Already on your list'); return; }
   if(e.target.id==='pantryAdd'){ e.preventDefault(); e.stopPropagation(); const v=$('pantryTxt').value.trim(); if(!v) return; const name=v.charAt(0).toUpperCase()+v.slice(1); S.mine.push({id:'m'+Date.now().toString(36),name,brand:'',size:'',type:'staple',status:'have',occasion:'',note:''}); render(); toast(name+' saved to your pantry'); return; }
