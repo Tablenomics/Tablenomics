@@ -1991,7 +1991,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button,a'); if(!t||!S.onboarded) return; const d=t.dataset;
   if(d.welcome){ WELCOME_DONE=true; const w=d.welcome; window.scrollTo(0,0);
     if(w==='resume'){ render(); return; }
-    if(w==='setup'){ ME_SET_OPEN=true; go('me'); setTimeout(()=>{ const m=$('meSettings'); m&&m.scrollIntoView({block:'start'}); },60); return; }
+    if(w==='setup'){ go('me'); window.scrollTo(0,0); return; }
     setLoop(w==='rec'?'receipt':w==='shop'?'list':(['start','meals','sales'].includes(loopStep())?loopStep():'start')); TAB='plan'; render(); if(w==='rec') openReceipt(); return; }
   if(d.loop){ setLoop(d.loop); render(); return; }
   if(d.why){ const x=snapshot(); openSheet(`<h2 id="sheetTitle">${d.why==='timing'?'Sale days and tips':'Why this plan?'}</h2><div class="ins">${d.why==='timing'?insightsTiming()+insightsTip():insights(x.planRows,x.planTotal)}</div><button class="btn pri" id="closeSheet">Got it</button>`); return; }
