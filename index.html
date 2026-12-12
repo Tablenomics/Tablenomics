@@ -17,6 +17,8 @@
 .pick .s{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:20px;font-weight:700}
 .stepk{font-size:13px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--accent)}
 button.logo{border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left}
+.lens{font-size:14px;font-style:italic;color:var(--muted);margin:0;line-height:1.4}
+.nudge .lens{color:inherit;opacity:.9}
 .disc{font-size:13px;color:var(--muted);margin:0;line-height:1.4}
 .audit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}.audit3>div{border-radius:14px;padding:10px 4px;background:var(--soft)}.audit3 b{display:block;font-family:var(--f-display);font-size:20px}
 </style></head><body>
@@ -1530,7 +1532,7 @@ function vWeek(){
   ${r?`<section class="card">
     <div class="eyebrow">${i===todayIdx&&sameWeek?'Tonight':FULL[DAYS[i]]}</div>
     <h2 style="font-size:24px">${r.name}</h2>
-    <div class="meta"><span class="pill">${r.mins} min</span><span class="pill">${h.base} at dinner${h.extra?` + ${h.extra} lunch`:''}</span>${i<3?`<span class="pill">${r.stretch}</span>`:''}</div>
+    <div class="meta"><span class="pill">${r.mins} min</span><span class="pill">${h.base} at dinner${h.extra?` + ${h.extra} lunch`:''}</span><span class="pill">about ${money(servingCost(r))} a plate</span>${i<3?`<span class="pill">${r.stretch}</span>`:''}</div>
     ${lf?`<div class="small"><b style="color:var(--warm)">Lunch:</b> leftover ${lf.name.toLowerCase()}</div>`:''}
     ${platesBox(r,i)}
     <div class="row2"><button class="btn pri" data-recipe="${i}">${ICON.book}Recipe</button><button class="btn sec" data-swap="${i}">${ICON.shuffle}Change</button></div>
@@ -1777,6 +1779,9 @@ function budgetCard(x){ const st=loopStep(), exp=expSave(x), ver=S.verified[week
   return `<section class="card"><div class="stat3"><div><small>Budget</small><b>$${S.budget}</b></div><div><small>Planned</small><b>$${Math.round(x.total)}</b></div><div><small>Savings target</small><b style="color:var(--accent)">$${S.saveTarget}</b></div></div>
     <div class="bar"><i style="width:${Math.min(100,(closed?ver:exp)/S.saveTarget*100)}%"></i></div>
     <div class="small" style="display:flex;justify-content:space-between"><span>${closed?money(ver)+' verified by receipt':money(exp)+' expected from sales and store'}</span><span>Target $${S.saveTarget}</span></div>${priceDisc()}</section>`; }
+function servingCost(r){ return r.items.reduce((a,[id,q])=>{ const p=itemAt(S.store,id); if(!p||p.noPrice||!p.price) return a; return a+q*(p.unit==='lb'&&!p.size?p.price:p.price/(p.size||1)); },0); }
+const LENS={meals:'Plan your demand: buy only what you’ll cook.',sales:'Compare suppliers: the same dinners can cost more at one store than another.',list:'Your purchase list: everything you need, nothing extra.',receipt:'Verify what you paid against the ad, and turn expected savings into real ones.',close:'Put verified savings to work, so every grocery dollar earns its keep.'};
+const lens=k=>`<p class="lens">${LENS[k]}</p>`;
 function doneRow(txt,key){ return `<button class="tile" data-loop="${key}" style="padding:12px 16px"><div class="ic" style="background:var(--accent);color:var(--accent-ink)">${ICON.check}</div><div style="flex:1;min-width:0"><b>${txt}</b></div><span class="small" style="color:var(--accent);font-weight:700">Change</span></button>`; }
 function saleOpts(){ const sums=myStores().map(k=>{ const rows=list(k,S.plan); return {k,rows,total:rows.reduce((a,r)=>a+r.cost,0),mins:STORES[k].mins,deals:rows.filter(r=>r.p.deal).length}; });
   return {sums,opts:['price','time','both'].map(m=>({m,w:pick(sums,m)}))}; }
@@ -1785,20 +1790,20 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
   const out=[`<div><p class="sub">Week of ${fmt(dayDate(0))}</p><h1>Your Weekly Plan</h1></div>`, sameWeek?'':`<div class="banner">These prices are from the ${adRange()} sale. New deals arrive every Friday.</div>`, budgetCard(x), `<div class="loop" role="group" aria-label="This week's steps">${dots}</div>`];
   // 1 Meals
   if(st==='start') out.push(`<section class="nudge" style="background:#24466f"><div class="k">This week</div><h2>Build this week's list?</h2><p style="margin:0;opacity:.92">We'll plan ${nD} dinners from your profile and usual meals, then check this week's sales.</p><div class="row2"><button class="btn w" data-loop="meals">Build my week</button></div></section>`);
-  else if(st==='meals') out.push(`<section class="card"><div class="stepk">Step 1 of 5 · Meals</div><h2 style="margin:0">Approve this week's dinners</h2><p class="small" style="margin:0">Swap any dinner you don't want.${(n=>n<nD?` Only ${n} dinners fit your food standards this week, so one repeats. Loosen a standard in Profile for more choices.`:'')(R.filter(okHere).length)}</p>
-    <div class="week">${S.plan.map((p,i)=>`<div class="wrow" style="cursor:default"><span class="d">${DAYS[i]}<small>${fmt(dayDate(i))}</small></span><span class="t" style="flex:1">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}</span><button class="addbtn" data-swap="${i}">Swap</button></div>`).join('')}</div>
+  else if(st==='meals') out.push(`<section class="card"><div class="stepk">Step 1 of 5 · Meals</div><h2 style="margin:0">Approve this week's dinners</h2>${lens('meals')}<p class="small" style="margin:0">Swap any dinner you don't want.${(n=>n<nD?` Only ${n} dinners fit your food standards this week, so one repeats. Loosen a standard in Profile for more choices.`:'')(R.filter(okHere).length)}</p>
+    <div class="week">${S.plan.map((p,i)=>`<div class="wrow" style="cursor:default"><span class="d">${DAYS[i]}<small>${fmt(dayDate(i))}</small></span><span class="t" style="flex:1">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}${p?`<small style="display:block;color:var(--muted);font-weight:400">about ${money(servingCost(p))} a plate</small>`:''}</span><button class="addbtn" data-swap="${i}">Swap</button></div>`).join('')}</div>
     <div class="row2"><button class="btn sec" id="regen">${ICON.shuffle}New ideas</button><button class="btn pri" data-loop="sales">${ICON.check}Approve meals</button></div>${healthDisc()}</section>`);
   else out.push(doneRow(`${nD} dinners approved`,'meals'));
   // 2 Sales
   if(cur>=1){ if(st==='sales'){ const o=saleOpts();
-      out.push(`<section class="card"><div class="stepk">Step 2 of 5 · Sales</div><h2 style="margin:0">Pick where to buy</h2><p class="small" style="margin:0">We checked this week's sales at ${o.sums.length} store${o.sums.length===1?'':'s'} for your dinners. Order online for pickup or delivery, or shop in person.</p>
+      out.push(`<section class="card"><div class="stepk">Step 2 of 5 · Sales</div><h2 style="margin:0">Pick where to buy</h2>${lens('sales')}<p class="small" style="margin:0">We checked this week's sales at ${o.sums.length} store${o.sums.length===1?'':'s'} for your dinners. Order online for pickup or delivery, or shop in person.</p>
       ${o.opts.map(({m,w})=>`<button class="pick" data-pick="${m}" aria-pressed="${S.mode===m}"><span class="t">${MODE_LAB[m]}</span><span class="s"><span>${STORES[w.k].name}</span><span>${money(w.total)}</span></span><span class="small">${w.deals?w.deals+' on sale this week':'No sales on your items, regular prices'} · about ${w.mins} min away</span></button>`).join('')}
       ${priceDisc()}</section>`); }
     else out.push(doneRow(`${store} · ${money(x.total)} · ${MODE_LAB[S.mode]||'Your store'}`,'sales')); }
   // 3 List
   if(cur>=2){ if(st==='list'){ const df=dietFlags(x), sp=S.mode==='price'?splitPlan():{other:null,save:0};
       const split=(S.split&&sp.other===S.split)?`<div class="split"><div><b>Two stores:</b> ${store} + ${STORES[S.split].name}, saving ${money(sp.save)}.</div><button class="btn sec" data-split="">Go back to one store</button></div>`:(sp.other&&sp.save>=5)?`<div class="split"><div><b>Worth a second store?</b> ${sp.rows.filter(r=>r.store===sp.other).length} items at ${STORES[sp.other].name} save another ${money(sp.save)}.</div><div class="row2"><button class="btn pri" data-split="${sp.other}">Split my list</button><button class="btn sec" data-split="">Keep one store</button></div></div>`:'';
-      out.push(`<section class="card" id="listCard"><div class="stepk">Step 3 of 5 · List</div><div class="ctl" style="margin:0"><h2 style="margin:0">Shopping list</h2><span class="small">${x.rows.length} items · ${money(x.total)}</span></div>
+      out.push(`<section class="card" id="listCard"><div class="stepk">Step 3 of 5 · List</div><div class="ctl" style="margin:0"><h2 style="margin:0">Shopping list</h2><span class="small">${x.rows.length} items · ${money(x.total)}</span></div>${lens('list')}
       <p class="small" style="margin:0">Add anything else you need, then send it to ${store} or take it with you.</p>
       <form class="addbar" id="planAdd"><input id="addTxt" placeholder="Add an item, like milk" aria-label="Add an item" autocomplete="off"><button type="button" class="mic" data-mic="1" aria-label="Say items to add">${SVG.mic}</button><button class="go">Add</button></form>
       <details class="more mine"${MINE_SHOP?' open':''}><summary>My usual items${needCount()?` <span class="small">${needCount()} on your list</span>`:S.mine.length?` <span class="small">${S.mine.length} saved</span>`:''}</summary><div class="in">${S.mine.length?mineGroups('all'):'<p class="small">You haven\'t saved any items yet.</p>'}<button class="btn sec" data-go="pantry" style="width:100%;margin-top:10px">Manage my usual items</button></div></details>
@@ -1810,11 +1815,11 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
       <p class="small" style="margin:0">Shopping in person? Check items off as they go in your cart, then tap Done shopping.</p></section>`); }
     else out.push(doneRow(`List ready · ${x.rows.length} items at ${store}`,'list')); }
   // 4 Receipt
-  if(cur>=3){ if(st==='receipt') out.push(`<section class="nudge" style="background:var(--warm)"><div class="k">Step 4 of 5 · Receipt</div><h2>Load your receipt to check prices and savings</h2><div class="row2"><button class="btn w" data-rec="open" style="color:var(--warm)">Load receipt</button></div></section>
+  if(cur>=3){ if(st==='receipt') out.push(`<section class="nudge" style="background:var(--warm)"><div class="k">Step 4 of 5 · Receipt</div><h2>Load your receipt to verify what you paid and what you saved</h2>${lens('receipt')}<div class="row2"><button class="btn w" data-rec="open" style="color:var(--warm)">Load receipt</button></div></section>
       <details class="more"><summary>No receipt? Log what you spent</summary><div class="in">${doneCard(x)}</div></details>`);
     else out.push(doneRow(`Receipt checked · ${money(ver)} verified savings`,'receipt')); }
   // 5 Close
-  if(st==='close') out.push(`<section class="nudge" style="background:var(--accent)"><div class="k">Step 5 of 5 · Close</div><h2>Move your verified savings</h2><div class="row2"><button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button></div></section>`);
+  if(st==='close') out.push(`<section class="nudge" style="background:var(--accent)"><div class="k">Step 5 of 5 · Close</div><h2>Move your verified savings</h2>${lens('close')}<div class="row2"><button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button></div></section>`);
   if(st==='done') out.push(`<section class="nudge" style="background:#134d30"><div class="k">Week closed</div><h2>${money(ver)} moved to ${esc(S.goalName)}</h2><div class="row2"><button class="btn w" data-go="analytics">See your savings in Analytics</button></div></section>`);
   // More
   out.push(`<details class="more"><summary>More: deals, stores and sale days</summary><div class="in" style="display:flex;flex-direction:column;gap:12px">
@@ -1826,7 +1831,7 @@ function vMeals(x){ return vWeek(); }
 function vPantry(){ const ym=weekKey().slice(0,7), w=S.waste[ym]||0;
   const cards=S.useFirst.map(u=>`<div class="ucard"><span class="chip ${u.days<=1?'bad':'unk'}" style="align-self:flex-start">${u.days} day${u.days===1?'':'s'} left</span><b>${esc(u.name)}</b><div class="row2"><button class="btn sec" data-uplan="${u.id}">Plan it</button><button class="btn sec" data-utoss="${u.id}" style="color:var(--bad)">Tossed</button></div></div>`).join('');
   return `<div><p class="sub">What you already have</p><h1>Pantry</h1></div>
-  <div class="ctl"><h2 style="margin:0">Use first</h2><span class="chip bad">${money(w)} tossed this month</span></div>
+  <div class="ctl"><h2 style="margin:0">Use first</h2><span class="chip bad">Waste: ${money(w)} this month</span></div>
   ${cards?`<div class="ushelf">${cards}</div><p class="demo" style="margin:-6px 0 0">Sample items. Your receipts will fill this shelf with real use-by dates.</p>`:'<p class="small">Nothing about to spoil. Nice.</p>'}
   <form class="addbar" id="pantryAdd"><input id="pantryTxt" placeholder="Add something you have, like oats" aria-label="Add something you have" autocomplete="off"><button type="button" class="mic" data-mic="pantry" aria-label="Say what you have">${SVG.mic}</button><button class="go">Add</button></form>
   ${vMine()}
@@ -1855,6 +1860,11 @@ function savingsCard(x){ const wk=weekKey(); if(!S.expHist||typeof S.expHist!=='
     <div class="stat3" style="grid-template-columns:repeat(2,minmax(0,1fr));text-align:left">
       <div><small>Expected</small><b>${money(exp)}</b><span class="small" style="display:block">From sale prices in your plan. Not confirmed yet.</span></div>
       <div><small>Verified ✓</small><b style="color:var(--accent)">${money(ver)}</b><span class="small" style="display:block">Confirmed by your receipt${SAVP==='week'?'':`. ${nVer} of ${keys.length} week${keys.length===1?'':'s'} verified`}.</span></div></div>
+    ${(()=>{ const spend=keys.reduce((a,k)=>a+(k===wk?x.total:(S.log[k]?(S.log[k].actual??S.log[k].planned)||0:0)),0), base=ver>0?ver:exp, rate=spend>0?base/spend*100:0;
+      const wasteKeys=Object.keys(S.waste).filter(m=>SAVP==='year'?m.slice(0,4)===wk.slice(0,4):m===wk.slice(0,7)), waste=wasteKeys.reduce((a,m)=>a+(S.waste[m]||0),0);
+      return `<div class="stat3" style="grid-template-columns:repeat(2,minmax(0,1fr));text-align:left;border-top:1px solid var(--line);padding-top:10px">
+      <div><small>Savings rate</small><b>${rate.toFixed(1)}%</b><span class="small" style="display:block">${ver>0?'Verified':'Expected'} savings ÷ ${money(spend)} ${SAVP==='week'&&ver<=0?'planned':'spent'}</span></div>
+      <div><small>Waste${SAVP==='week'?' this month':''}</small><b style="color:${waste?'var(--bad)':'inherit'}">${money(waste)}</b><span class="small" style="display:block">Food tossed before it was used. Net savings: ${base-waste<0?'-'+money(waste-base):money(base-waste)}</span></div></div>`; })()}
     ${S.verified[wk]==null?`<div class="tile" style="cursor:default;background:var(--soft);box-shadow:none"><div style="flex:1"><b>Turn expected into verified</b><span>Load this week's receipt to confirm what you saved</span></div><button class="addbtn" data-rec="open">Load receipt</button></div>`:''}
     <div><div class="lbl">Last 4 weeks</div>
       <div style="display:flex;gap:10px;align-items:flex-end;height:110px;margin-top:8px">${hist.map(h=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="display:flex;gap:3px;align-items:flex-end;height:80px;width:100%;justify-content:center"><i style="display:block;width:40%;height:${Math.max(2,h.e/hmax*80)}px;background:var(--line);border-radius:4px 4px 0 0"></i><i style="display:block;width:40%;height:${Math.max(2,h.v/hmax*80)}px;background:var(--accent);border-radius:4px 4px 0 0"></i></div><span class="small" style="font-size:12px">${fmtWk(h.k).split(/[–-]/)[0].trim()}</span></div>`).join('')}</div>
@@ -1867,6 +1877,11 @@ function savingsCard(x){ const wk=weekKey(); if(!S.expHist||typeof S.expHist!=='
     <div style="font-size:14px;display:flex;flex-direction:column;gap:4px">
       <span><b style="color:inherit">Last move:</b> ${last?`+${money(last.amt)} on ${new Date(last.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:'Nothing moved yet. Close a week in Plan to add verified savings.'}</span>
       <span><b style="color:inherit">Pace:</b> ${left<=0?'Goal reached!':when?`At about ${money(pace)} a week${S.vaultLog.length?'':' (expected)'}, you'll reach $${S.goalTarget} by ${when}.`:'Load receipts to see when you\'ll reach your goal.'}</span></div>
+    ${(()=>{ const A=pace*52, g=S.goalName||''; if(A<1) return '';
+      const t=/debt|loan|card|credit|mortgage|bill/i.test(g)?`Putting ${money(A)} a year toward a credit card at 22% interest saves you about ${money(A*0.22/2)} in interest over the next year.`
+        :/invest|retire|401|ira|stock|brokerage|fund/i.test(g)?`Investing ${money(A)} a year at a 7% average return could grow to about ${$0(A*13.82)} in 10 years. Returns aren't guaranteed.`
+        :`Saving ${money(A)} a year in an account paying 4% earns about ${money(A*0.04/2)} more in the first year. Left in checking, it earns about $0.`;
+      return `<div style="background:rgba(255,255,255,.12);border-radius:14px;padding:10px 12px;font-size:14px"><b style="color:inherit">The cost of the decision</b><div>At your pace, that's ${money(A)} a year. ${t}</div><div style="opacity:.8;font-size:12px;margin-top:4px">Example rates for illustration, not financial advice.</div></div>`; })()}
     <button class="btn w" data-goaledit="1" style="align-self:flex-start;padding:8px 14px;min-height:0;background:#fff;color:var(--accent)">Edit goal in Profile</button></section>`; }
 function moneyGoesCard(x){ const cats={}; x.rows.forEach(r=>{ if(r.p.noPrice) return; const c=r.p.bj?'Bulk':r.p.cat||'Other'; cats[c]=(cats[c]||0)+r.cost; });
   const tot=Object.values(cats).reduce((a,b)=>a+b,0)||1, list=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6), mx=list.length?list[0][1]:1;
@@ -1882,7 +1897,7 @@ function vAnalytics(x){ return `<div><p class="sub">Savings, spending and progre
   ${healthCard()}
   <details class="more"><summary>Insights: sale days, tips, why this plan</summary><div class="in">${vInsights(x)}</div></details>`; }
 /* ----- receipt (demo reading) ----- */
-const READ=['Reading the lines','Matching prices to this week’s ad','Checking for overcharges','Saving prices to your history','Adding items to your pantry'];
+const READ=['Reading the lines','Verifying prices against this week’s ad','Verifying your savings','Saving prices to your history','Updating your pantry'];
 function recCompute(){ const x=snapshot(); const typed=parseFloat(REC.total); const priced=x.rows.filter(r=>!r.p.noPrice);
   const sale=priced.filter(r=>r.p.reg&&r.p.reg>r.p.price); const fr=sale[0]||[...priced].sort((a,b)=>b.p.price-a.p.price)[0]||null; const flag=fr?{p:fr.p,paid:sale[0]?fr.p.reg:+(fr.p.price*1.1).toFixed(2)}:null;
   return {spent:typed>0?typed:x.total, verified:expSave(x), lines:priced.length, flag:flag?{name:short(flag.p.name),paid:flag.paid.toFixed(2),ad:flag.p.price.toFixed(2),diff:+(flag.paid-flag.p.price).toFixed(2)}:null, toPantry:S.mine.filter(m=>m.type==='staple'&&m.status!=='have').length, budget:S.budget}; }
@@ -1896,9 +1911,9 @@ function recHtml(){
     ${READ.map((t,i)=>`<div class="tile" style="cursor:default"><div class="ic" style="${i<REC.n?'background:var(--accent);color:var(--accent-ink)':''}">${i<REC.n?ICON.check:i+1}</div><div><b>${t}</b></div></div>`).join('')}
     ${REC.n>=READ.length?'<button class="btn pri" data-rec="res">See results</button>':''}`;
   const r=REC.res||recCompute(); REC.res=r; const under=r.budget-r.spent;
-  return `<div class="small">${STORES[S.store].name} · ${fmt(dayDate(0))}</div><h2 id="sheetTitle" style="margin:0">Receipt saved and checked</h2>
+  return `<div class="small">${STORES[S.store].name} · ${fmt(dayDate(0))}</div><h2 id="sheetTitle" style="margin:0">Receipt verified</h2>
     <div class="audit3"><div><b>${money(r.spent)}</b>spent</div><div style="background:var(--accent);color:var(--accent-ink)"><b>${money(r.verified)}</b>saved vs regular</div><div style="background:${under>=0?'var(--soft)':'var(--bad-bg)'}"><b>${under>=0?money(under):'-'+money(-under)}</b>${under>=0?'under budget':'over budget'}</div></div>
-    <div class="audit3"><div><b>${r.lines-(r.flag?1:0)}/${r.lines}</b>prices match</div><div style="background:var(--bad-bg);color:var(--bad)"><b>${r.flag?money(r.flag.diff):'$0.00'}</b>overcharged</div><div><b>${r.lines}</b>to price history</div></div>
+    <div class="audit3"><div><b>${r.lines-(r.flag?1:0)}/${r.lines}</b>prices verified</div><div style="background:${r.flag?'var(--bad-bg)':'var(--soft)'};color:${r.flag?'var(--bad)':'inherit'}"><b>${r.flag?money(r.flag.diff):'$0.00'}</b>paid over the ad</div><div><b>${r.toPantry}</b>pantry items updated</div></div>
     ${r.flag?`<div class="tile" style="cursor:default;border:1px solid var(--bad-bg)"><div class="ic" style="background:var(--bad-bg);color:var(--bad)">${SVG.warn}</div><div><b>${esc(r.flag.name)}</b><span>Rang $${r.flag.paid} · ad $${r.flag.ad}</span></div><button class="addbtn" data-refund="1">Get refund</button></div>`:''}
     <section class="card" style="padding:12px;box-shadow:none;background:var(--bg)"><b>Also from this receipt</b>
       <div class="small">Pantry items marked Have: <b>${r.toPantry}</b> · Duplicate check: <b>new receipt ✓</b> · Store-card savings, unplanned buys and how fast you use staples appear here once receipts are read for real.</div></section>
