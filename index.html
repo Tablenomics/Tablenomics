@@ -1560,6 +1560,8 @@ function vShop(x){
     ${priceNote()}
     <p class="small">${x.total<=S.budget?money(S.budget-x.total)+' under your '+money(S.budget)+' budget':money(x.total-S.budget)+' over your budget'}${unpriced?` · ${unpriced} Alexa item${unpriced===1?'':'s'} not priced yet`:''}</p></section>
   ${splitHtml}
+  <button class="tile" data-why="timing"><div class="ic warm">${ICON.clock}</div><div><b>${timingHeadline()}</b><span>Sale days and today's tip</span></div><span class="chev">${ICON.chev}</span></button>
+  <button class="tile" data-why="plan"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>Store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>
   ${doneCard(x)}
   <details class="more"><summary>Compare stores</summary><div class="in cmp">
     ${sums.map(t=>`<button class="r" data-store="${t.k}" aria-pressed="${t.k===S.store}"><span><b>${STORES[t.k].name}</b>${t.k===cheapest.k?'<span class="tag">Lowest</span>':''}${t.k===closest.k?'<span class="tag">Closest</span>':''}<br><span class="small">About ${t.mins} min${t.est?` · ${t.est} est.`:''}</span></span><b class="p">${money(t.total)}</b></button>`).join('')}
@@ -1747,8 +1749,8 @@ function vLoop(x){
     <div class="small" style="display:flex;justify-content:space-between"><span>${closed?money(ver)+' verified by receipt':money(exp)+' expected from sales and store'}</span><span>Target $${S.saveTarget}</span></div>${priceDisc()}</section>
   <div class="tiles3"><button data-go="me" class="${df?'badt':''}"><small>Diet</small><b>${df?df+' heads-up':'All fit'}</b></button><button data-go="pantry" class="${lo?'warn':''}"><small>Pantry</small><b>${lo?lo+' low or out':'All stocked'}</b></button><button data-pc="__budget"><small>Budget</small><b>${left>=0?money(left)+' left':money(-left)+' over'}</b></button></div>${healthDisc('margin:-6px 0 0')}`;
 }
-function vPlan(x){ return `<div><p class="sub">Week of ${fmt(dayDate(0))}</p><h1>Your Weekly Plan</h1></div>${vLoop(x)}`+vShop(x).replace(/<div><p class="sub">What matters most this week\?<\/p><h1>Shop<\/h1><\/div>/,'').replace('<section class="card"><div class="ctl"><h2>Shopping list</h2>','<section class="card" id="listCard"><div class="ctl"><h2>Shopping list</h2>'); }
-function vMeals(x){ return vToday(x)+vWeek(); }
+function vPlan(x){ return `<div><p class="sub">Week of ${fmt(dayDate(0))}</p><h1>Your Weekly Plan</h1></div>${sameWeek?'':`<div class="banner">These prices are from the ${adRange()} sale. New deals arrive every Friday.</div>`}${vLoop(x)}`+vShop(x).replace(/<div><p class="sub">What matters most this week\?<\/p><h1>Shop<\/h1><\/div>/,'').replace('<section class="card"><div class="ctl"><h2>Shopping list</h2>','<section class="card" id="listCard"><div class="ctl"><h2>Shopping list</h2>'); }
+function vMeals(x){ return vWeek(); }
 function vPantry(){ const ym=weekKey().slice(0,7), w=S.waste[ym]||0;
   const cards=S.useFirst.map(u=>`<div class="ucard"><span class="chip ${u.days<=1?'bad':'unk'}" style="align-self:flex-start">${u.days} day${u.days===1?'':'s'} left</span><b>${esc(u.name)}</b><div class="row2"><button class="btn sec" data-uplan="${u.id}">Plan it</button><button class="btn sec" data-utoss="${u.id}" style="color:var(--bad)">Tossed</button></div></div>`).join('');
   return `<div><p class="sub">What you already have</p><h1>Pantry</h1></div>
@@ -1860,6 +1862,7 @@ document.addEventListener('click',e=>{
     if(w==='setup'){ ME_SET_OPEN=true; go('me'); setTimeout(()=>{ const m=$('meSettings'); m&&m.scrollIntoView({block:'start'}); },60); return; }
     setLoop(w==='rec'?'receipt':w); TAB='plan'; render(); if(w==='rec') openReceipt(); return; }
   if(d.loop){ setLoop(d.loop); render(); return; }
+  if(d.why){ const x=snapshot(); openSheet(`<h2 id="sheetTitle">${d.why==='timing'?'Sale days and tips':'Why this plan?'}</h2><div class="ins">${d.why==='timing'?insightsTiming()+insightsTip():insights(x.planRows,x.planTotal)}</div><button class="btn pri" id="closeSheet">Got it</button>`); return; }
   if(d.approve){ setLoop('shop'); window.scrollTo(0,0); render(); toast('Shopping list approved'); return; }
   if(d.send){ try{ navigator.clipboard.writeText(listText()).catch(()=>{}); }catch(e){} if(loopStep()==='plan') setLoop('shop'); openSheet(sendSheet()); return; }
   if(d.sent){ closeSheet(); setLoop('receipt'); window.scrollTo(0,0); render(); toast('Nice. Load your receipt after pickup.'); return; }
