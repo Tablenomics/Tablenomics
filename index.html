@@ -1408,7 +1408,7 @@ function healthGoal(){ const m=me(), conds=m.conds||[];
   return {icon:ICON.check,title:'Eat healthier',sub:`${days} dinners this week meet your food standards`,bar:''}; }
 function goalCard(x){ const g=S.goal, last=S.spend[LAST_YM]?+S.spend[LAST_YM].g:null, H=healthGoal(), cooked=cookedCount();
   const money=g?`<div class="grow"><div class="ic">${ICON.coin}</div><div class="tx"><b>Groceries under ${$0(g)} in ${MONTH}</b><span>${last!=null?`Last month: ${$0(last)}. `:''}This week's plan: ${$0(x.planTotal)}${saleSavings(x)>=1?`, saving ${$0(saleSavings(x))} on sales`:''}</span></div></div>`
-    :`<button class="grow" data-go="me" style="border:0;background:none;text-align:left;padding:0;width:100%;cursor:pointer"><div class="ic">${ICON.coin}</div><div class="tx"><b>Set your monthly grocery goal</b><span>Tap to pick a number in Me</span></div><span class="chev">${ICON.chev}</span></button>`;
+    :`<button class="grow" data-gk="0" style="border:0;background:none;text-align:left;padding:0;width:100%;cursor:pointer"><div class="ic">${ICON.coin}</div><div class="tx"><b>Set your monthly grocery goal</b><span>Tap to use ${$0(goalSuggest())}. Adjust it in Your goals below.</span></div><span class="chev">${ICON.chev}</span></button>`;
   return `<section class="card goal2"><div class="eb">What you're working toward</div>${money}
     <div class="grow"><div class="ic w">${H.icon}</div><div class="tx"><b>${H.title}</b><span>${H.sub}</span>${H.bar}</div></div>
     <div class="grow"><div class="ic w">${ICON.flame}</div><div class="tx"><b>${cooked} dinner${cooked===1?'':'s'} cooked this week</b><span>${cooked?'Every home-cooked dinner moves both goals.':'Tonight\'s dinner is a step toward both goals.'}</span></div></div></section>`; }
@@ -1430,10 +1430,10 @@ function valueCard(x){ const checked=R.length, left=R.filter(r=>!okHere(r)).leng
     ${priceDisc()}<p class="small" style="margin:0">Plus ${allDeals} deals across your stores this week. <button class="addbtn" data-go="shop" style="padding:4px 10px">See deals</button></p></section>`; }
 function goalsCard(){ const g=S.goal||goalSuggest();
   return `<section class="card"><h2>Your goals</h2>
-    <div class="ctl"><div class="lbl">Monthly grocery goal<small>${S.goal?'Shown on Today':'Suggested from your household'}</small></div><div class="stepper"><button data-gk="-25" aria-label="Lower goal">−</button><output>${$0(g)}</output><button data-gk="25" aria-label="Raise goal">+</button></div></div>
+    <div class="ctl"><div class="lbl">Monthly grocery goal<small>${S.goal?'Shown at the top of Me':'Suggested from your household'}</small></div><div class="stepper"><button data-gk="-25" aria-label="Lower goal">−</button><output>${$0(g)}</output><button data-gk="25" aria-label="Raise goal">+</button></div></div>
     ${S.goal?'':`<button class="btn pri" data-gk="0">Use ${$0(g)} as my goal</button>`}
     <p class="small" style="margin:0">Health goal: ${(me().conds||[]).length?(me().conds.map(c=>COND[c].label).join(', ')):me().goal==='lose'?`lose ${me().lbs} lb`:'eat healthier'}. Change it in Settings below.</p></section>`; }
-document.addEventListener('click',e=>{ const b=e.target.closest('[data-gk]'); if(!b) return; const d=+b.dataset.gk; S.goal=Math.max(50,(S.goal||goalSuggest())+d); const y=window.scrollY; render(); window.scrollTo(0,y); if(d===0) toast('Goal set. You\'ll see it on Today'); });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-gk]'); if(!b) return; const d=+b.dataset.gk; S.goal=Math.max(50,(S.goal||goalSuggest())+d); const y=window.scrollY; render(); window.scrollTo(0,y); if(d===0) toast('Goal set'); });
 document.addEventListener('toggle',e=>{ if(e.target.id==='meSettings') ME_SET_OPEN=e.target.open; },true);
 
 /* ================= App shell ================= */
@@ -1484,8 +1484,6 @@ function vToday(x){
   const over=x.total>S.budget;
   return `${areaNote()}${sameWeek?'':'<div class="banner">These prices are from the ${adRange()} sale. New deals arrive every Friday.</div>'}
   <div><p class="sub">${greet()}${me&&me.name!=='Me'?', '+esc(me.name):''}</p><h1>${FULL[DAYS[i]]}, ${fmt(now)}</h1></div>
-  ${goalCard(x)}
-  ${checkinCard()}
   ${r?`<section class="hero" aria-label="Tonight's dinner">
     <div class="eyebrow">Tonight</div>
     <h2>${r.name}</h2>
@@ -1766,6 +1764,8 @@ function vMeNew(x){ const wk=weekKey(), ym=wk.slice(0,7);
   const tot=Object.values(cats).reduce((a,b)=>a+b,0)||1, list=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6), mx=list.length?list[0][1]:1;
   const meHtml=vMe().replace(/<div><p class="sub">Your personal plan<\/p><h1>Me<\/h1><\/div>/,'');
   return `<div><p class="sub">Spending, savings and settings</p><h1>Me</h1></div>
+  ${goalCard(x)}
+  ${checkinCard()}
   <section class="card"><h2>Where your money goes</h2><p class="small" style="margin:0">This week's list by category. Receipts add your real spending.</p>
     ${list.map(([c,v])=>`<div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:120px">${esc(c)}</span><span style="flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${v/mx*100}%;background:var(--accent)"></i></span><b style="width:44px;text-align:right">${Math.round(v/tot*100)}%</b></div>`).join('')}</section>
   <section class="vault"><div class="ctl" style="margin:0"><b style="color:inherit">Savings</b><div class="seg" role="group" aria-label="Period" style="margin:0"><button data-savp="week" aria-pressed="${SAVP==='week'}">Week</button><button data-savp="month" aria-pressed="${SAVP==='month'}">Month</button></div></div>
