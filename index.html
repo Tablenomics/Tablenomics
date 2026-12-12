@@ -1090,7 +1090,7 @@ function obFresh(){ return {step:0,adults:1,kids:0,lunch:0,budget:150,alg:[],alg
 let OB=obFresh();
 function obChips(list,key){ return list.length?`<div class="chips">${list.map((w,i)=>`<button data-obrm="${key}" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''; }
 function obStepper(key,label,sub,min,max,val){ return `<div class="ctl"><div class="lbl">${label}${sub?`<small>${sub}</small>`:''}</div><div class="stepper"><button data-obn="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Fewer ${label.toLowerCase()}">−</button><output>${val}</output><button data-obn="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`; }
-function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&&((k==='plan'&&['start','meals','sales'].includes(st))||(k==='shop'&&st==='list')||(k==='rec'&&(st==='receipt'||st==='close')))?'<i class="here">You\u2019re here</i>':'';
+function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&&((k==='plan'&&['start','meals','sales'].includes(st))||(k==='shop'&&st==='list')||(k==='rec'&&['receipt','close','review'].includes(st)))?'<i class="here">You\u2019re here</i>':'';
   return `<div class="welcome"><div style="border-left:4px solid var(--accent);padding:2px 0 2px 12px"><div style="font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.2">Connecting Economics to Food Decisions</div><div class="small" style="margin-top:2px">Plan meals, shop the best prices, and keep what you save.</div></div>
     <div><p class="sub" style="color:var(--accent);font-weight:700">${onb?'Welcome back':'Let\u2019s get started'}</p><h1>Where are you this week?</h1><p class="small" style="margin:6px 0 0">Pick one. You can change it anytime.</p></div>
     <div class="wgrid">
@@ -1732,8 +1732,8 @@ function go(tab){ tab=TAB_ALIAS[tab]||tab; if(tab==='me'&&TAB!=='me') TIP_SHOWN=
 window.addEventListener('hashchange',()=>{ let t=location.hash.slice(1); t=TAB_ALIAS[t]||t; if(TABS.includes(t)&&t!==TAB){ TAB=t; render(); } });
 
 /* ================= Redesign (Dec 2026): weekly loop, welcome, Plan / Meals / Pantry / Me ================= */
-const LOOP=[['meals','Meals'],['sales','Sales'],['list','List'],['receipt','Receipt'],['close','Close']];
-const LIDX={start:0,meals:0,sales:1,list:2,receipt:3,close:4,done:5};
+const LOOP=[['meals','Meals'],['sales','Sales'],['list','List'],['receipt','Receipt'],['close','Close'],['review','Review']];
+const LIDX={start:0,meals:0,sales:1,list:2,receipt:3,close:4,review:5,done:6};
 const MODE_LAB={price:'Lowest price',time:'Closest store',both:'Best of both',custom:'Your store'};
 const SVG={
  mic:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
@@ -1764,10 +1764,10 @@ function dietFlags(x){ return x.rows.filter(r=>!r.extra&&!r.p.noPrice&&judge(r.p
 function vLoop(x){
   const st=loopStep(), cur=LIDX[st], exp=expSave(x), ver=S.verified[weekKey()]||0, closed=st==='close'||st==='done';
   const steps=LOOP.map(([k,l],n)=>`<button class="${n<cur?'done':n===cur?'now':''}" data-loop="${n<2?'plan':k}"${n===cur?' aria-current="step"':''}><span class="dot">${n<cur?'✓':n+1}</span>${l}</button>`).join('');
-  const nb={plan:['#24466f','Step 2 of 5 · Build your list','Add what you need, then approve your list',`<button class="btn o" data-go="meals">Meals</button><button class="btn w" data-approve="1">Approve list</button>`],
-    shop:['var(--accent)','Step 3 of 5 · Send to store','Send your list to '+STORES[S.store].name+' for final prices',`<button class="btn w" data-send="1">Send to ${STORES[S.store].name}</button><button class="btn o" data-instore="1">Shop in store</button>`],
-    receipt:['var(--warm)','Step 4 of 5 · Receipt','Shopped? Load your receipt for review',`<button class="btn w" data-rec="open" style="color:var(--warm)">Load receipt</button>`],
-    close:['var(--accent)','Step 5 of 5 · Close','Move your verified savings',`<button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button>`],
+  const nb={plan:['#24466f','Step 2 of 6 · Build your list','Add what you need, then approve your list',`<button class="btn o" data-go="meals">Meals</button><button class="btn w" data-approve="1">Approve list</button>`],
+    shop:['var(--accent)','Step 3 of 6 · Send to store','Send your list to '+STORES[S.store].name+' for final prices',`<button class="btn w" data-send="1">Send to ${STORES[S.store].name}</button><button class="btn o" data-instore="1">Shop in store</button>`],
+    receipt:['var(--warm)','Step 4 of 6 · Receipt','Shopped? Load your receipt for review',`<button class="btn w" data-rec="open" style="color:var(--warm)">Load receipt</button>`],
+    close:['var(--accent)','Step 5 of 6 · Close','Move your verified savings',`<button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button>`],
     done:['#134d30','Week closed',`${money(ver)} moved to ${esc(S.goalName)}`,`<button class="btn w" data-go="me">See your savings</button>`]}[st];
   const df=dietFlags(x), lo=needCount(), left=S.budget-x.total;
   return `<section class="card"><div class="stat3"><div><small>Budget</small><b>$${S.budget}</b></div><div><small>Planned</small><b>$${Math.round(x.total)}</b></div><div><small>Savings target</small><b style="color:var(--accent)">$${S.saveTarget}</b></div></div>
@@ -1781,7 +1781,7 @@ function budgetCard(x){ const st=loopStep(), exp=expSave(x), ver=S.verified[week
     <div class="bar"><i style="width:${Math.min(100,(closed?ver:exp)/S.saveTarget*100)}%"></i></div>
     <div class="small" style="display:flex;justify-content:space-between"><span>${closed?money(ver)+' verified by receipt':money(exp)+' expected from sales and store'}</span><span>Target $${S.saveTarget}</span></div>${priceDisc()}</section>`; }
 function servingCost(r){ return r.items.reduce((a,[id,q])=>{ const p=itemAt(S.store,id); if(!p||p.noPrice||!p.price) return a; return a+q*(p.unit==='lb'&&!p.size?p.price:p.price/(p.size||1)); },0); }
-const LENS={meals:'Plan your demand: buy only what you’ll cook.',sales:'Compare suppliers: the same dinners can cost more at one store than another.',list:'Your purchase list: everything you need, nothing extra.',receipt:'Verify what you paid against the ad, and turn expected savings into real ones.',close:'Put verified savings to work, so every grocery dollar earns its keep.'};
+const LENS={meals:'Plan your demand: buy only what you’ll cook.',sales:'Compare suppliers: the same dinners can cost more at one store than another.',list:'Your purchase list: everything you need, nothing extra.',receipt:'Verify what you paid against the ad, and turn expected savings into real ones.',close:'Put verified savings to work, so every grocery dollar earns its keep.',review:'Review the results: see what worked and what to change next week.'};
 const lens=k=>`<p class="lens">${LENS[k]}</p>`;
 function doneRow(txt,key){ return `<button class="tile" data-loop="${key}" style="padding:12px 16px"><div class="ic" style="background:var(--accent);color:var(--accent-ink)">${ICON.check}</div><div style="flex:1;min-width:0"><b>${txt}</b></div><span class="small" style="color:var(--accent);font-weight:700">Change</span></button>`; }
 function saleOpts(){ const sums=myStores().map(k=>{ const rows=list(k,S.plan); return {k,rows,total:rows.reduce((a,r)=>a+r.cost,0),mins:STORES[k].mins,deals:rows.filter(r=>r.p.deal).length}; });
@@ -1791,20 +1791,20 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
   const out=[`<div><p class="sub">Week of ${fmt(dayDate(0))}</p><h1>Your Weekly Plan</h1></div>`, sameWeek?'':`<div class="banner">These prices are from the ${adRange()} sale. New deals arrive every Friday.</div>`, budgetCard(x), `<div class="loop" role="group" aria-label="This week's steps">${dots}</div>`];
   // 1 Meals
   if(st==='start') out.push(`<section class="nudge" style="background:#24466f"><div class="k">This week</div><h2>Build this week's list?</h2><p style="margin:0;opacity:.92">We'll plan ${nD} dinners from your profile and usual meals, then check this week's sales.</p><div class="row2"><button class="btn w" data-loop="meals">Build my week</button></div></section>`);
-  else if(st==='meals') out.push(`<section class="card"><div class="stepk">Step 1 of 5 · Meals</div><h2 style="margin:0">Approve this week's dinners</h2>${lens('meals')}<p class="small" style="margin:0">Swap any dinner you don't want.${(n=>n<nD?` Only ${n} dinners fit your food standards this week, so one repeats. Loosen a standard in Profile for more choices.`:'')(R.filter(okHere).length)}</p>
+  else if(st==='meals') out.push(`<section class="card"><div class="stepk">Step 1 of 6 · Meals</div><h2 style="margin:0">Approve this week's dinners</h2>${lens('meals')}<p class="small" style="margin:0">Swap any dinner you don't want.${(n=>n<nD?` Only ${n} dinners fit your food standards this week, so one repeats. Loosen a standard in Profile for more choices.`:'')(R.filter(okHere).length)}</p>
     <div class="week">${S.plan.map((p,i)=>`<div class="wrow" style="cursor:default"><span class="d">${DAYS[i]}<small>${fmt(dayDate(i))}</small></span><span class="t" style="flex:1">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}${p?`<small style="display:block;color:var(--muted);font-weight:400">about ${money(servingCost(p))} a plate</small>`:''}</span><button class="addbtn" data-swap="${i}">Swap</button></div>`).join('')}</div>
     <div class="row2"><button class="btn sec" id="regen">${ICON.shuffle}New ideas</button><button class="btn pri" data-loop="sales">${ICON.check}Approve meals</button></div>${healthDisc()}</section>`);
   else out.push(doneRow(`${nD} dinners approved`,'meals'));
   // 2 Sales
   if(cur>=1){ if(st==='sales'){ const o=saleOpts();
-      out.push(`<section class="card"><div class="stepk">Step 2 of 5 · Sales</div><h2 style="margin:0">Pick where to buy</h2>${lens('sales')}<p class="small" style="margin:0">We checked this week's sales at ${o.sums.length} store${o.sums.length===1?'':'s'} for your dinners. Order online for pickup or delivery, or shop in person.</p>
+      out.push(`<section class="card"><div class="stepk">Step 2 of 6 · Sales</div><h2 style="margin:0">Pick where to buy</h2>${lens('sales')}<p class="small" style="margin:0">We checked this week's sales at ${o.sums.length} store${o.sums.length===1?'':'s'} for your dinners. Order online for pickup or delivery, or shop in person.</p>
       ${o.opts.map(({m,w})=>`<button class="pick" data-pick="${m}" aria-pressed="${S.mode===m}"><span class="t">${MODE_LAB[m]}</span><span class="s"><span>${STORES[w.k].name}</span><span>${money(w.total)}</span></span><span class="small">${w.deals?w.deals+' on sale this week':'No sales on your items, regular prices'} · about ${w.mins} min away</span></button>`).join('')}
       ${priceDisc()}</section>`); }
     else out.push(doneRow(`${store} · ${money(x.total)} · ${MODE_LAB[S.mode]||'Your store'}`,'sales')); }
   // 3 List
   if(cur>=2){ if(st==='list'){ const df=dietFlags(x), sp=S.mode==='price'?splitPlan():{other:null,save:0};
       const split=(S.split&&sp.other===S.split)?`<div class="split"><div><b>Two stores:</b> ${store} + ${STORES[S.split].name}, saving ${money(sp.save)}.</div><button class="btn sec" data-split="">Go back to one store</button></div>`:(sp.other&&sp.save>=5)?`<div class="split"><div><b>Worth a second store?</b> ${sp.rows.filter(r=>r.store===sp.other).length} items at ${STORES[sp.other].name} save another ${money(sp.save)}.</div><div class="row2"><button class="btn pri" data-split="${sp.other}">Split my list</button><button class="btn sec" data-split="">Keep one store</button></div></div>`:'';
-      out.push(`<section class="card" id="listCard"><div class="stepk">Step 3 of 5 · List</div><div class="ctl" style="margin:0"><h2 style="margin:0">Shopping list</h2><span class="small">${x.rows.length} items · ${money(x.total)}</span></div>${lens('list')}
+      out.push(`<section class="card" id="listCard"><div class="stepk">Step 3 of 6 · List</div><div class="ctl" style="margin:0"><h2 style="margin:0">Shopping list</h2><span class="small">${x.rows.length} items · ${money(x.total)}</span></div>${lens('list')}
       <p class="small" style="margin:0">Add anything else you need, then send it to ${store} or take it with you.</p>
       <form class="addbar" id="planAdd"><input id="addTxt" placeholder="Add an item, like milk" aria-label="Add an item" autocomplete="off"><button type="button" class="mic" data-mic="1" aria-label="Say items to add">${SVG.mic}</button><button class="go">Add</button></form>
       <details class="more mine"${MINE_SHOP?' open':''}><summary>My usual items${needCount()?` <span class="small">${needCount()} on your list</span>`:S.mine.length?` <span class="small">${S.mine.length} saved</span>`:''}</summary><div class="in">${S.mine.length?mineGroups('all'):'<p class="small">You haven\'t saved any items yet.</p>'}<button class="btn sec" data-go="pantry" style="width:100%;margin-top:10px">Manage my usual items</button></div></details>
@@ -1816,12 +1816,15 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
       <p class="small" style="margin:0">Shopping in person? Check items off as they go in your cart, then tap Done shopping.</p></section>`); }
     else out.push(doneRow(`List ready · ${x.rows.length} items at ${store}`,'list')); }
   // 4 Receipt
-  if(cur>=3){ if(st==='receipt') out.push(`<section class="nudge" style="background:var(--warm)"><div class="k">Step 4 of 5 · Receipt</div><h2>Load your receipt to verify what you paid and what you saved</h2>${lens('receipt')}<div class="row2"><button class="btn w" data-rec="open" style="color:var(--warm)">Load receipt</button></div></section>
+  if(cur>=3){ if(st==='receipt') out.push(`<section class="nudge" style="background:var(--warm)"><div class="k">Step 4 of 6 · Receipt</div><h2>Load your receipt to verify what you paid and what you saved</h2>${lens('receipt')}<div class="row2"><button class="btn w" data-rec="open" style="color:var(--warm)">Load receipt</button></div></section>
       <details class="more"><summary>No receipt? Log what you spent</summary><div class="in">${doneCard(x)}</div></details>`);
     else out.push(doneRow(`Receipt checked · ${money(ver)} verified savings`,'receipt')); }
   // 5 Close
-  if(st==='close') out.push(`<section class="nudge" style="background:var(--accent)"><div class="k">Step 5 of 5 · Close</div><h2>Move your verified savings</h2>${lens('close')}<div class="row2"><button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button></div></section>`);
-  if(st==='done') out.push(`<section class="nudge" style="background:#134d30"><div class="k">Week closed</div><h2>${money(ver)} moved to ${esc(S.goalName)}</h2><div class="row2"><button class="btn w" data-go="analytics">See your savings in Analytics</button></div></section>`);
+  if(st==='close') out.push(`<section class="nudge" style="background:var(--accent)"><div class="k">Step 5 of 6 · Close</div><h2>Move your verified savings</h2>${lens('close')}<div class="row2"><button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button></div></section>`);
+  if(cur>=5) out.push(doneRow(`${money(ver)} moved to ${esc(S.goalName)}`,'close'));
+  // 6 Review
+  if(st==='review') out.push(`<section class="nudge" style="background:#24466f"><div class="k">Step 6 of 6 · Review</div><h2>See how your week went</h2>${lens('review')}<div class="row2"><button class="btn w" data-go="analytics">Open Analytics</button><button class="btn o" data-reviewed="1">Done reviewing</button></div></section>`);
+  if(st==='done') out.push(doneRow('Week reviewed','review'),`<section class="nudge" style="background:#134d30"><div class="k">Week complete</div><h2>All six steps done. New sales arrive Friday.</h2><div class="row2"><button class="btn w" data-go="analytics">See your analytics</button></div></section>`);
   // More
   out.push(`<details class="more"><summary>More: deals, stores and sale days</summary><div class="in" style="display:flex;flex-direction:column;gap:12px">
     <button class="tile" data-why="timing"><div class="ic warm">${ICON.clock}</div><div><b>${timingHeadline()}</b><span>Sale days and today's tip</span></div><span class="chev">${ICON.chev}</span></button>
@@ -1985,6 +1988,7 @@ document.addEventListener('click',e=>{
   if(d.loop){ setLoop(d.loop); render(); return; }
   if(d.why){ const x=snapshot(); openSheet(`<h2 id="sheetTitle">${d.why==='timing'?'Sale days and tips':'Why this plan?'}</h2><div class="ins">${d.why==='timing'?insightsTiming()+insightsTip():insights(x.planRows,x.planTotal)}</div><button class="btn pri" id="closeSheet">Got it</button>`); return; }
   if(d.pick){ const o=saleOpts(), w=o.opts.find(z=>z.m===d.pick).w; S.mode=d.pick; S.store=w.k; S.split=null; setLoop('list'); render(); setTimeout(()=>{ const c=$('listCard'); c&&c.scrollIntoView({behavior:'smooth',block:'start'}); },60); toast('Shopping list ready for '+STORES[w.k].name); return; }
+  if(d.reviewed){ setLoop('done'); window.scrollTo(0,0); render(); toast('Week complete. See you Friday!'); return; }
   if(d.shopdone){ setLoop('receipt'); window.scrollTo(0,0); render(); toast('Nice. Load your receipt when you can.'); return; }
   if(d.approve){ setLoop('shop'); window.scrollTo(0,0); render(); toast('Shopping list approved'); return; }
   if(d.send){ try{ navigator.clipboard.writeText(listText()).catch(()=>{}); }catch(e){} openSheet(sendSheet()); return; }
@@ -1997,7 +2001,7 @@ document.addEventListener('click',e=>{
   if(d.rec==='close'){ const r=REC.res||recCompute(); const wk=weekKey(); S.verified[wk]=+r.verified.toFixed(2); const w=S.log[wk]; if(w){ w.shopped=true; w.actual=+r.spent.toFixed(2); }
     S.mine.forEach(m=>{ if(m.type==='staple'&&m.status!=='have') setStatus(m,'have'); }); S.done={}; setLoop('close'); closeSheet(); TAB='plan'; render(); toast('Receipt saved. Move your savings to the vault.'); return; }
   if(d.refund){ toast('Show this at the service desk. We’ll remind you to check the refund.'); return; }
-  if(d.closewk){ const v=S.verified[weekKey()]||0; S.vault=+(S.vault+v).toFixed(2); if(!Array.isArray(S.vaultLog)) S.vaultLog=[]; if(v>0) S.vaultLog.push({d:new Date().toISOString(),amt:v}); setLoop('done'); render(); toast(money(v)+' moved to your '+S.goalName+' vault'); return; }
+  if(d.closewk){ const v=S.verified[weekKey()]||0; S.vault=+(S.vault+v).toFixed(2); if(!Array.isArray(S.vaultLog)) S.vaultLog=[]; if(v>0) S.vaultLog.push({d:new Date().toISOString(),amt:v}); setLoop('review'); render(); toast(money(v)+' moved to your '+S.goalName+' vault'); return; }
   if(d.pc){ pcSheet(d.pc); return; }
   if(d.mystore){ const k=d.mystore; let st=myStores().slice(); st=st.includes(k)?st.filter(x=>x!==k):[...st,k]; if(!st.length){ toast('Keep at least one store'); return; } S.stores=st; if(!st.includes(S.store)) S.store=st[0]; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if(d.rad){ S.radius=Math.max(5,Math.min(50,(S.radius||10)+(+d.rad))); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
