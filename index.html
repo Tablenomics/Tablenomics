@@ -11,6 +11,7 @@
 .ushelf{display:flex;gap:10px;overflow-x:auto;padding-bottom:4px}.ucard{min-width:150px;background:var(--card);border-radius:18px;padding:12px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:6px}.ucard .row2 .btn{min-height:40px;font-size:13px;min-width:0;padding:4px}
 .vault{background:var(--accent);color:var(--accent-ink);border-radius:24px;padding:18px;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}.vault .big2{font-family:var(--f-display);font-size:32px;font-weight:800}.vault .vb{height:10px;border-radius:99px;background:rgba(255,255,255,.25);overflow:hidden}.vault .vb i{display:block;height:100%;background:var(--accent-ink)}.vault .seg button[aria-pressed="true"]{background:var(--accent-ink);color:var(--accent)}
 .demo{font-size:12px;color:var(--muted);text-align:center}
+.disc{font-size:13px;color:var(--muted);margin:0;line-height:1.4}
 .audit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}.audit3>div{border-radius:14px;padding:10px 4px;background:var(--soft)}.audit3 b{display:block;font-family:var(--f-display);font-size:20px}
 </style></head><body>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -1109,12 +1110,12 @@ function vSetup(){
     ${obChips(OB.algOther,'algOther')}<form class="add" data-obadd="algOther"><input placeholder="Other allergy, like kiwi" aria-label="Other allergy"><button>Add</button></form>
     <div class="lbl" style="margin-top:8px">Foods you'd rather not eat</div>
     ${obChips(OB.avoid,'avoid')}<form class="add" data-obadd="avoid"><input placeholder="Like pork or mushrooms" aria-label="Food to avoid"><button>Add</button></form>
-    <p class="small" style="margin:0">Dinners with these stay off your plan. Skip this if none apply.</p></section>${nav()}`;
+    <p class="small" style="margin:0">Dinners with these stay off your plan. Skip this if none apply.</p>${healthDisc()}</section>${nav()}`;
   if(s===4) body=`<div><p class="step">Question 4 of ${OB_STEPS}</p><h1>Is anyone eating for a health condition?</h1></div>
     <section class="card"><div class="opts">${Object.entries(COND).map(([c,v])=>`<button class="tog" data-obtog="conds" data-v="${c}" aria-pressed="${OB.conds.includes(c)}">${v.label}</button>`).join('')}
     <button class="tog" data-obnone="1" aria-pressed="${!OB.conds.length}">None</button></div>
     <p class="small" style="margin:0">We'll keep dinners within common limits, like sodium for blood pressure, and adjust that person's plate. To start, it applies to you. You can set it for each person later in <b>Me</b>.</p>
-    <p class="small" style="margin:0">Tablenomics gives general meal-planning information, not medical advice.</p></section>${nav()}`;
+    ${healthDisc()}</section>${nav()}`;
   if(s===5) body=`<div><p class="step">Question 5 of ${OB_STEPS}</p><h1>Where do you shop?</h1></div>
     <section class="card"><label class="lbl" for="obZip">Your zip code<small>So we can tell you if we have prices for your area</small></label>
     <input id="obZip" inputmode="numeric" maxlength="5" autocomplete="postal-code" value="${esc(OB.zip)}" placeholder="02917" style="font:inherit;font-size:20px;width:140px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)">
@@ -1418,7 +1419,7 @@ function planCard(){ const m=me(), A=S.members.filter(x=>x.age==='adult').length
   const stores=myStores().map(k=>STORES[k].name).join(', ');
   return `<section class="card"><div class="eb" style="font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)">Your plan is built for</div>
     <div class="tags">${[...new Set(tags)].map(t=>`<span class="${/^No /.test(t)?'al':''}">${esc(t)}</span>`).join('')}</div>
-    <p class="small" style="margin:0">Shopping at ${stores} · sodium up to ${S.rules.na} mg, added sugar up to ${S.rules.sug} g a serving</p></section>`; }
+    <p class="small" style="margin:0">Shopping at ${stores} · sodium up to ${S.rules.na} mg, added sugar up to ${S.rules.sug} g a serving</p>${healthDisc()}</section>`; }
 function valueCard(x){ const checked=R.length, left=R.filter(r=>!okHere(r)).length, deals=dealsInPlan(x), save=saleSavings(x);
   const allDeals=Object.values(TN.DEALS||{}).reduce((s,d)=>s+d.items.length,0);
   return `<section class="card"><h2>What we found for you this week</h2><div class="vgrid">
@@ -1426,7 +1427,7 @@ function valueCard(x){ const checked=R.length, left=R.filter(r=>!okHere(r)).leng
     <div>${deals?`<b>${deals}</b><span>sale items in your plan${save>=1?`, saving ${$0(save)}`:''}</span>`:`<b>${x.planRows.length}</b><span>items priced for your plan</span>`}</div>
     <div><b>${checked}</b><span>dinners checked against your health needs</span></div>
     <div><b>${left}</b><span>left out to keep you on track</span></div></div>
-    <p class="small" style="margin:0">Plus ${allDeals} deals across your stores this week. <button class="addbtn" data-go="shop" style="padding:4px 10px">See deals</button></p></section>`; }
+    ${priceDisc()}<p class="small" style="margin:0">Plus ${allDeals} deals across your stores this week. <button class="addbtn" data-go="shop" style="padding:4px 10px">See deals</button></p></section>`; }
 function goalsCard(){ const g=S.goal||goalSuggest();
   return `<section class="card"><h2>Your goals</h2>
     <div class="ctl"><div class="lbl">Monthly grocery goal<small>${S.goal?'Shown on Today':'Suggested from your household'}</small></div><div class="stepper"><button data-gk="-25" aria-label="Lower goal">−</button><output>${$0(g)}</output><button data-gk="25" aria-label="Raise goal">+</button></div></div>
@@ -1471,7 +1472,11 @@ function snapshot(){
 
 /* ---------- Today ---------- */
 const fmtD=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
-function priceNote(){ return `<p class="small" style="margin:0">Estimated prices · updated ${fmtD(TN.updated)} · check in store</p>`; }
+const PRICE_DISC="Prices are best estimates; the store's final price may differ.";
+const HEALTH_DISC="Always check labels for allergens. Not medical advice.";
+function priceDisc(st){ return `<p class="disc"${st?` style="${st}"`:''}>${PRICE_DISC}</p>`; }
+function healthDisc(st){ return `<p class="disc"${st?` style="${st}"`:''}>${HEALTH_DISC}</p>`; }
+function priceNote(){ return `<p class="disc">${PRICE_DISC} Updated ${fmtD(TN.updated)}.</p>`; }
 function vToday(x){
   const i=todayIdx, r=S.plan[i], h=heads(i), lf=i===0?fridayLunch():lunchFrom(i), me=S.members[0];
   const cooked=!!S.cooked[iso(i)], loser=S.members.find(m=>m.age==='adult'&&m.goal==='lose');
@@ -1494,7 +1499,7 @@ function vToday(x){
   ${tmr?`<button class="tile" data-day="${(i+1)%7}"><div class="ic">${ICON.clock}</div><div><b>Tomorrow: ${tmr.name}</b><span>${tmr.mins} minutes</span></div><span class="chev">${ICON.chev}</span></button>`:''}
   <button class="tile" data-go="shop"><div class="ic">${ICON.bag}</div><div style="flex:1;min-width:0"><b>${x.inCart===x.rows.length?'Shopping done':'Shopping at '+STORES[S.store].name}</b><span>${x.inCart} of ${x.rows.length} items in your cart</span><div class="bar" style="margin-top:6px"><i style="width:${x.rows.length?x.inCart/x.rows.length*100:0}%"></i></div></div><span class="chev">${ICON.chev}</span></button>
   ${loser?`<button class="tile" data-go="me"><div class="ic warm">${ICON.target}</div><div style="flex:1;min-width:0"><b>${esc(loser.name==='Me'?'Your':loser.name+"'s")} goal: ${loser.lbs} lbs in ${loser.weeks} weeks</b><span>${goalLine(loser)}</span>${goalBar(loser)}</div><span class="chev">${ICON.chev}</span></button>`:''}
-  <p class="small" style="text-align:center;margin:0">Estimated prices · updated ${fmtD(TN.updated)}</p>
+  <p class="disc" style="text-align:center">${PRICE_DISC} Updated ${fmtD(TN.updated)}.</p>
   <button class="tile" data-go="insights"><div class="ic warm">${ICON.clock}</div><div><b>${timingHeadline()}</b><span>Sale days and today's tip</span></div><span class="chev">${ICON.chev}</span></button>
   <button class="tile" data-go="insights"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>Store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>`;
 }
@@ -1517,7 +1522,7 @@ function vWeek(){
     ${starBtn(r)}
   </section>`:'<div class="card"><h2>Nothing fits this day</h2><p class="sub">Remove a food you avoid in Me.</p></div>'}
   <section class="card"><h2>All 7 dinners</h2><div class="week">${S.plan.map((p,k)=>`<button class="wrow${k===todayIdx&&sameWeek?' today':''}" data-day="${k}"><span class="d">${DAYS[k]}<small>${fmt(dayDate(k))}</small></span><span class="t">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}</span><span class="ck">${S.cooked[iso(k)]?ICON.check.replace('<svg','<svg width="22" height="22"'):''}</span></button>`).join('')}</div>
-  <button class="btn sec" id="regen">${ICON.shuffle}Show me different dinners</button></section>`;
+  <button class="btn sec" id="regen">${ICON.shuffle}Show me different dinners</button>${healthDisc()}</section>`;
 }
 
 /* ---------- Shop ---------- */
@@ -1558,7 +1563,7 @@ function vShop(x){
   <details class="more"><summary>Compare stores</summary><div class="in cmp">
     ${sums.map(t=>`<button class="r" data-store="${t.k}" aria-pressed="${t.k===S.store}"><span><b>${STORES[t.k].name}</b>${t.k===cheapest.k?'<span class="tag">Lowest</span>':''}${t.k===closest.k?'<span class="tag">Closest</span>':''}<br><span class="small">About ${t.mins} min${t.est?` · ${t.est} est.`:''}</span></span><b class="p">${money(t.total)}</b></button>`).join('')}
     <div class="ctl"><div class="lbl">"Nearby" means within<small>Used by Best of both</small></div><div class="stepper"><button data-k="maxMin" data-d="-5" aria-label="Shorter drive">−</button><output>${S.maxMin} min</output><button data-k="maxMin" data-d="5" aria-label="Longer drive">+</button></div></div>
-    <p class="small">Drive times are rough estimates for northern Rhode Island. ${STORES[S.store].name}: ${STORES[S.store].when}.</p></div></details>
+    ${priceDisc()}<p class="small">Drive times are rough estimates for northern Rhode Island. ${STORES[S.store].name}: ${STORES[S.store].when}.</p></div></details>
   ${vDeals()}`;
 }
 
@@ -1576,7 +1581,7 @@ function insightsHealth(){
   const uniq=[...new Set(adjLines)]; if(uniq.length){ items.push('Instead of dropping a family dinner, we adjust one person\'s plate when we can:'); uniq.slice(0,5).forEach(x=>items.push(x)); }
   blocked.slice(0,4).forEach(r=>items.push(`Left out <b>${r.name}</b>: ${healthBlock(r)}.`));
   if(people.length) items.push('Nutrient numbers are estimates from average ingredient values, not lab-exact. Follow your care team\'s advice.');
-  const nA=Object.keys(HA).length+Object.keys(CA).length; return card(ICON.target,'Allergies and health',`${nA?nA+' '+(nA===1?'allergy':'allergies'):'No allergies'} · ${people.length?people.length+' with a health focus':'no health focus'}`,items); }
+  items.push(HEALTH_DISC); const nA=Object.keys(HA).length+Object.keys(CA).length; return card(ICON.target,'Allergies and health',`${nA?nA+' '+(nA===1?'allergy':'allergies'):'No allergies'} · ${people.length?people.length+' with a health focus':'no health focus'}`,items); }
 function insightsMoney(x){ const m=x.month;
   return card(ICON.coin,'Money this month',`${money(Math.max(0,m.vsBudget))} under budget so far`,[]).replace('<ul></ul></details>','<ul>')+`<li>${MONTH}: ${money(Math.max(0,m.vsBudget))} under your budgets across ${m.W.length} week${m.W.length===1?'':'s'}.</li><li>Choosing this store saved ${money(m.vsStore)} compared with the priciest store.</li>${m.sale?`<li>Sale and locked-in prices saved about ${money(m.sale)}.</li>`:''}<li><button class="btn sec" data-go="savings" style="width:100%">See my savings</button></li></ul></details>`; }
 function doneCard(x){ const w=S.log[weekKey()]||{};
@@ -1584,7 +1589,7 @@ function doneCard(x){ const w=S.log[weekKey()]||{};
     <p class="small">${w.shopped?`Logged for the week of ${fmt(dayDate(0))}. Change the amount if your receipt was different.`:'Log your trip to track how much you save each month.'}</p>
     <div class="ctl"><label class="lbl" for="actual">What you spent<small>Leave blank to use the plan total (${money(x.total)})</small></label>
       <input id="actual" type="number" inputmode="decimal" placeholder="${x.total.toFixed(2)}" value="${w.actual??''}" style="width:130px;font:inherit;font-size:20px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></div>
-    ${w.shopped?'':`<button class="btn pri" data-shopped="1">${ICON.check}I'm done shopping</button>`}</section>`; }
+    ${priceDisc()}${w.shopped?'':`<button class="btn pri" data-shopped="1">${ICON.check}I'm done shopping</button>`}</section>`; }
 function vSavings(x){ const ym=weekKey().slice(0,7), m=x.month;
   const weeks=m.W.map(([k,w])=>{ const sp=(w.actual!=null&&w.actual!=='')?+w.actual:w.planned; const d=new Date(k+'T12:00');
     return `<div class="wrow" style="cursor:default"><span class="d">${d.toLocaleDateString('en-US',{month:'short',day:'numeric'})}<small>${STORES[w.store]?.name||''}</small></span><span class="t">${money(sp)} of ${money(w.budget)}<br><span class="small">${w.shopped?(w.actual!=null&&w.actual!==''?'From your receipt':'Logged at the plan total'):'Planned, not logged yet'}</span></span><span class="ck" style="color:${sp<=w.budget?'var(--accent)':'var(--bad)'};font-weight:700">${sp<=w.budget?'+'+money(w.budget-sp):'−'+money(sp-w.budget)}</span></div>`; }).join('');
@@ -1599,7 +1604,7 @@ function vSavings(x){ const ym=weekKey().slice(0,7), m=x.month;
     <div class="stat"><div class="flame">${ICON.coin}</div><b>${money(m.sale)}</b><span>saved from sales and locked-in prices</span></div></div>
   <section class="card"><h2>Week by week</h2><div class="week">${weeks||'<p class="small">No weeks yet.</p>'}</div>
     <p class="small">"Saved" means your budget minus what you spent. Log each trip in Shop, and add your receipt total if it was different. This prototype only has this week; past weeks fill in as you use it.</p></section>
-  <button class="btn sec" data-go="shop">Log this week's shopping</button></div></details>`; }
+  ${priceDisc()}<button class="btn sec" data-go="shop">Log this week's shopping</button></div></details>`; }
 
 /* ---------- Me ---------- */
 function vMe(){ const x=snapshot();
@@ -1614,6 +1619,7 @@ function vMe(){ const x=snapshot();
   ${vRot()}
   <section class="card"><h2>Who's eating</h2><p class="small">Everyone eats the same dinner, with portions sized for each person.</p>
     ${S.members.map(memberHtml).join('')}
+    ${healthDisc()}
     <button class="btn sec" id="addMem">Add a person</button></section>
   <section class="card"><div class="ctl"><div class="lbl">Weekly budget</div><div class="stepper"><button data-k="budget" data-d="-10" aria-label="Lower budget">−</button><output>$${S.budget}</output><button data-k="budget" data-d="10" aria-label="Raise budget">+</button></div></div></section>
   <section class="card"><h2>My food standards</h2>
@@ -1629,7 +1635,7 @@ function vMe(){ const x=snapshot();
     <form class="add" data-add="like"><input placeholder="Add a food you like" aria-label="Food you like"><button>Add</button></form></section>
   </div></details>
   <button class="btn sec" data-redo="1">Answer the setup questions again</button>
-  <p class="small" style="text-align:center">Your settings are saved on this device only. Tablenomics does not collect your data.</p><p class="small" style="text-align:center">Tablenomics gives general meal-planning information, not medical advice. Follow your doctor's or dietitian's guidance.</p><p class="small" style="text-align:center"><a href="privacy.html" style="color:var(--accent)">Privacy policy</a> · <a href="mailto:hello@tablenomics.app" style="color:var(--accent)">hello@tablenomics.app</a></p>`;
+  <p class="small" style="text-align:center">Your settings are saved on this device only. Tablenomics does not collect your data.</p><p class="small" style="text-align:center">${HEALTH_DISC} Follow your doctor's or dietitian's guidance.</p><p class="small" style="text-align:center"><a href="privacy.html" style="color:var(--accent)">Privacy policy</a> · <a href="mailto:hello@tablenomics.app" style="color:var(--accent)">hello@tablenomics.app</a></p>`;
 }
 function memberHtml(m){ const pace=m.lbs/m.weeks;
   return `<div class="mem" data-mid="${m.id}">
@@ -1669,6 +1675,7 @@ function openRecipe(i){
     <h4>Plates</h4><div class="card" style="box-shadow:none;padding:0">${platesBox(r,i)}</div>
     <h4>You need</h4><ul>${ingr(r,i).map(t=>`<li>${t}</li>`).join('')}<li>From your pantry: ${h.pantry}</li></ul>
     <h4>Steps</h4><ol>${h.steps.map(t=>`<li>${t}</li>`).join('')}</ol>
+    ${healthDisc()}
     ${starBtn(r)}
     <div class="row2" style="margin-top:18px"><button class="btn ${S.cooked[iso(i)]?'done':'pri'}" data-cook="${i}">${ICON.check}${S.cooked[iso(i)]?'Cooked!':'We cooked it'}</button><button class="btn sec" id="closeSheet">Close</button></div>`;
   $('scrim').hidden=false; $('sheet').scrollTop=0; setTimeout(()=>$('sheet').focus({preventScroll:true}),50);
@@ -1735,9 +1742,9 @@ function vLoop(x){
   return `<div class="loop" role="group" aria-label="This week's steps">${steps}</div>
   <section class="card"><div class="stat3"><div><small>Budget</small><b>$${S.budget}</b></div><div><small>Planned</small><b>$${Math.round(x.total)}</b></div><div><small>Savings target</small><b style="color:var(--accent)">$${S.saveTarget}</b></div></div>
     <div class="bar"><i style="width:${Math.min(100,(closed?ver:exp)/S.saveTarget*100)}%"></i></div>
-    <div class="small" style="display:flex;justify-content:space-between"><span>${closed?money(ver)+' verified by receipt':money(exp)+' expected from sales and store'}</span><span>Target $${S.saveTarget}</span></div></section>
+    <div class="small" style="display:flex;justify-content:space-between"><span>${closed?money(ver)+' verified by receipt':money(exp)+' expected from sales and store'}</span><span>Target $${S.saveTarget}</span></div>${priceDisc()}</section>
   <section class="nudge" style="background:${nb[0]}"><div class="k">${nb[1]}</div><h2>${nb[2]}</h2><div class="row2">${nb[3]}</div></section>
-  <div class="tiles3"><button data-go="me" class="${df?'badt':''}"><small>Diet</small><b>${df?df+' heads-up':'All fit'}</b></button><button data-go="pantry" class="${lo?'warn':''}"><small>Pantry</small><b>${lo?lo+' low or out':'All stocked'}</b></button><button data-pc="__budget"><small>Budget</small><b>${left>=0?money(left)+' left':money(-left)+' over'}</b></button></div>
+  <div class="tiles3"><button data-go="me" class="${df?'badt':''}"><small>Diet</small><b>${df?df+' heads-up':'All fit'}</b></button><button data-go="pantry" class="${lo?'warn':''}"><small>Pantry</small><b>${lo?lo+' low or out':'All stocked'}</b></button><button data-pc="__budget"><small>Budget</small><b>${left>=0?money(left)+' left':money(-left)+' over'}</b></button></div>${healthDisc('margin:-6px 0 0')}
   <form class="addbar" id="planAdd"><input id="addTxt" placeholder="Add an item, like milk" aria-label="Add an item" autocomplete="off"><button type="button" class="mic" data-mic="1" aria-label="Say items to add">${SVG.mic}</button><button class="go">Add</button></form>`;
 }
 function vPlan(x){ return `<div><p class="sub">Week of ${fmt(dayDate(0))}</p><h1>Your Weekly Plan</h1></div>${vLoop(x)}`+vShop(x).replace(/<div><p class="sub">What matters most this week\?<\/p><h1>Shop<\/h1><\/div>/,'').replace('<section class="card"><div class="ctl"><h2>Your list</h2>','<section class="card" id="listCard"><div class="ctl"><h2>Your list</h2>'); }
@@ -1763,7 +1770,7 @@ function vMeNew(x){ const wk=weekKey(), ym=wk.slice(0,7);
     <div class="stat3" style="grid-template-columns:repeat(2,minmax(0,1fr));text-align:left"><div><div class="big2">${money(SAVP==='week'?verW:verM)}</div><small style="color:inherit;opacity:.85">✓ Verified by receipts</small></div><div><div class="big2" style="opacity:.7">${money(SAVP==='week'?estW:estM)}</div><small style="color:inherit;opacity:.85">Estimated from ads</small></div></div>
     <div><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><b style="color:inherit">Vault: ${esc(S.goalName)}</b><span>${money(S.vault)} of $${S.goalTarget}</span></div><div class="vb"><i style="width:${Math.min(100,S.vault/S.goalTarget*100)}%"></i></div></div>
     <form class="add" id="goalForm" style="margin:0"><input id="goalName" value="${esc(S.goalName)}" aria-label="What you're saving for" style="color:var(--ink)"><input id="goalTarget" value="${S.goalTarget}" inputmode="numeric" aria-label="Savings target in dollars" style="max-width:90px;color:var(--ink)"><button>Save</button></form>
-    <p style="margin:0;font-size:13px;opacity:.85">The vault is a running total in the app. Move the money in your bank's app.</p></section>
+    <p style="margin:0;font-size:13px;opacity:.85">${PRICE_DISC} The vault is a running total in the app. Move the money in your bank's app.</p></section>
   ${meHtml}
   <details class="more"><summary>Insights: sale days, tips, why this plan</summary><div class="in">${vInsights(x)}</div></details>`; }
 /* ----- receipt (demo reading) ----- */
@@ -1787,13 +1794,13 @@ function recHtml(){
     ${r.flag?`<div class="tile" style="cursor:default;border:1px solid var(--bad-bg)"><div class="ic" style="background:var(--bad-bg);color:var(--bad)">${SVG.warn}</div><div><b>${esc(r.flag.name)}</b><span>Rang $${r.flag.paid} · ad $${r.flag.ad}</span></div><button class="addbtn" data-refund="1">Get refund</button></div>`:''}
     <section class="card" style="padding:12px;box-shadow:none;background:var(--bg)"><b>Also from this receipt</b>
       <div class="small">Pantry items marked Have: <b>${r.toPantry}</b> · Duplicate check: <b>new receipt ✓</b> · Store-card savings, unplanned buys and how fast you use staples appear here once receipts are read for real.</div></section>
-    <p class="small" style="margin:0">Test version: the overcharge is a sample so you can see the audit.</p>
+    <p class="small" style="margin:0">Test version: the overcharge is a sample so you can see the audit.</p>${priceDisc()}
     <button class="btn pri" data-rec="close">Close the week</button>`; }
 function openReceipt(stage){ REC={stage:stage||'pick',n:0,total:'',res:null}; openSheet(recHtml()); }
 function recRead(){ REC.stage='read'; REC.n=0; openSheet(recHtml()); const tick=()=>{ REC.n++; if($('scrim').hidden||REC.stage!=='read') return; $('sheet').innerHTML=`<div class="grab"></div>${recHtml()}`; if(REC.n<READ.length) setTimeout(tick,520); }; setTimeout(tick,520); }
 /* ----- price check sheet ----- */
 function pcSheet(id){
-  if(id==='__budget'){ const x=snapshot(); openSheet(`<h2 id="sheetTitle">Budget this week</h2><div class="stat3"><div><small>Budget</small><b>$${S.budget}</b></div><div><small>Planned</small><b>${money(x.total)}</b></div><div><small>Left</small><b>${money(S.budget-x.total)}</b></div></div><p class="small">Change your budget in Me.</p><button class="btn pri" id="closeSheet">Got it</button>`); return; }
+  if(id==='__budget'){ const x=snapshot(); openSheet(`<h2 id="sheetTitle">Budget this week</h2><div class="stat3"><div><small>Budget</small><b>$${S.budget}</b></div><div><small>Planned</small><b>${money(x.total)}</b></div><div><small>Left</small><b>${money(S.budget-x.total)}</b></div></div>${priceDisc()}<p class="small">Change your budget in Me.</p><button class="btn pri" id="closeSheet">Got it</button>`); return; }
   const p=byId[id]; if(!p) return; const i=pcInfo(p)||['ok','Typical'];
   const bars=[]; if(p.reg&&p.reg>p.price) bars.push(['Regular',p.reg,0]);
   (S.stores||Object.keys(STORES)).forEach(k=>{ const q=itemAt(k,id); if(q&&!q.noPrice&&q.price) bars.push([STORES[k].name,q.price,k===S.store?2:1]); });
@@ -1803,6 +1810,7 @@ function pcSheet(id){
     <div style="display:flex;align-items:flex-end;gap:12px;height:150px;border-bottom:1px solid var(--line);padding-top:20px">${bars.map(([l,v,c])=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px"><span class="small">$${v.toFixed(2)}</span><i style="display:block;width:100%;border-radius:6px 6px 0 0;height:${v/mx*100}px;background:${c===2?'var(--accent)':c===1?'var(--line)':'var(--warm-soft)'}"></i></div>`).join('')}</div>
     <div style="display:flex;gap:12px">${bars.map(([l])=>`<div class="small" style="flex:1;text-align:center">${esc(l)}</div>`).join('')}</div>
     <p class="small" style="margin:0">Per ${p.unit==='lb'?'pound':'item'}. Your own price history, with your usual price and 90-day low, starts with your first receipt.</p>
+    ${priceDisc()}
     <button class="btn pri" id="closeSheet">Got it</button>`); }
 /* ----- assistant (answers from your own data, on this phone) ----- */
 function chatAnswers(){ const x=snapshot(), sums=[...x.sums].sort((a,b)=>a.total-b.total);
@@ -1820,7 +1828,7 @@ function chatHtml(){ const qa=chatAnswers(); const q=S.mine.find(m=>m.type==='st
   <div style="display:flex;flex-direction:column;gap:8px">${CHAT.map(m=>`<div class="bub ${m[0]}">${esc(m[1])}</div>`).join('')}</div>
   ${pending?`<div class="row2"><button class="btn sec" data-ask="yes">Yes, still have it</button><button class="btn sec" data-ask="no">No, it's gone</button></div>`:''}
   <div style="display:flex;flex-wrap:wrap;gap:6px">${qa.map((a,i)=>`<button class="addbtn" data-askq="${i}" style="padding:8px 12px">${esc(a[0])}</button>`).join('')}</div>
-  <p class="small" style="margin:0">Answers come from your own list and pantry, on this phone.</p>`; }
+  <p class="small" style="margin:0">Answers come from your own list and pantry, on this phone.</p>${priceDisc()}`; }
 /* ----- voice ----- */
 function startMic(btn,target){ const SR=window.SpeechRecognition||window.webkitSpeechRecognition;
   if(!SR){ toast('Voice works in Chrome. Type your items instead.'); return; }
