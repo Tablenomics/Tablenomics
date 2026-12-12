@@ -1435,12 +1435,14 @@ function valueCard(x){ const checked=R.length, left=R.filter(r=>!okHere(r)).leng
     <div><b>${left}</b><span>left out to keep you on track</span></div></div>
     ${priceDisc()}<p class="small" style="margin:0">Plus ${allDeals} deals across your stores this week. <button class="addbtn" data-go="shop" style="padding:4px 10px">See deals</button></p></section>`; }
 function goalsCard(){ const g=S.goal||goalSuggest();
-  return `<section class="card" id="goalsCard"><h2>Your goals</h2>
+  return `<section class="card" id="goalsCard"><h2>Your money goals</h2>
     <div class="ctl"><div class="lbl">Monthly grocery goal<small>${S.goal?'Shown in Analytics':'Suggested from your household'}</small></div><div class="stepper"><button data-gk="-25" aria-label="Lower goal">−</button><output>${$0(g)}</output><button data-gk="25" aria-label="Raise goal">+</button></div></div>
     ${S.goal?'':`<button class="btn pri" data-gk="0">Use ${$0(g)} as my goal</button>`}
-    <p class="small" style="margin:0">Health goal: ${(me().conds||[]).length?(me().conds.map(c=>COND[c].label).join(', ')):me().goal==='lose'?`lose ${me().lbs} lb`:'eat healthier'}. Change it in Settings below.</p>
-    <div class="lbl" style="margin-top:6px">Savings goal<small>What your vault is for, and how much</small></div>
-    <form class="add" id="goalForm" style="margin:0"><input id="goalName" value="${esc(S.goalName)}" aria-label="What you're saving for"><input id="goalTarget" value="${S.goalTarget}" inputmode="numeric" aria-label="Savings target in dollars" style="max-width:90px"><button>Save</button></form></section>`; }
+    <div class="lbl" style="margin-top:6px">Savings goal<small style="display:block;margin-top:2px">Name what your grocery savings are for and set a target. Your vault in Analytics tracks your progress.</small></div>
+    <form id="goalForm" style="margin:0;display:grid;grid-template-columns:minmax(0,1fr) 110px;gap:8px;align-items:end">
+      <label class="small" style="display:flex;flex-direction:column;gap:4px;font-weight:700">Saving for<input id="goalName" value="${esc(S.goalName)}" placeholder="Vacation" style="font:inherit;font-size:17px;font-weight:400;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0"></label>
+      <label class="small" style="display:flex;flex-direction:column;gap:4px;font-weight:700">Target ($)<input id="goalTarget" value="${S.goalTarget}" inputmode="numeric" placeholder="500" style="font:inherit;font-size:17px;font-weight:400;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0"></label>
+      <button class="btn sec" style="grid-column:1/-1">Save savings goal</button></form></section>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-gk]'); if(!b) return; const d=+b.dataset.gk; S.goal=Math.max(50,(S.goal||goalSuggest())+d); const y=window.scrollY; render(); window.scrollTo(0,y); if(d===0) toast('Goal set'); });
 document.addEventListener('toggle',e=>{ if(e.target.id==='meSettings') ME_SET_OPEN=e.target.open; },true);
 
@@ -1631,7 +1633,7 @@ function vMe(){ const x=snapshot();
   return `<div><p class="sub">Your personal plan</p><h1>Me</h1></div>
   ${planCard()}
   ${goalsCard()}
-  <details class="more" id="meSettings"${ME_SET_OPEN?' open':''}><summary>Settings: stores, household, health, budget, foods</summary><div class="in">
+  <details class="more" id="meSettings"${ME_SET_OPEN?' open':''}><summary>Other preferences: stores, household, health, budget, foods</summary><div class="in">
   ${storesCard()}
   ${vRot()}
   <section class="card"><h2>Who's eating</h2><p class="small">Everyone eats the same dinner, with portions sized for each person.</p>
@@ -1827,6 +1829,10 @@ function vMeNew(x){ const meHtml=vMe().replace(/<div><p class="sub">Your persona
 function wkOf(n){ const d=dayDate(0); d.setDate(d.getDate()-7*n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fmtWk(k){ const a=new Date(k+'T12:00'), b=new Date(a); b.setDate(b.getDate()+6); const m=x=>x.toLocaleDateString('en-US',{month:'short'}); return m(a)===m(b)?`${m(a)} ${a.getDate()}–${b.getDate()}`:`${m(a)} ${a.getDate()} – ${m(b)} ${b.getDate()}`; }
 function inPeriod(k){ const wk=weekKey(); return SAVP==='week'?k===wk:SAVP==='month'?k.slice(0,7)===wk.slice(0,7):k.slice(0,4)===wk.slice(0,4); }
+function goalAct(){ const g=S.goalName||'', n=esc(g);
+  if(/debt|loan|card|credit|mortgage|bill/i.test(g)) return `make an extra payment of the same amount on your debt.`;
+  if(/invest|retire|401|ira|stock|brokerage|fund/i.test(g)) return `add the same amount to your investment account.`;
+  return `move the same amount into savings for ${n||'your goal'}.`; }
 function savingsCard(x){ const wk=weekKey(); if(!S.expHist||typeof S.expHist!=='object') S.expHist={}; S.expHist[wk]=+expSave(x).toFixed(2); if(!Array.isArray(S.vaultLog)) S.vaultLog=[];
   const keys=[...new Set([...Object.keys(S.expHist),...Object.keys(S.verified)])].filter(inPeriod);
   const exp=keys.reduce((a,k)=>a+(S.expHist[k]||0),0), ver=keys.reduce((a,k)=>a+(S.verified[k]||0),0), nVer=keys.filter(k=>S.verified[k]!=null).length;
@@ -1848,7 +1854,7 @@ function savingsCard(x){ const wk=weekKey(); if(!S.expHist||typeof S.expHist!=='
     <p class="small" style="margin:0">Savings here means paying less than the regular price. Coming in under budget shows on the Budget card in Plan.</p>
     ${priceDisc()}</section>
   <section class="vault"><b style="color:inherit;font-size:19px">Your vault</b>
-    <p style="margin:0;font-size:14px;opacity:.9">A running total of the verified savings you set aside for a goal. Tablenomics doesn't hold money. Move the same amount in your bank's app.</p>
+    <p style="margin:0;font-size:14px;opacity:.9">A running total of the verified savings you set aside for a goal. Tablenomics doesn't hold money, so ${goalAct()}</p>
     <div><div style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px"><b style="color:inherit">${esc(S.goalName)}</b><span>${money(S.vault)} of $${S.goalTarget}</span></div><div class="vb"><i style="width:${Math.min(100,S.vault/S.goalTarget*100)}%"></i></div></div>
     <div style="font-size:14px;display:flex;flex-direction:column;gap:4px">
       <span><b style="color:inherit">Last move:</b> ${last?`+${money(last.amt)} on ${new Date(last.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:'Nothing moved yet. Close a week in Plan to add verified savings.'}</span>
