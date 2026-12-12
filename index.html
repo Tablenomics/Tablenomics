@@ -1647,6 +1647,7 @@ function storesCard(){ const mine=myStores(), r=S.radius||10;
     <p class="small" style="margin:0">Today we have weekly prices for these 3 stores in northern Rhode Island. As we add stores, the ones within ${r} miles of your zip code will show up here for you to pick.</p></section>`; }
 function vMe(){ const x=snapshot();
   return `<div><p class="sub">Your personal plan</p><h1>Profile</h1></div>
+  <button class="btn sec" data-redo="1">Answer questions to set up your profile</button>
   ${planCard()}
   ${goalsCard()}
   <details class="more" id="meSettings"${ME_SET_OPEN?' open':''}><summary>Other preferences: stores, household, health, budget, foods</summary><div class="in">
@@ -1669,7 +1670,6 @@ function vMe(){ const x=snapshot();
     <div class="chips">${S.like.map((w,i)=>`<button data-rm="like" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')||'<span class="small">Nothing yet.</span>'}</div>
     <form class="add" data-add="like"><input placeholder="Add a food you like" aria-label="Food you like"><button>Add</button></form></section>
   </div></details>
-  <button class="btn sec" data-redo="1">Answer the setup questions again</button>
   <p class="small" style="text-align:center">Your settings are saved on this device only. Tablenomics does not collect your data.</p><p class="small" style="text-align:center">${HEALTH_DISC} Follow your doctor's or dietitian's guidance.</p><p class="small" style="text-align:center"><a href="privacy.html" style="color:var(--accent)">Privacy policy</a> · <a href="mailto:hello@tablenomics.app" style="color:var(--accent)">hello@tablenomics.app</a></p>`;
 }
 function avatarHtml(m,size){ const ini=(m.name||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(), ok=typeof m.photo==='string'&&m.photo.startsWith('data:image/');
@@ -2043,7 +2043,7 @@ document.addEventListener('click',e=>{
   const d=t.dataset;
   if(t.closest('nav.tabs')&&d.tab){ go(d.tab); return; }
   if(d.go){ go(d.go); return; }
-  if(d.redo){ OB=obFresh(); S.onboarded=false; window.scrollTo(0,0); render(); return; }
+  if(d.redo){ OB=obFresh(); OB.step=1; S.onboarded=false; window.scrollTo(0,0); render(); return; }
   if(d.day!==undefined){ DAYSEL=+d.day; if(TAB!=='meals') go('meals'); else render(); return; }
   if(d.recipe!==undefined){ openRecipe(+d.recipe); return; }
   if(t.id==='closeSheet'){ closeSheet(); return; }
