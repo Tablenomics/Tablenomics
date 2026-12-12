@@ -19,6 +19,7 @@
 button.logo{border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left}
 .lens{font-size:14px;font-style:italic;color:var(--muted);margin:0;line-height:1.4}
 .nudge .lens{color:inherit;opacity:.9}
+.econ ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center}.econ li{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 2px}.econ li+li::before{content:"";position:absolute;top:15px;right:50%;width:100%;height:2px;background:var(--accent);opacity:.35}.econ i{position:relative;z-index:1;width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:var(--soft);color:var(--accent);border:2px solid var(--accent);font-style:normal;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}.econ b{font-size:13px}.econ span{font-size:12px;color:var(--muted);line-height:1.25}
 .disc{font-size:13px;color:var(--muted);margin:0;line-height:1.4}
 .audit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}.audit3>div{border-radius:14px;padding:10px 4px;background:var(--soft)}.audit3 b{display:block;font-family:var(--f-display);font-size:20px}
 </style></head><body>
@@ -1090,7 +1091,7 @@ let OB=obFresh();
 function obChips(list,key){ return list.length?`<div class="chips">${list.map((w,i)=>`<button data-obrm="${key}" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''; }
 function obStepper(key,label,sub,min,max,val){ return `<div class="ctl"><div class="lbl">${label}${sub?`<small>${sub}</small>`:''}</div><div class="stepper"><button data-obn="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Fewer ${label.toLowerCase()}">−</button><output>${val}</output><button data-obn="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`; }
 function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&&((k==='plan'&&['start','meals','sales'].includes(st))||(k==='shop'&&st==='list')||(k==='rec'&&(st==='receipt'||st==='close')))?'<i class="here">You\u2019re here</i>':'';
-  return `<div class="welcome"><div style="border-left:4px solid var(--accent);padding:2px 0 2px 12px"><div style="font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.2">The economics of your table.</div><div class="small" style="margin-top:2px">Plan meals, shop the best prices, and keep what you save.</div></div>
+  return `<div class="welcome"><div style="border-left:4px solid var(--accent);padding:2px 0 2px 12px"><div style="font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.2">Connecting Economics to Food Decisions</div><div class="small" style="margin-top:2px">Plan meals, shop the best prices, and keep what you save.</div></div>
     <div><p class="sub" style="color:var(--accent);font-weight:700">${onb?'Welcome back':'Let\u2019s get started'}</p><h1>Where are you this week?</h1><p class="small" style="margin:6px 0 0">Pick one. You can change it anytime.</p></div>
     <div class="wgrid">
       <button data-welcome="setup">${SVG.home}<b>Profile</b><span>${onb?'Household, stores, budget and preferences':'Set up your household and stores'}</span></button>
@@ -1099,7 +1100,7 @@ function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&
       <button data-welcome="rec" class="fast">${here('rec')||'<i>Fastest start</i>'}${SVG.rec}<b>Receipt</b><span>Check what you paid and what you saved</span></button>
     </div>
     ${onb?'<button class="btn pri" data-welcome="resume">Continue where I left off</button>':''}
-    <p class="small" style="text-align:center;margin:0">Meals · Sales · List · Receipt · Close</p>
+    <div class="econ" role="img" aria-label="Your weekly buying cycle: Meals, plan demand. Sales, compare suppliers. List, purchase list. Receipt, verify. Close, keep the savings. Review, your analytics."><ol>${[['Meals','Plan demand'],['Sales','Compare suppliers'],['List','Purchase list'],['Receipt','Verify'],['Close','Keep the savings'],['Review','Your analytics']].map((x,i)=>`<li><i>${i+1}</i><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol><p class="small" style="text-align:center;margin:8px 0 0">The same buying cycle a business runs, repeated every week.</p></div>
     <p class="small" style="text-align:center;margin:0">Your answers stay on this phone.</p></div>`; }
 let WELCOME_DONE=false;
 function vSetup(){
