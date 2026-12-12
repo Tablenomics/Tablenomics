@@ -19,7 +19,7 @@
 button.logo{border:0;background:none;padding:0;color:inherit;cursor:pointer;text-align:left}
 .lens{font-size:14px;font-style:italic;color:var(--muted);margin:0;line-height:1.4}
 .nudge .lens{color:inherit;opacity:.9}
-.econ ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center}.econ li{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 2px}.econ li+li::before{content:"";position:absolute;top:15px;right:50%;width:100%;height:2px;background:var(--accent);opacity:.35}.econ i{position:relative;z-index:1;width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:var(--soft);color:var(--accent);border:2px solid var(--accent);font-style:normal;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}.econ b{font-size:13px}.econ span{font-size:12px;color:var(--muted);line-height:1.25}
+.econ ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center}.econ li{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 2px}.econ li+li::before{content:"";position:absolute;top:15px;right:50%;width:100%;height:2px;background:var(--accent);opacity:.35}.econ li+li::after{content:"";position:absolute;top:11px;right:calc(50% + 17px);border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid var(--accent);opacity:.75}.econ i{position:relative;z-index:1;width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:var(--soft);color:var(--accent);border:2px solid var(--accent);font-style:normal;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}.econ b{font-size:13px}.econ span{font-size:12px;color:var(--muted);line-height:1.25}
 .disc{font-size:13px;color:var(--muted);margin:0;line-height:1.4}
 .audit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}.audit3>div{border-radius:14px;padding:10px 4px;background:var(--soft)}.audit3 b{display:block;font-family:var(--f-display);font-size:20px}
 </style></head><body>
@@ -1091,7 +1091,7 @@ let OB=obFresh();
 function obChips(list,key){ return list.length?`<div class="chips">${list.map((w,i)=>`<button data-obrm="${key}" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''; }
 function obStepper(key,label,sub,min,max,val){ return `<div class="ctl"><div class="lbl">${label}${sub?`<small>${sub}</small>`:''}</div><div class="stepper"><button data-obn="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Fewer ${label.toLowerCase()}">−</button><output>${val}</output><button data-obn="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`; }
 function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&&((k==='plan'&&['start','meals','sales'].includes(st))||(k==='shop'&&st==='list')||(k==='rec'&&['receipt','close','review'].includes(st)))?'<i class="here">You\u2019re here</i>':'';
-  return `<div class="welcome"><div style="border-left:4px solid var(--accent);padding:2px 0 2px 12px"><div style="font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.2">Connecting Economics to Food Decisions</div><div class="small" style="margin-top:2px">Plan meals, shop the best prices, and keep what you save.</div></div>
+  return `<div class="welcome"><div style="border-left:4px solid var(--accent);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:14px"><div><div style="font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.2">Connecting Economics to Food Decisions</div><div class="small" style="margin-top:2px">Run your groceries using economic principles. Plan meals, shop the best prices, and keep what you save.</div></div>${econGraphic()}</div>
     <div><p class="sub" style="color:var(--accent);font-weight:700">${onb?'Welcome back':'Let\u2019s get started'}</p><h1>Where are you this week?</h1><p class="small" style="margin:6px 0 0">Pick one. You can change it anytime.</p></div>
     <div class="wgrid">
       <button data-welcome="setup">${SVG.home}<b>Profile</b><span>${onb?'Household, stores, budget and preferences':'Set up your household and stores'}</span></button>
@@ -1099,9 +1099,8 @@ function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&
       <button data-welcome="shop">${here('shop')}${SVG.cart}<b>List</b><span>Add items, then send it to the store or take it shopping</span></button>
       <button data-welcome="rec" class="fast">${here('rec')||'<i>Fastest start</i>'}${SVG.rec}<b>Receipt</b><span>Check what you paid and what you saved</span></button>
     </div>
-    ${onb?'<button class="btn pri" data-welcome="resume">Continue where I left off</button>':''}
-    <div class="econ" role="img" aria-label="Your weekly buying cycle: Meals, plan demand. Sales, compare suppliers. List, purchase list. Receipt, verify. Close, keep the savings. Review, your analytics."><ol>${[['Meals','Plan demand'],['Sales','Compare suppliers'],['List','Purchase list'],['Receipt','Verify'],['Close','Keep the savings'],['Review','Your analytics']].map((x,i)=>`<li><i>${i+1}</i><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol><p class="small" style="text-align:center;margin:8px 0 0">The same buying cycle a business runs, repeated every week.</p></div>
-    <p class="small" style="text-align:center;margin:0">Your answers stay on this phone.</p></div>`; }
+    ${onb?'<button class="btn pri" data-welcome="resume">Continue where I left off</button>':''}</div>`; }
+function econGraphic(){ return `<div class="econ" role="img" aria-label="Your weekly buying cycle: Meals, plan demand. Sales, compare suppliers. List, purchase list. Receipt, verify. Close, keep the savings. Review, your analytics."><ol>${[['Meals','Plan demand'],['Sales','Compare suppliers'],['List','Purchase list'],['Receipt','Verify'],['Close','Keep the savings'],['Review','Your analytics']].map((x,i)=>`<li><i>${i+1}</i><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol></div>`; }
 let WELCOME_DONE=false;
 function vSetup(){
   const s=OB.step, prog=`<div class="prog" aria-hidden="true">${Array.from({length:OB_STEPS+1},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
@@ -1783,7 +1782,7 @@ function budgetCard(x){ const st=loopStep(), exp=expSave(x), ver=S.verified[week
 function servingCost(r){ return r.items.reduce((a,[id,q])=>{ const p=itemAt(S.store,id); if(!p||p.noPrice||!p.price) return a; return a+q*(p.unit==='lb'&&!p.size?p.price:p.price/(p.size||1)); },0); }
 const LENS={meals:'Plan your demand: buy only what you’ll cook.',sales:'Compare suppliers: the same dinners can cost more at one store than another.',list:'Your purchase list: everything you need, nothing extra.',receipt:'Verify what you paid against the ad, and turn expected savings into real ones.',close:'Put verified savings to work, so every grocery dollar earns its keep.',review:'Review the results: see what worked and what to change next week.'};
 const lens=k=>`<p class="lens">${LENS[k]}</p>`;
-function doneRow(txt,key){ return `<button class="tile" data-loop="${key}" style="padding:12px 16px"><div class="ic" style="background:var(--accent);color:var(--accent-ink)">${ICON.check}</div><div style="flex:1;min-width:0"><b>${txt}</b></div><span class="small" style="color:var(--accent);font-weight:700">Change</span></button>`; }
+function doneRow(txt,key){ const lab=(LOOP.find(s=>s[0]===key)||[])[1]||''; return `<button class="tile" data-loop="${key}" style="padding:12px 16px"><div class="ic" style="background:var(--accent);color:var(--accent-ink)">${ICON.check}</div><div style="flex:1;min-width:0"><b>${lab?`<span style="color:var(--accent)">${lab}:</span> `:''}${txt}</b></div><span class="small" style="color:var(--accent);font-weight:700">Change</span></button>`; }
 function saleOpts(){ const sums=myStores().map(k=>{ const rows=list(k,S.plan); return {k,rows,total:rows.reduce((a,r)=>a+r.cost,0),mins:STORES[k].mins,deals:rows.filter(r=>r.p.deal).length}; });
   return {sums,opts:['price','time','both'].map(m=>({m,w:pick(sums,m)}))}; }
 function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]||0, store=STORES[S.store].name, nD=S.plan.filter(Boolean).length;
@@ -1794,7 +1793,7 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
   else if(st==='meals') out.push(`<section class="card"><div class="stepk">Step 1 of 6 · Meals</div><h2 style="margin:0">Approve this week's dinners</h2>${lens('meals')}<p class="small" style="margin:0">Swap any dinner you don't want.${(n=>n<nD?` Only ${n} dinners fit your food standards this week, so one repeats. Loosen a standard in Profile for more choices.`:'')(R.filter(okHere).length)}</p>
     <div class="week">${S.plan.map((p,i)=>`<div class="wrow" style="cursor:default"><span class="d">${DAYS[i]}<small>${fmt(dayDate(i))}</small></span><span class="t" style="flex:1">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}${p?`<small style="display:block;color:var(--muted);font-weight:400">about ${money(servingCost(p))} a plate</small>`:''}</span><button class="addbtn" data-swap="${i}">Swap</button></div>`).join('')}</div>
     <div class="row2"><button class="btn sec" id="regen">${ICON.shuffle}New ideas</button><button class="btn pri" data-loop="sales">${ICON.check}Approve meals</button></div>${healthDisc()}</section>`);
-  else out.push(doneRow(`${nD} dinners approved`,'meals'));
+  else out.push(doneRow(`${nD} dinners planned`,'meals'));
   // 2 Sales
   if(cur>=1){ if(st==='sales'){ const o=saleOpts();
       out.push(`<section class="card"><div class="stepk">Step 2 of 6 · Sales</div><h2 style="margin:0">Pick where to buy</h2>${lens('sales')}<p class="small" style="margin:0">We checked this week's sales at ${o.sums.length} store${o.sums.length===1?'':'s'} for your dinners. Order online for pickup or delivery, or shop in person.</p>
@@ -1814,17 +1813,17 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
       ${priceDisc()}
       <div class="row2"><button class="btn pri" data-send="1">Send to ${store}</button><button class="btn sec" data-shopdone="1">${ICON.check}Done shopping</button></div>
       <p class="small" style="margin:0">Shopping in person? Check items off as they go in your cart, then tap Done shopping.</p></section>`); }
-    else out.push(doneRow(`List ready · ${x.rows.length} items at ${store}`,'list')); }
+    else out.push(doneRow(`${x.rows.length} items at ${store}`,'list')); }
   // 4 Receipt
   if(cur>=3){ if(st==='receipt') out.push(`<section class="nudge" style="background:var(--warm)"><div class="k">Step 4 of 6 · Receipt</div><h2>Load your receipt to verify what you paid and what you saved</h2>${lens('receipt')}<div class="row2"><button class="btn w" data-rec="open" style="color:var(--warm)">Load receipt</button></div></section>
       <details class="more"><summary>No receipt? Log what you spent</summary><div class="in">${doneCard(x)}</div></details>`);
-    else out.push(doneRow(`Receipt checked · ${money(ver)} verified savings`,'receipt')); }
+    else out.push(doneRow(`${money(ver)} in savings verified`,'receipt')); }
   // 5 Close
   if(st==='close') out.push(`<section class="nudge" style="background:var(--accent)"><div class="k">Step 5 of 6 · Close</div><h2>Move your verified savings</h2>${lens('close')}<div class="row2"><button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button></div></section>`);
   if(cur>=5) out.push(doneRow(`${money(ver)} moved to ${esc(S.goalName)}`,'close'));
   // 6 Review
   if(st==='review') out.push(`<section class="nudge" style="background:#24466f"><div class="k">Step 6 of 6 · Review</div><h2>See how your week went</h2>${lens('review')}<div class="row2"><button class="btn w" data-go="analytics">Open Analytics</button><button class="btn o" data-reviewed="1">Done reviewing</button></div></section>`);
-  if(st==='done') out.push(doneRow('Week reviewed','review'),`<section class="nudge" style="background:#134d30"><div class="k">Week complete</div><h2>All six steps done. New sales arrive Friday.</h2><div class="row2"><button class="btn w" data-go="analytics">See your analytics</button></div></section>`);
+  if(st==='done') out.push(doneRow('Week done','review'),`<section class="nudge" style="background:#134d30"><div class="k">Week complete</div><h2>All six steps done. New sales arrive Friday.</h2><div class="row2"><button class="btn w" data-go="analytics">See your analytics</button></div></section>`);
   // More
   out.push(`<details class="more"><summary>More: deals, stores and sale days</summary><div class="in" style="display:flex;flex-direction:column;gap:12px">
     <button class="tile" data-why="timing"><div class="ic warm">${ICON.clock}</div><div><b>${timingHeadline()}</b><span>Sale days and today's tip</span></div><span class="chev">${ICON.chev}</span></button>
