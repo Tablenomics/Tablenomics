@@ -1917,7 +1917,7 @@ function recHtml(){
     ${r.flag?`<div class="tile" style="cursor:default;border:1px solid var(--bad-bg)"><div class="ic" style="background:var(--bad-bg);color:var(--bad)">${SVG.warn}</div><div><b>${esc(r.flag.name)}</b><span>Rang $${r.flag.paid} · ad $${r.flag.ad}</span></div><button class="addbtn" data-refund="1">Get refund</button></div>`:''}
     <section class="card" style="padding:12px;box-shadow:none;background:var(--bg)"><b>Also from this receipt</b>
       <div class="small">Pantry items marked Have: <b>${r.toPantry}</b> · Duplicate check: <b>new receipt ✓</b> · Store-card savings, unplanned buys and how fast you use staples appear here once receipts are read for real.</div></section>
-    <p class="small" style="margin:0">Test version: the overcharge is a sample so you can see the audit.</p>${priceDisc()}
+    <p class="small" style="margin:0">Test version: the price that didn’t match is a sample, so you can see how verifying works.</p>${priceDisc()}
     <button class="btn pri" data-rec="close">Save and continue to Close</button>`; }
 function openReceipt(stage){ REC={stage:stage||'pick',n:0,total:'',res:null}; openSheet(recHtml()); }
 function recRead(){ REC.stage='read'; REC.n=0; openSheet(recHtml()); const tick=()=>{ REC.n++; if($('scrim').hidden||REC.stage!=='read') return; $('sheet').innerHTML=`<div class="grab"></div>${recHtml()}`; if(REC.n<READ.length) setTimeout(tick,520); }; setTimeout(tick,520); }
