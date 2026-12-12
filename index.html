@@ -20,6 +20,11 @@ button.logo{border:0;background:none;padding:0;color:inherit;cursor:pointer;text
 .lens{font-size:14px;font-style:italic;color:var(--muted);margin:0;line-height:1.4}
 .nudge .lens{color:inherit;opacity:.9}
 .econ ol{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(6,minmax(0,1fr));text-align:center}.econ li{position:relative;display:flex;flex-direction:column;align-items:center;gap:2px;padding:0 2px}.econ li+li::before{content:"";position:absolute;top:15px;right:50%;width:100%;height:2px;background:var(--accent);opacity:.35}.econ li+li::after{content:"";position:absolute;top:11px;right:calc(50% + 17px);border-top:5px solid transparent;border-bottom:5px solid transparent;border-left:7px solid var(--accent);opacity:.75}.econ i{position:relative;z-index:1;width:30px;height:30px;box-sizing:border-box;border-radius:50%;background:var(--soft);color:var(--accent);border:2px solid var(--accent);font-style:normal;font-weight:800;font-size:14px;display:flex;align-items:center;justify-content:center;margin-bottom:2px}.econ b{font-size:13px}.econ span{font-size:12px;color:var(--muted);line-height:1.25}
+.avatar{width:56px;height:56px;border-radius:50%;flex:none;overflow:hidden;background:var(--soft);color:var(--accent);display:grid;place-items:center;font-weight:800;font-size:20px;cursor:pointer;position:relative;border:2px solid var(--card);box-shadow:0 0 0 2px var(--accent)}
+.avatar img{width:100%;height:100%;object-fit:cover}
+.avatar .cam{position:absolute;right:-2px;bottom:-2px;width:22px;height:22px;border-radius:50%;background:var(--accent);color:var(--accent-ink);display:grid;place-items:center}
+.avatar:focus-within{outline:3px solid var(--warm)}
+.people{display:flex;gap:14px;flex-wrap:wrap}.people>div{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13px;font-weight:700;max-width:72px;text-align:center}
 .disc{font-size:13px;color:var(--muted);margin:0;line-height:1.4}
 .audit3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center;font-size:13px}.audit3>div{border-radius:14px;padding:10px 4px;background:var(--soft)}.audit3 b{display:block;font-family:var(--f-display);font-size:20px}
 </style></head><body>
@@ -1433,6 +1438,7 @@ function planCard(){ const m=me(), A=S.members.filter(x=>x.age==='adult').length
   const tags=[`${A} adult${A===1?'':'s'}${K?`, ${K} kid${K===1?'':'s'}`:''}`, ...(m.conds||[]).map(c=>COND[c].short), ...S.members.flatMap(x=>(x.allergies||[]).map(a=>'No '+ALLERGENS[a].toLowerCase())), ...S.avoid.map(w=>'No '+w)];
   const stores=myStores().map(k=>STORES[k].name).join(', ');
   return `<section class="card"><div class="eb" style="font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)">Your plan is built for</div>
+    <div class="people">${S.members.map(x=>`<div>${avatarHtml(x)}<span>${esc(x.name)}</span></div>`).join('')}</div>
     <div class="tags">${[...new Set(tags)].map(t=>`<span class="${/^No /.test(t)?'al':''}">${esc(t)}</span>`).join('')}</div>
     <p class="small" style="margin:0">Shopping at ${stores} · sodium up to ${S.rules.na} mg, added sugar up to ${S.rules.sug} g a serving</p>${healthDisc()}</section>`; }
 function valueCard(x){ const checked=R.length, left=R.filter(r=>!okHere(r)).length, deals=dealsInPlan(x), save=saleSavings(x);
@@ -1666,9 +1672,11 @@ function vMe(){ const x=snapshot();
   <button class="btn sec" data-redo="1">Answer the setup questions again</button>
   <p class="small" style="text-align:center">Your settings are saved on this device only. Tablenomics does not collect your data.</p><p class="small" style="text-align:center">${HEALTH_DISC} Follow your doctor's or dietitian's guidance.</p><p class="small" style="text-align:center"><a href="privacy.html" style="color:var(--accent)">Privacy policy</a> · <a href="mailto:hello@tablenomics.app" style="color:var(--accent)">hello@tablenomics.app</a></p>`;
 }
+function avatarHtml(m,size){ const ini=(m.name||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(), ok=typeof m.photo==='string'&&m.photo.startsWith('data:image/');
+  return `<label class="avatar" style="${size?`width:${size}px;height:${size}px`:''}" aria-label="${ok?'Change':'Add'} photo for ${esc(m.name)}">${ok?`<img src="${m.photo}" alt="">`:esc(ini)}<span class="cam"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" accept="image/*" data-photo="${m.id}" hidden></label>`; }
 function memberHtml(m){ const pace=m.lbs/m.weeks;
   return `<div class="mem" data-mid="${m.id}">
-    <div class="mrow"><input type="text" value="${esc(m.name)}" data-f="name" aria-label="Name">
+    <div class="mrow">${avatarHtml(m)}<input type="text" value="${esc(m.name)}" data-f="name" aria-label="Name">
       <select data-f="age" aria-label="Age group"><option value="adult"${m.age==='adult'?' selected':''}>Adult</option><option value="teen"${m.age==='teen'?' selected':''}>Teen or child</option></select></div>
     <div class="mrow"><button class="tog" data-t="wk" aria-pressed="${m.wk}">Home Mon–Thu</button><button class="tog" data-t="we" aria-pressed="${m.we}">Home Fri–Sun</button><button class="tog" data-t="lunch" aria-pressed="${m.lunch}">Packs lunch</button></div>
     ${m.age==='adult'?`<select data-f="goal" aria-label="Goal" style="font:inherit;font-size:16px;padding:9px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:fit-content"><option value="maintain"${m.goal==='maintain'?' selected':''}>Goal: eat healthy</option><option value="lose"${m.goal==='lose'?' selected':''}>Goal: lose weight</option></select>`:'<p class="small">Teens and kids always get full portions for growing.</p>'}
@@ -1686,6 +1694,7 @@ function memberHtml(m){ const pace=m.lbs/m.weeks;
     ${(m.allergyOther||[]).length?`<div class="chips">${m.allergyOther.map((w,i)=>`<button data-algrm="${i}" aria-label="Remove ${esc(w)} allergy">${esc(w)}</button>`).join('')}</div>`:''}
     <form class="add" data-algadd="1"><input placeholder="Other allergy, like kiwi" aria-label="Other allergy for ${esc(m.name)}"><button>Add</button></form>
     ${(m.allergies||[]).length||(m.allergyOther||[]).length?`<p class="small">Dinners with these are left out for the whole family to avoid cross-contact. Always read the package label, because ingredients can change.</p>`:''}
+    ${m.photo?`<button class="rm" data-photorm="${m.id}" style="color:var(--muted)">Remove photo</button>`:''}
     ${S.members.length>1?`<button class="rm" data-del="${m.id}">Remove ${esc(m.name)}</button>`:''}</div>`; }
 function progress(m){
   const sw=parseFloat(m.startW), cw=parseFloat(m.curW); if(!sw||!cw) return 'Enter your starting and current weight to track progress. Weigh in on Fridays.';
@@ -1987,6 +1996,7 @@ document.addEventListener('click',e=>{
   if(d.loop){ setLoop(d.loop); render(); return; }
   if(d.why){ const x=snapshot(); openSheet(`<h2 id="sheetTitle">${d.why==='timing'?'Sale days and tips':'Why this plan?'}</h2><div class="ins">${d.why==='timing'?insightsTiming()+insightsTip():insights(x.planRows,x.planTotal)}</div><button class="btn pri" id="closeSheet">Got it</button>`); return; }
   if(d.pick){ const o=saleOpts(), w=o.opts.find(z=>z.m===d.pick).w; S.mode=d.pick; S.store=w.k; S.split=null; setLoop('list'); render(); setTimeout(()=>{ const c=$('listCard'); c&&c.scrollIntoView({behavior:'smooth',block:'start'}); },60); toast('Shopping list ready for '+STORES[w.k].name); return; }
+  if(d.photorm){ const m=S.members.find(x=>String(x.id)===d.photorm); if(m){ delete m.photo; const y=window.scrollY; render(); window.scrollTo(0,y); toast('Photo removed'); } return; }
   if(d.reviewed){ setLoop('done'); window.scrollTo(0,0); render(); toast('Week complete. See you Friday!'); return; }
   if(d.shopdone){ setLoop('receipt'); window.scrollTo(0,0); render(); toast('Nice. Load your receipt when you can.'); return; }
   if(d.approve){ setLoop('shop'); window.scrollTo(0,0); render(); toast('Shopping list approved'); return; }
@@ -2013,7 +2023,10 @@ document.addEventListener('click',e=>{
   if(d.askq!==undefined){ const a=chatAnswers()[+d.askq]; CHAT.push(['me',a[0]],['ai',a[1]]); $('sheet').innerHTML=`<div class="grab"></div>${chatHtml()}`; return; }
   if(d.ask){ const last=CHAT[CHAT.length-1], m=S.mine.find(x=>x.id===last[2]); last[2]=null; if(d.ask==='yes'){ CHAT.push(['me','Yes, still have it'],['ai','Got it. I’ll keep it off your list.']); } else { if(m) setStatus(m,'out'); CHAT.push(['me','No, it’s gone'],['ai',(m?m.name:'It')+' is on your list now.']); render(); } $('sheet').innerHTML=`<div class="grab"></div>${chatHtml()}`; return; }
 });
-document.addEventListener('change',e=>{ if(e.target.dataset&&e.target.dataset.recfile){ recRead(); } if(e.target.id==='meZip'){ const z=e.target.value.trim(); if(/^\d{5}$/.test(z)||!z){ S.zip=z; const y=window.scrollY; render(); window.scrollTo(0,y); toast(z?'Zip code saved':'Zip code cleared'); } else toast('Enter a 5-digit zip code'); } });
+document.addEventListener('change',e=>{ const ph=e.target.dataset&&e.target.dataset.photo; if(ph){ const f=e.target.files&&e.target.files[0], m=S.members.find(x=>String(x.id)===ph); if(!f||!m) return;
+    const url=URL.createObjectURL(f), img=new Image(); img.onload=()=>{ const c=document.createElement('canvas'), z=192, k=Math.min(img.width,img.height); c.width=c.height=z; c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,z,z); URL.revokeObjectURL(url); m.photo=c.toDataURL('image/jpeg',0.82); const y=window.scrollY; render(); window.scrollTo(0,y); toast('Photo added for '+m.name); };
+    img.onerror=()=>{ URL.revokeObjectURL(url); toast('That photo couldn\'t be opened. Try another.'); }; img.src=url; return; }
+  if(e.target.dataset&&e.target.dataset.recfile){ recRead(); } if(e.target.id==='meZip'){ const z=e.target.value.trim(); if(/^\d{5}$/.test(z)||!z){ S.zip=z; const y=window.scrollY; render(); window.scrollTo(0,y); toast(z?'Zip code saved':'Zip code cleared'); } else toast('Enter a 5-digit zip code'); } });
 document.addEventListener('submit',e=>{
   if(e.target.id==='planAdd'){ e.preventDefault(); e.stopPropagation(); const v=$('addTxt').value.trim(); if(!v) return; const res=addAlexa(v.replace(/,/g,'\n')); render(); toast(res.added.length?`Added ${res.added.length} item${res.added.length===1?'':'s'}`:'Already on your list'); return; }
   if(e.target.id==='pantryAdd'){ e.preventDefault(); e.stopPropagation(); const v=$('pantryTxt').value.trim(); if(!v) return; const name=v.charAt(0).toUpperCase()+v.slice(1); S.mine.push({id:'m'+Date.now().toString(36),name,brand:'',size:'',type:'staple',status:'have',occasion:'',note:''}); render(); toast(name+' saved to your pantry'); return; }
