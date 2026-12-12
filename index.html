@@ -1084,12 +1084,12 @@ function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&
   return `<div class="welcome"><div><p class="sub" style="color:var(--accent);font-weight:700">${onb?'Welcome back':'Tablenomics'}</p><h1>Where are you this week?</h1><p class="small" style="margin:6px 0 0">Pick one. You can change it anytime.</p></div>
     <div class="wgrid">
       <button data-welcome="setup">${SVG.home}<b>${onb?'My setup':'Getting started'}</b><span>${onb?'Household, budget, stores and pantry':'Set up your household and stores'}</span></button>
-      <button data-welcome="plan">${here('plan')}${SVG.cal}<b>Planning</b><span>Meals and a list for this week</span></button>
-      <button data-welcome="shop">${here('shop')}${SVG.cart}<b>Shopping</b><span>I have a list and I\u2019m buying soon</span></button>
+      <button data-welcome="plan">${here('plan')}${SVG.cal}<b>Building my list</b><span>This week\u2019s dinners and what we need</span></button>
+      <button data-welcome="shop">${here('shop')}${SVG.cart}<b>Ready to buy</b><span>Send my list to the store, or shop in person</span></button>
       <button data-welcome="rec" class="fast">${here('rec')||'<i>Fastest start</i>'}${SVG.rec}<b>Just shopped</b><span>Review my receipt and savings</span></button>
     </div>
     ${onb?'<button class="btn pri" data-welcome="resume">Continue where I left off</button>':''}
-    <p class="small" style="text-align:center;margin:0">Ad · Plan · Shop · Receipt · Close</p>
+    <p class="small" style="text-align:center;margin:0">Deals · List · Send · Receipt · Close</p>
     <p class="small" style="text-align:center;margin:0">Your answers stay on this phone.</p></div>`; }
 let WELCOME_DONE=false;
 function vSetup(){
@@ -1540,6 +1540,17 @@ function vShop(x){
   const chip=(v,p)=>S.avoid.some(w=>pat(w).test(p.name))?'<span class="chip bad">You avoid this</span>':v==='pass'||v==='flag'?'<span class="chip good">Good choice</span>':v==='fail'?'<span class="chip bad">Skip</span>':'<span class="chip unk">Not checked</span>';
   const dealItems=S.store==='ss'?P.filter(p=>p.src!=='staple'):Object.keys(OV[S.store]).map(id=>itemAt(S.store,id));
   return `${areaNote()}<div><p class="sub">What matters most this week?</p><h1>Shop</h1></div>
+  <section class="card" id="addCard"><h2>Add items</h2><p class="small" style="margin:0">Type or say what you need, or pick from your usual items.</p>
+    <form class="addbar" id="planAdd"><input id="addTxt" placeholder="Add an item, like milk" aria-label="Add an item" autocomplete="off"><button type="button" class="mic" data-mic="1" aria-label="Say items to add">${SVG.mic}</button><button class="go">Add</button></form>
+    <details class="more mine"${MINE_SHOP?' open':''}><summary>My usual items${needCount()?` <span class="small">${needCount()} on your list</span>`:S.mine.length?` <span class="small">${S.mine.length} saved</span>`:''}</summary><div class="in">
+    ${S.mine.length?mineGroups('all'):'<p class="small">You haven\'t saved any items yet.</p>'}
+    <button class="btn sec" data-go="pantry" style="width:100%;margin-top:10px">Manage my usual items</button></div></details></section>
+  <section class="card"><div class="ctl"><h2>Shopping list</h2><span class="small">${x.inCart} of ${x.rows.length} in cart</span></div>
+    <div class="bar"><i style="width:${x.rows.length?x.inCart/x.rows.length*100:0}%"></i></div>
+    <p class="small">${loopStep()==='plan'?'Look it over, then approve it.':'Approved. Send it to '+STORES[S.store].name+' for final prices, or check items off in the store.'}</p>
+    <div class="items">${items}</div>
+    ${loopStep()==='plan'?`<button class="btn pri" data-approve="1">${ICON.check}Approve shopping list</button>`:`<div class="row2"><button class="btn pri" data-send="1">Send to ${STORES[S.store].name}</button><button class="btn sec" id="copy">Copy list</button></div>`}</section>
+  <h2 style="margin:6px 0 -4px">Where to buy</h2>
   <div class="seg" role="group" aria-label="Shopping priority">
     <button data-mode="price" aria-pressed="${S.mode==='price'}">Lowest price</button>
     <button data-mode="time" aria-pressed="${S.mode==='time'}">Quickest trip</button>
@@ -1551,14 +1562,6 @@ function vShop(x){
     ${priceNote()}
     <p class="small">${x.total<=S.budget?money(S.budget-x.total)+' under your '+money(S.budget)+' budget':money(x.total-S.budget)+' over your budget'}${unpriced?` · ${unpriced} Alexa item${unpriced===1?'':'s'} not priced yet`:''}</p></section>
   ${splitHtml}
-  <details class="more mine"${MINE_SHOP?' open':''}><summary>Add from My items${needCount()?` <span class="small">${needCount()} on your list</span>`:S.mine.length?` <span class="small">${S.mine.length} saved</span>`:''}</summary><div class="in">
-    ${S.mine.length?mineGroups('all'):'<p class="small">You haven\'t saved any items yet.</p>'}
-    <button class="btn sec" data-go="me" style="width:100%;margin-top:10px">Manage My items</button></div></details>
-  <section class="card"><div class="ctl"><h2>Your list</h2><span class="small">${x.inCart} of ${x.rows.length} in cart</span></div>
-    <div class="bar"><i style="width:${x.rows.length?x.inCart/x.rows.length*100:0}%"></i></div>
-    <p class="small">Tap <b>Find</b> to open the item on ${S.split?'that store\'s':STORES[S.store].name+'\'s'} site, add it to your cart there, then check it off. Check out on the store's site and choose a pickup time.</p>
-    <div class="items">${items}</div>
-    <div class="row2"><button class="btn pri" id="copy">Copy list</button><a class="btn sec" href="${STORES[S.store].home}" target="_blank" rel="noopener">Open ${STORES[S.store].name}</a></div></section>
   ${doneCard(x)}
   <details class="more"><summary>Compare stores</summary><div class="in cmp">
     ${sums.map(t=>`<button class="r" data-store="${t.k}" aria-pressed="${t.k===S.store}"><span><b>${STORES[t.k].name}</b>${t.k===cheapest.k?'<span class="tag">Lowest</span>':''}${t.k===closest.k?'<span class="tag">Closest</span>':''}<br><span class="small">About ${t.mins} min${t.est?` · ${t.est} est.`:''}</span></span><b class="p">${money(t.total)}</b></button>`).join('')}
@@ -1702,7 +1705,7 @@ function go(tab){ tab=TAB_ALIAS[tab]||tab; if(tab==='me'&&TAB!=='me') TIP_SHOWN=
 window.addEventListener('hashchange',()=>{ let t=location.hash.slice(1); t=TAB_ALIAS[t]||t; if(TABS.includes(t)&&t!==TAB){ TAB=t; render(); } });
 
 /* ================= Redesign (Dec 2026): weekly loop, welcome, Plan / Meals / Pantry / Me ================= */
-const LOOP=[['ad','Ad'],['plan','Plan'],['shop','Shop'],['receipt','Receipt'],['close','Close']];
+const LOOP=[['ad','Deals'],['plan','List'],['shop','Send'],['receipt','Receipt'],['close','Close']];
 const LIDX={plan:1,shop:2,receipt:3,close:4,done:5};
 const SVG={
  mic:'<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0 0 14 0M12 18v3"/></svg>',
@@ -1726,28 +1729,27 @@ function loopStep(){ if(!S.loop||S.loop.wk!==weekKey()) S.loop={wk:weekKey(),ste
 function setLoop(st){ loopStep(); S.loop.step=st; }
 function pcInfo(p){ if(!p||p.noPrice) return null;
   if((p.src==='ad'||p.src==='coupon')&&p.reg&&p.reg>p.price){ const pct=(p.reg-p.price)/p.reg; return pct>=.2?['low','Good price']:['low','Sale']; }
-  if(p.est) return ['est','Estimate']; return ['ok','Typical']; }
+  if(p.est) return ['est','Estimate']; return ['ok','Regular']; }
 function pcBtn(r){ if(r.extra||r.p.bj) return ''; const i=pcInfo(r.p); return i?`<button class="pcb ${i[0]}" data-pc="${r.p.id}" aria-label="Price check for ${esc(short(r.p.name))}: ${i[1]}">${i[1]}</button>`:''; }
 function expSave(x){ return saleSavings(x)+(x.saved||0); }
 function dietFlags(x){ return x.rows.filter(r=>!r.extra&&!r.p.noPrice&&judge(r.p,S.rules).v==='fail').length; }
 function vLoop(x){
   const st=loopStep(), cur=LIDX[st], exp=expSave(x), ver=S.verified[weekKey()]||0, closed=st==='close'||st==='done';
   const steps=LOOP.map(([k,l],n)=>`<button class="${n<cur?'done':n===cur?'now':''}" data-loop="${n<2?'plan':k}"${n===cur?' aria-current="step"':''}><span class="dot">${n<cur?'✓':n+1}</span>${l}</button>`).join('');
-  const nb={plan:['#24466f','Next step · plan','Check this week’s meals and list',`<button class="btn w" data-go="meals">See meals</button><button class="btn o" data-loop="shop">Looks good</button>`],
-    shop:['var(--accent)','Next step · shop','Send your list to '+STORES[S.store].name,`<a class="btn w" href="${STORES[S.store].home}" target="_blank" rel="noopener" data-pickup="1">Order pickup</a><button class="btn o" data-instore="1">Shop in store</button>`],
-    receipt:['var(--warm)','Next step · audit','Have a receipt? Load it for review',`<button class="btn w" data-rec="open" style="color:var(--warm)">Load receipt</button>`],
-    close:['var(--accent)','Next step · weekly close','Move your verified savings',`<button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button>`],
+  const nb={plan:['#24466f','Step 2 of 5 · Build your list','Add what you need, then approve your list',`<button class="btn w" data-approve="1">Approve list</button><button class="btn o" data-go="meals">Review dinners</button>`],
+    shop:['var(--accent)','Step 3 of 5 · Send to store','Send your list to '+STORES[S.store].name+' for final prices',`<button class="btn w" data-send="1">Send to ${STORES[S.store].name}</button><button class="btn o" data-instore="1">Shop in store</button>`],
+    receipt:['var(--warm)','Step 4 of 5 · Receipt','Shopped? Load your receipt for review',`<button class="btn w" data-rec="open" style="color:var(--warm)">Load receipt</button>`],
+    close:['var(--accent)','Step 5 of 5 · Close the week','Move your verified savings',`<button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button>`],
     done:['#134d30','Week closed',`${money(ver)} moved to ${esc(S.goalName)}`,`<button class="btn w" data-go="me">See your savings</button>`]}[st];
   const df=dietFlags(x), lo=needCount(), left=S.budget-x.total;
   return `<div class="loop" role="group" aria-label="This week's steps">${steps}</div>
+  <section class="nudge" style="background:${nb[0]}"><div class="k">${nb[1]}</div><h2>${nb[2]}</h2><div class="row2">${nb[3]}</div></section>
   <section class="card"><div class="stat3"><div><small>Budget</small><b>$${S.budget}</b></div><div><small>Planned</small><b>$${Math.round(x.total)}</b></div><div><small>Savings target</small><b style="color:var(--accent)">$${S.saveTarget}</b></div></div>
     <div class="bar"><i style="width:${Math.min(100,(closed?ver:exp)/S.saveTarget*100)}%"></i></div>
     <div class="small" style="display:flex;justify-content:space-between"><span>${closed?money(ver)+' verified by receipt':money(exp)+' expected from sales and store'}</span><span>Target $${S.saveTarget}</span></div>${priceDisc()}</section>
-  <section class="nudge" style="background:${nb[0]}"><div class="k">${nb[1]}</div><h2>${nb[2]}</h2><div class="row2">${nb[3]}</div></section>
-  <div class="tiles3"><button data-go="me" class="${df?'badt':''}"><small>Diet</small><b>${df?df+' heads-up':'All fit'}</b></button><button data-go="pantry" class="${lo?'warn':''}"><small>Pantry</small><b>${lo?lo+' low or out':'All stocked'}</b></button><button data-pc="__budget"><small>Budget</small><b>${left>=0?money(left)+' left':money(-left)+' over'}</b></button></div>${healthDisc('margin:-6px 0 0')}
-  <form class="addbar" id="planAdd"><input id="addTxt" placeholder="Add an item, like milk" aria-label="Add an item" autocomplete="off"><button type="button" class="mic" data-mic="1" aria-label="Say items to add">${SVG.mic}</button><button class="go">Add</button></form>`;
+  <div class="tiles3"><button data-go="me" class="${df?'badt':''}"><small>Diet</small><b>${df?df+' heads-up':'All fit'}</b></button><button data-go="pantry" class="${lo?'warn':''}"><small>Pantry</small><b>${lo?lo+' low or out':'All stocked'}</b></button><button data-pc="__budget"><small>Budget</small><b>${left>=0?money(left)+' left':money(-left)+' over'}</b></button></div>${healthDisc('margin:-6px 0 0')}`;
 }
-function vPlan(x){ return `<div><p class="sub">Week of ${fmt(dayDate(0))}</p><h1>Your Weekly Plan</h1></div>${vLoop(x)}`+vShop(x).replace(/<div><p class="sub">What matters most this week\?<\/p><h1>Shop<\/h1><\/div>/,'').replace('<section class="card"><div class="ctl"><h2>Your list</h2>','<section class="card" id="listCard"><div class="ctl"><h2>Your list</h2>'); }
+function vPlan(x){ return `<div><p class="sub">Week of ${fmt(dayDate(0))}</p><h1>Your Weekly Plan</h1></div>${vLoop(x)}`+vShop(x).replace(/<div><p class="sub">What matters most this week\?<\/p><h1>Shop<\/h1><\/div>/,'').replace('<section class="card"><div class="ctl"><h2>Shopping list</h2>','<section class="card" id="listCard"><div class="ctl"><h2>Shopping list</h2>'); }
 function vMeals(x){ return vToday(x)+vWeek(); }
 function vPantry(){ const ym=weekKey().slice(0,7), w=S.waste[ym]||0;
   const cards=S.useFirst.map(u=>`<div class="ucard"><span class="chip ${u.days<=1?'bad':'unk'}" style="align-self:flex-start">${u.days} day${u.days===1?'':'s'} left</span><b>${esc(u.name)}</b><div class="row2"><button class="btn sec" data-uplan="${u.id}">Plan it</button><button class="btn sec" data-utoss="${u.id}" style="color:var(--bad)">Tossed</button></div></div>`).join('');
@@ -1798,15 +1800,26 @@ function recHtml(){
     <button class="btn pri" data-rec="close">Close the week</button>`; }
 function openReceipt(stage){ REC={stage:stage||'pick',n:0,total:'',res:null}; openSheet(recHtml()); }
 function recRead(){ REC.stage='read'; REC.n=0; openSheet(recHtml()); const tick=()=>{ REC.n++; if($('scrim').hidden||REC.stage!=='read') return; $('sheet').innerHTML=`<div class="grab"></div>${recHtml()}`; if(REC.n<READ.length) setTimeout(tick,520); }; setTimeout(tick,520); }
+/* ----- send list to store ----- */
+function listText(){ return 'Shopping list\n'+snapshot().rows.map(r=>`- ${r.extra&&r.p.noPrice?r.p.name:short(r.p.name)} (${r.qty})${r.p.bj?' @ '+BJ.name:S.split&&!r.extra?' @ '+STORES[r.store].name:''}`).join('\n'); }
+function sendSheet(){ const x=snapshot(), st=STORES[S.store], rows=x.rows.filter(r=>!S.done[r.p.id]);
+  return `<div class="small">Step 3 of 5</div><h2 id="sheetTitle" style="margin:0">Send to ${st.name}</h2>
+    <div class="tile" style="cursor:default"><div class="ic">1</div><div><b>Your list is copied</b><span>${x.rows.length} items, ready to paste in ${st.name}'s search or notes</span></div></div>
+    <div class="tile" style="cursor:default"><div class="ic">2</div><div style="flex:1"><b>Add each item to your cart</b><span>Tap Find: it opens that item on ${st.name}'s site</span></div></div>
+    <div style="display:flex;flex-direction:column">${rows.map(r=>`<div style="display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><b style="display:block;font-size:16px">${esc(short(r.p.name))}</b><span class="small">Buy ${r.qty}</span></div><a class="addbtn" style="text-decoration:none" href="${r.p.bj?BJ.find(r.p.name.replace(/,.*$/,'')):findUrl(r.p,r.store)}" target="_blank" rel="noopener">Find</a></div>`).join('')||'<p class="small">Everything is checked off.</p>'}</div>
+    <div class="tile" style="cursor:default"><div class="ic">3</div><div><b>Check out on ${st.name}</b><span>Their cart shows your final price. Pick a pickup time.</span></div></div>
+    ${priceDisc()}
+    <button class="btn pri" data-sent="1">${ICON.check}I placed my order</button>
+    <button class="btn sec" id="closeSheet">Later</button>`; }
 /* ----- price check sheet ----- */
 function pcSheet(id){
   if(id==='__budget'){ const x=snapshot(); openSheet(`<h2 id="sheetTitle">Budget this week</h2><div class="stat3"><div><small>Budget</small><b>$${S.budget}</b></div><div><small>Planned</small><b>${money(x.total)}</b></div><div><small>Left</small><b>${money(S.budget-x.total)}</b></div></div>${priceDisc()}<p class="small">Change your budget in Me.</p><button class="btn pri" id="closeSheet">Got it</button>`); return; }
-  const p=byId[id]; if(!p) return; const i=pcInfo(p)||['ok','Typical'];
+  const p=byId[id]; if(!p) return; const i=pcInfo(p)||['ok','Regular'];
   const bars=[]; if(p.reg&&p.reg>p.price) bars.push(['Regular',p.reg,0]);
   (S.stores||Object.keys(STORES)).forEach(k=>{ const q=itemAt(k,id); if(q&&!q.noPrice&&q.price) bars.push([STORES[k].name,q.price,k===S.store?2:1]); });
   const mx=Math.max(...bars.map(b=>b[1]),0.01);
   openSheet(`<div class="small">Price check</div><h2 id="sheetTitle" style="margin:0">${esc(short(p.name))}</h2>
-    <span class="pcb ${i[0]}" style="align-self:flex-start;font-size:14px">${{'Good price':'Good price for your week','Sale':'On sale this week','Estimate':'Estimated price, not confirmed this week','Typical':'Typical price'}[i[1]]}</span>
+    <span class="pcb ${i[0]}" style="align-self:flex-start;font-size:14px">${{'Good price':'Good price for your week','Sale':'On sale this week','Estimate':'Estimated price, not confirmed this week','Regular':'Regular price · not on sale this week'}[i[1]]}</span>
     <div style="display:flex;align-items:flex-end;gap:12px;height:150px;border-bottom:1px solid var(--line);padding-top:20px">${bars.map(([l,v,c])=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;gap:4px"><span class="small">$${v.toFixed(2)}</span><i style="display:block;width:100%;border-radius:6px 6px 0 0;height:${v/mx*100}px;background:${c===2?'var(--accent)':c===1?'var(--line)':'var(--warm-soft)'}"></i></div>`).join('')}</div>
     <div style="display:flex;gap:12px">${bars.map(([l])=>`<div class="small" style="flex:1;text-align:center">${esc(l)}</div>`).join('')}</div>
     <p class="small" style="margin:0">Per ${p.unit==='lb'?'pound':'item'}. Your own price history, with your usual price and 90-day low, starts with your first receipt.</p>
@@ -1847,6 +1860,9 @@ document.addEventListener('click',e=>{
     if(w==='setup'){ ME_SET_OPEN=true; go('me'); setTimeout(()=>{ const m=$('meSettings'); m&&m.scrollIntoView({block:'start'}); },60); return; }
     setLoop(w==='rec'?'receipt':w); TAB='plan'; render(); if(w==='rec') openReceipt(); return; }
   if(d.loop){ setLoop(d.loop); render(); return; }
+  if(d.approve){ setLoop('shop'); window.scrollTo(0,0); render(); toast('Shopping list approved'); return; }
+  if(d.send){ try{ navigator.clipboard.writeText(listText()).catch(()=>{}); }catch(e){} if(loopStep()==='plan') setLoop('shop'); openSheet(sendSheet()); return; }
+  if(d.sent){ closeSheet(); setLoop('receipt'); window.scrollTo(0,0); render(); toast('Nice. Load your receipt after pickup.'); return; }
   if(d.pickup){ copyList(); setLoop('receipt'); render(); toast('List copied. Paste it at '+STORES[S.store].name+' and pick a pickup time.'); return; }
   if(d.instore){ setLoop('shop'); const c=$('listCard'); c&&c.scrollIntoView({behavior:'smooth',block:'start'}); toast('Check items off as they go in your cart'); return; }
   if(d.rec==='open'){ e.preventDefault(); openReceipt(); return; }
