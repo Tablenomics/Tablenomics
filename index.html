@@ -259,7 +259,7 @@ details.more .in{padding:0 18px 18px;display:flex;flex-direction:column;gap:10px
 .add button{border:0;border-radius:14px;background:var(--accent);color:var(--accent-ink);font-weight:700;padding:10px 18px;cursor:pointer}
 /* bottom nav */
 nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:8;background:var(--card);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom,0px);padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
-nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));height:var(--nav-h)}
+nav.tabs .in{max-width:560px;margin:0 auto;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));height:var(--nav-h)}
 nav.tabs button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;font-size:13px;font-weight:700;color:var(--muted);cursor:pointer;position:relative}
 nav.tabs button svg{width:26px;height:26px}
 nav.tabs button[aria-current="page"]{color:var(--accent)}
@@ -433,6 +433,7 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
     <button data-tab="plan"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6h11M9 12h11M9 18h11"/><path d="M4 6l1 1 2-2M4 12l1 1 2-2M4 18l1 1 2-2"/></svg>Plan<span class="badge" id="shopBadge" hidden></span></button>
     <button data-tab="meals"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="13" r="7"/><path d="M3 4v6M5 4v6M3 10h2M4 10v10M21 4c-2 1-2 4-2 6h2V4zM20 10v10"/></svg>Meals</button>
     <button data-tab="pantry"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11l9-7 9 7v9H3z"/><path d="M9 20v-6h6v6"/></svg>Pantry</button>
+    <button data-tab="analytics"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Analytics</button>
     <button data-tab="me"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-4 3.6-7 8-7s8 3 8 7"/></svg>Me</button>
   </div>
 </nav>
@@ -501,7 +502,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -1413,7 +1414,7 @@ function healthGoal(){ const m=me(), conds=m.conds||[];
   return {icon:ICON.check,title:'Eat healthier',sub:`${days} dinners this week meet your food standards`,bar:''}; }
 function goalCard(x){ const g=S.goal, last=S.spend[LAST_YM]?+S.spend[LAST_YM].g:null, H=healthGoal(), cooked=cookedCount();
   const money=g?`<div class="grow"><div class="ic">${ICON.coin}</div><div class="tx"><b>Groceries under ${$0(g)} in ${MONTH}</b><span>${last!=null?`Last month: ${$0(last)}. `:''}This week's plan: ${$0(x.planTotal)}${saleSavings(x)>=1?`, saving ${$0(saleSavings(x))} on sales`:''}</span></div></div>`
-    :`<button class="grow" data-gk="0" style="border:0;background:none;text-align:left;padding:0;width:100%;cursor:pointer"><div class="ic">${ICON.coin}</div><div class="tx"><b>Set your monthly grocery goal</b><span>Tap to use ${$0(goalSuggest())}. Adjust it in Your goals below.</span></div><span class="chev">${ICON.chev}</span></button>`;
+    :`<button class="grow" data-gk="0" style="border:0;background:none;text-align:left;padding:0;width:100%;cursor:pointer"><div class="ic">${ICON.coin}</div><div class="tx"><b>Set your monthly grocery goal</b><span>Tap to use ${$0(goalSuggest())}. Change it anytime in Me.</span></div><span class="chev">${ICON.chev}</span></button>`;
   return `<section class="card goal2"><div class="eb">What you're working toward</div>${money}
     <div class="grow"><div class="ic w">${H.icon}</div><div class="tx"><b>${H.title}</b><span>${H.sub}</span>${H.bar}</div></div>
     <div class="grow"><div class="ic w">${ICON.flame}</div><div class="tx"><b>${cooked} dinner${cooked===1?'':'s'} cooked this week</b><span>${cooked?'Every home-cooked dinner moves both goals.':'Tonight\'s dinner is a step toward both goals.'}</span></div></div></section>`; }
@@ -1434,17 +1435,19 @@ function valueCard(x){ const checked=R.length, left=R.filter(r=>!okHere(r)).leng
     <div><b>${left}</b><span>left out to keep you on track</span></div></div>
     ${priceDisc()}<p class="small" style="margin:0">Plus ${allDeals} deals across your stores this week. <button class="addbtn" data-go="shop" style="padding:4px 10px">See deals</button></p></section>`; }
 function goalsCard(){ const g=S.goal||goalSuggest();
-  return `<section class="card"><h2>Your goals</h2>
-    <div class="ctl"><div class="lbl">Monthly grocery goal<small>${S.goal?'Shown at the top of Me':'Suggested from your household'}</small></div><div class="stepper"><button data-gk="-25" aria-label="Lower goal">−</button><output>${$0(g)}</output><button data-gk="25" aria-label="Raise goal">+</button></div></div>
+  return `<section class="card" id="goalsCard"><h2>Your goals</h2>
+    <div class="ctl"><div class="lbl">Monthly grocery goal<small>${S.goal?'Shown in Analytics':'Suggested from your household'}</small></div><div class="stepper"><button data-gk="-25" aria-label="Lower goal">−</button><output>${$0(g)}</output><button data-gk="25" aria-label="Raise goal">+</button></div></div>
     ${S.goal?'':`<button class="btn pri" data-gk="0">Use ${$0(g)} as my goal</button>`}
-    <p class="small" style="margin:0">Health goal: ${(me().conds||[]).length?(me().conds.map(c=>COND[c].label).join(', ')):me().goal==='lose'?`lose ${me().lbs} lb`:'eat healthier'}. Change it in Settings below.</p></section>`; }
+    <p class="small" style="margin:0">Health goal: ${(me().conds||[]).length?(me().conds.map(c=>COND[c].label).join(', ')):me().goal==='lose'?`lose ${me().lbs} lb`:'eat healthier'}. Change it in Settings below.</p>
+    <div class="lbl" style="margin-top:6px">Savings goal<small>What your vault is for, and how much</small></div>
+    <form class="add" id="goalForm" style="margin:0"><input id="goalName" value="${esc(S.goalName)}" aria-label="What you're saving for"><input id="goalTarget" value="${S.goalTarget}" inputmode="numeric" aria-label="Savings target in dollars" style="max-width:90px"><button>Save</button></form></section>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-gk]'); if(!b) return; const d=+b.dataset.gk; S.goal=Math.max(50,(S.goal||goalSuggest())+d); const y=window.scrollY; render(); window.scrollTo(0,y); if(d===0) toast('Goal set'); });
 document.addEventListener('toggle',e=>{ if(e.target.id==='meSettings') ME_SET_OPEN=e.target.open; },true);
 
 /* ================= App shell ================= */
 if(!S.cooked) S.cooked={};
-const TABS=['plan','meals','pantry','me'];
-const TAB_ALIAS={today:'meals',week:'meals',shop:'plan',insights:'me',savings:'me',list:'plan'};
+const TABS=['plan','meals','pantry','analytics','me'];
+const TAB_ALIAS={today:'meals',week:'meals',shop:'plan',insights:'analytics',savings:'analytics',list:'plan'};
 let TAB=(h=>TABS.includes(h)?h:(TAB_ALIAS[h]||'plan'))(location.hash.slice(1));
 let DAYSEL=todayIdx;
 const ICON={
@@ -1620,11 +1623,7 @@ function vSavings(x){ const ym=weekKey().slice(0,7), m=x.month;
 function vMe(){ const x=snapshot();
   return `<div><p class="sub">Your personal plan</p><h1>Me</h1></div>
   ${planCard()}
-  ${valueCard(x)}
   ${goalsCard()}
-  ${spendCard()}
-  ${healthCard()}
-  ${compareCard()}
   <details class="more" id="meSettings"${ME_SET_OPEN?' open':''}><summary>Settings: household, health, budget, foods</summary><div class="in">
   ${vRot()}
   <section class="card"><h2>Who's eating</h2><p class="small">Everyone eats the same dinner, with portions sized for each person.</p>
@@ -1703,7 +1702,7 @@ function render(){
   const x=snapshot();
   const left=x.rows.length-x.inCart; const b=$('shopBadge'); b.hidden=!left; b.textContent=left;
   document.querySelectorAll('nav.tabs [data-tab]').forEach(t=>{ if(t.dataset.tab===TAB) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
-  const html={plan:vPlan,meals:vMeals,pantry:vPantry,me:vMeNew}[TAB](x);
+  const html={plan:vPlan,meals:vMeals,pantry:vPantry,analytics:vAnalytics,me:vMeNew}[TAB](x);
   $('view').innerHTML=`<div class="view">${html}</div>`;
   if(TAB==='meals'){ const sel=document.querySelector('.day[aria-pressed="true"]'); if(sel){ const sc=sel.parentElement; sc.scrollLeft=sel.offsetLeft-sc.clientWidth/2+sel.clientWidth/2; } }
   if(!$('scrim').hidden){ const m=$('sheet').querySelector('[data-cook]'); if(m) openRecipe(+m.dataset.cook); }
@@ -1798,7 +1797,7 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
     else out.push(doneRow(`Receipt checked · ${money(ver)} verified savings`,'receipt')); }
   // 5 Close
   if(st==='close') out.push(`<section class="nudge" style="background:var(--accent)"><div class="k">Step 5 of 5 · Close the week</div><h2>Move your verified savings</h2><div class="row2"><button class="btn w" data-closewk="1">Move ${money(ver)} to ${esc(S.goalName)}</button></div></section>`);
-  if(st==='done') out.push(`<section class="nudge" style="background:#134d30"><div class="k">Week closed</div><h2>${money(ver)} moved to ${esc(S.goalName)}</h2><div class="row2"><button class="btn w" data-go="me">See your savings</button></div></section>`);
+  if(st==='done') out.push(`<section class="nudge" style="background:#134d30"><div class="k">Week closed</div><h2>${money(ver)} moved to ${esc(S.goalName)}</h2><div class="row2"><button class="btn w" data-go="analytics">See your savings</button></div></section>`);
   // More
   out.push(`<details class="more"><summary>More: deals, stores and sale days</summary><div class="in" style="display:flex;flex-direction:column;gap:12px">
     <button class="tile" data-why="timing"><div class="ic warm">${ICON.clock}</div><div><b>${timingHeadline()}</b><span>Sale days and today's tip</span></div><span class="chev">${ICON.chev}</span></button>
@@ -1814,23 +1813,52 @@ function vPantry(){ const ym=weekKey().slice(0,7), w=S.waste[ym]||0;
   <form class="addbar" id="pantryAdd"><input id="pantryTxt" placeholder="Add something you have, like oats" aria-label="Add something you have" autocomplete="off"><button type="button" class="mic" data-mic="pantry" aria-label="Say what you have">${SVG.mic}</button><button class="go">Add</button></form>
   ${vMine()}
   <button class="tile" data-rec="open"><div class="ic">${SVG.cam}</div><div><b>Snap a receipt</b><span>Adds what you bought to your pantry</span></div></button>`; }
-function vMeNew(x){ const wk=weekKey(), ym=wk.slice(0,7);
-  const verW=S.verified[wk]||0, verM=Object.entries(S.verified).filter(([k])=>k.slice(0,7)===ym).reduce((a,[,v])=>a+v,0);
-  const estW=expSave(x), estM=Math.max(estW,((x.month&&x.month.sale)||0)+((x.month&&x.month.vsStore)||0));
-  const cats={}; x.rows.forEach(r=>{ if(r.p.noPrice) return; const c=r.p.bj?'Bulk':r.p.cat||'Other'; cats[c]=(cats[c]||0)+r.cost; });
+function vMeNew(x){ const meHtml=vMe().replace(/<div><p class="sub">Your personal plan<\/p><h1>Me<\/h1><\/div>/,'');
+  return `<div><p class="sub">Your household, goals and settings</p><h1>Me</h1></div>${meHtml}`; }
+/* ----- Analytics ----- */
+function wkOf(n){ const d=dayDate(0); d.setDate(d.getDate()-7*n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function fmtWk(k){ const a=new Date(k+'T12:00'), b=new Date(a); b.setDate(b.getDate()+6); const m=x=>x.toLocaleDateString('en-US',{month:'short'}); return m(a)===m(b)?`${m(a)} ${a.getDate()}–${b.getDate()}`:`${m(a)} ${a.getDate()} – ${m(b)} ${b.getDate()}`; }
+function inPeriod(k){ const wk=weekKey(); return SAVP==='week'?k===wk:SAVP==='month'?k.slice(0,7)===wk.slice(0,7):k.slice(0,4)===wk.slice(0,4); }
+function savingsCard(x){ const wk=weekKey(); if(!S.expHist||typeof S.expHist!=='object') S.expHist={}; S.expHist[wk]=+expSave(x).toFixed(2); if(!Array.isArray(S.vaultLog)) S.vaultLog=[];
+  const keys=[...new Set([...Object.keys(S.expHist),...Object.keys(S.verified)])].filter(inPeriod);
+  const exp=keys.reduce((a,k)=>a+(S.expHist[k]||0),0), ver=keys.reduce((a,k)=>a+(S.verified[k]||0),0), nVer=keys.filter(k=>S.verified[k]!=null).length;
+  const per=SAVP==='week'?fmtWk(wk):SAVP==='month'?dayDate(0).toLocaleDateString('en-US',{month:'long',year:'numeric'}):wk.slice(0,4);
+  const last=S.vaultLog[S.vaultLog.length-1];
+  const moved=S.vaultLog.reduce((a,v)=>a+v.amt,0), wksSince=S.vaultLog.length?Math.max(1,Math.round((Date.now()-new Date(S.vaultLog[0].d))/6048e5)+1):0;
+  const pace=S.vaultLog.length?moved/wksSince:expSave(x), left=Math.max(0,S.goalTarget-S.vault);
+  const when=pace>0.5&&left>0?(()=>{ const d=new Date(); d.setDate(d.getDate()+Math.ceil(left/pace)*7); return d.toLocaleDateString('en-US',{month:'long',year:'numeric'}); })():null;
+  const hist=[3,2,1,0].map(n=>{ const k=wkOf(n); return {k,e:n===0?expSave(x):(S.expHist[k]||0),v:S.verified[k]||0}; }), hmax=Math.max(1,...hist.map(h=>Math.max(h.e,h.v)));
+  return `<section class="card"><div class="ctl" style="margin:0"><div><h2 style="margin:0">Savings</h2><span class="small">${per}</span></div>
+      <div class="seg" role="group" aria-label="Period" style="margin:0">${['week','month','year'].map(k=>`<button data-savp="${k}" aria-pressed="${SAVP===k}">${k[0].toUpperCase()+k.slice(1)}</button>`).join('')}</div></div>
+    <div class="stat3" style="grid-template-columns:repeat(2,minmax(0,1fr));text-align:left">
+      <div><small>Expected</small><b>${money(exp)}</b><span class="small" style="display:block">From sale prices in your plan. Not confirmed yet.</span></div>
+      <div><small>Verified ✓</small><b style="color:var(--accent)">${money(ver)}</b><span class="small" style="display:block">Confirmed by your receipt${SAVP==='week'?'':`. ${nVer} of ${keys.length} week${keys.length===1?'':'s'} verified`}.</span></div></div>
+    ${S.verified[wk]==null?`<div class="tile" style="cursor:default;background:var(--soft);box-shadow:none"><div style="flex:1"><b>Turn expected into verified</b><span>Load this week's receipt to confirm what you saved</span></div><button class="addbtn" data-rec="open">Load receipt</button></div>`:''}
+    <div><div class="lbl">Last 4 weeks</div>
+      <div style="display:flex;gap:10px;align-items:flex-end;height:110px;margin-top:8px">${hist.map(h=>`<div style="flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><div style="display:flex;gap:3px;align-items:flex-end;height:80px;width:100%;justify-content:center"><i style="display:block;width:40%;height:${Math.max(2,h.e/hmax*80)}px;background:var(--line);border-radius:4px 4px 0 0"></i><i style="display:block;width:40%;height:${Math.max(2,h.v/hmax*80)}px;background:var(--accent);border-radius:4px 4px 0 0"></i></div><span class="small" style="font-size:12px">${fmtWk(h.k).split(/[–-]/)[0].trim()}</span></div>`).join('')}</div>
+      <div class="legend"><span><i style="background:var(--line)"></i>Expected</span><span><i style="background:var(--accent)"></i>Verified</span></div></div>
+    <p class="small" style="margin:0">Savings here means paying less than the regular price. Coming in under budget shows on the Budget card in Plan.</p>
+    ${priceDisc()}</section>
+  <section class="vault"><b style="color:inherit;font-size:19px">Your vault</b>
+    <p style="margin:0;font-size:14px;opacity:.9">A running total of the verified savings you set aside for a goal. Tablenomics doesn't hold money. Move the same amount in your bank's app.</p>
+    <div><div style="display:flex;justify-content:space-between;font-size:15px;margin-bottom:6px"><b style="color:inherit">${esc(S.goalName)}</b><span>${money(S.vault)} of $${S.goalTarget}</span></div><div class="vb"><i style="width:${Math.min(100,S.vault/S.goalTarget*100)}%"></i></div></div>
+    <div style="font-size:14px;display:flex;flex-direction:column;gap:4px">
+      <span><b style="color:inherit">Last move:</b> ${last?`+${money(last.amt)} on ${new Date(last.d).toLocaleDateString('en-US',{month:'short',day:'numeric'})}`:'Nothing moved yet. Close a week in Plan to add verified savings.'}</span>
+      <span><b style="color:inherit">Pace:</b> ${left<=0?'Goal reached!':when?`At about ${money(pace)} a week${S.vaultLog.length?'':' (expected)'}, you'll reach $${S.goalTarget} by ${when}.`:'Load receipts to see when you\'ll reach your goal.'}</span></div>
+    <button class="btn w" data-goaledit="1" style="align-self:flex-start;padding:8px 14px;min-height:0;background:#fff;color:var(--accent)">Edit goal in Me</button></section>`; }
+function moneyGoesCard(x){ const cats={}; x.rows.forEach(r=>{ if(r.p.noPrice) return; const c=r.p.bj?'Bulk':r.p.cat||'Other'; cats[c]=(cats[c]||0)+r.cost; });
   const tot=Object.values(cats).reduce((a,b)=>a+b,0)||1, list=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6), mx=list.length?list[0][1]:1;
-  const meHtml=vMe().replace(/<div><p class="sub">Your personal plan<\/p><h1>Me<\/h1><\/div>/,'');
-  return `<div><p class="sub">Spending, savings and settings</p><h1>Me</h1></div>
+  return `<section class="card"><h2>Where your money goes</h2><p class="small" style="margin:0">This week's list by category. Receipts add your real spending.</p>
+    ${list.map(([c,v])=>`<div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:120px">${esc(c)}</span><span style="flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${v/mx*100}%;background:var(--accent)"></i></span><b style="width:44px;text-align:right">${Math.round(v/tot*100)}%</b></div>`).join('')}</section>`; }
+function vAnalytics(x){ return `<div><p class="sub">Savings, spending and progress</p><h1>Your analytics</h1></div>
+  ${savingsCard(x)}
   ${goalCard(x)}
+  ${valueCard(x)}
+  ${moneyGoesCard(x)}
   ${checkinCard()}
-  <section class="card"><h2>Where your money goes</h2><p class="small" style="margin:0">This week's list by category. Receipts add your real spending.</p>
-    ${list.map(([c,v])=>`<div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:120px">${esc(c)}</span><span style="flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${v/mx*100}%;background:var(--accent)"></i></span><b style="width:44px;text-align:right">${Math.round(v/tot*100)}%</b></div>`).join('')}</section>
-  <section class="vault"><div class="ctl" style="margin:0"><b style="color:inherit">Savings</b><div class="seg" role="group" aria-label="Period" style="margin:0"><button data-savp="week" aria-pressed="${SAVP==='week'}">Week</button><button data-savp="month" aria-pressed="${SAVP==='month'}">Month</button></div></div>
-    <div class="stat3" style="grid-template-columns:repeat(2,minmax(0,1fr));text-align:left"><div><div class="big2">${money(SAVP==='week'?verW:verM)}</div><small style="color:inherit;opacity:.85">✓ Verified by receipts</small></div><div><div class="big2" style="opacity:.7">${money(SAVP==='week'?estW:estM)}</div><small style="color:inherit;opacity:.85">Estimated from ads</small></div></div>
-    <div><div style="display:flex;justify-content:space-between;font-size:14px;margin-bottom:6px"><b style="color:inherit">Vault: ${esc(S.goalName)}</b><span>${money(S.vault)} of $${S.goalTarget}</span></div><div class="vb"><i style="width:${Math.min(100,S.vault/S.goalTarget*100)}%"></i></div></div>
-    <form class="add" id="goalForm" style="margin:0"><input id="goalName" value="${esc(S.goalName)}" aria-label="What you're saving for" style="color:var(--ink)"><input id="goalTarget" value="${S.goalTarget}" inputmode="numeric" aria-label="Savings target in dollars" style="max-width:90px;color:var(--ink)"><button>Save</button></form>
-    <p style="margin:0;font-size:13px;opacity:.85">${PRICE_DISC} The vault is a running total in the app. Move the money in your bank's app.</p></section>
-  ${meHtml}
+  ${spendCard()}
+  ${compareCard()}
+  ${healthCard()}
   <details class="more"><summary>Insights: sale days, tips, why this plan</summary><div class="in">${vInsights(x)}</div></details>`; }
 /* ----- receipt (demo reading) ----- */
 const READ=['Reading the lines','Matching prices to this week’s ad','Checking for overcharges','Saving prices to your history','Adding items to your pantry'];
@@ -1931,9 +1959,10 @@ document.addEventListener('click',e=>{
   if(d.rec==='close'){ const r=REC.res||recCompute(); const wk=weekKey(); S.verified[wk]=+r.verified.toFixed(2); const w=S.log[wk]; if(w){ w.shopped=true; w.actual=+r.spent.toFixed(2); }
     S.mine.forEach(m=>{ if(m.type==='staple'&&m.status!=='have') setStatus(m,'have'); }); S.done={}; setLoop('close'); closeSheet(); TAB='plan'; render(); toast('Receipt saved. Move your savings to the vault.'); return; }
   if(d.refund){ toast('Show this at the service desk. We’ll remind you to check the refund.'); return; }
-  if(d.closewk){ const v=S.verified[weekKey()]||0; S.vault=+(S.vault+v).toFixed(2); setLoop('done'); render(); toast(money(v)+' moved to your '+S.goalName+' vault'); return; }
+  if(d.closewk){ const v=S.verified[weekKey()]||0; S.vault=+(S.vault+v).toFixed(2); if(!Array.isArray(S.vaultLog)) S.vaultLog=[]; if(v>0) S.vaultLog.push({d:new Date().toISOString(),amt:v}); setLoop('done'); render(); toast(money(v)+' moved to your '+S.goalName+' vault'); return; }
   if(d.pc){ pcSheet(d.pc); return; }
-  if(d.savp){ SAVP=d.savp; render(); return; }
+  if(d.savp){ SAVP=d.savp; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
+  if(d.goaledit){ go('me'); setTimeout(()=>{ const g=$('goalsCard'); g&&g.scrollIntoView({block:'start'}); },60); return; }
   if(d.uplan){ const u=S.useFirst.find(x=>x.id===d.uplan); S.useFirst=S.useFirst.filter(x=>x.id!==d.uplan); render(); toast((u?u.name:'It')+' goes into this week’s meals'); return; }
   if(d.utoss){ const u=S.useFirst.find(x=>x.id===d.utoss); if(!u) return; const ym=weekKey().slice(0,7); S.waste[ym]=+((S.waste[ym]||0)+u.cost).toFixed(2); S.useFirst=S.useFirst.filter(x=>x.id!==d.utoss); render(); toast(money(u.cost)+' added to tossed this month'); return; }
   if(d.mic){ e.preventDefault(); startMic(t,d.mic==='pantry'?'pantry':'list'); return; }
