@@ -1481,7 +1481,7 @@ function snapshot(){
 /* ---------- Today ---------- */
 const fmtD=x=>new Date(x+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
 const PRICE_DISC="Prices are best estimates; the store's final price may differ.";
-const HEALTH_DISC="Always check labels for allergens. Not medical advice.";
+const HEALTH_DISC="Check package labels for allergens, since ingredients can change. Tablenomics gives general guidance, not medical advice.";
 function priceDisc(st){ return `<p class="disc"${st?` style="${st}"`:''}>${PRICE_DISC}</p>`; }
 function healthDisc(st){ return `<p class="disc"${st?` style="${st}"`:''}>${HEALTH_DISC}</p>`; }
 function priceNote(){ return `<p class="disc">${PRICE_DISC} Updated ${fmtD(TN.updated)}.</p>`; }
@@ -1822,7 +1822,7 @@ function vPantry(){ const ym=weekKey().slice(0,7), w=S.waste[ym]||0;
   ${vMine()}
   <button class="tile" data-rec="open"><div class="ic">${SVG.cam}</div><div><b>Snap a receipt</b><span>Adds what you bought to your pantry</span></div></button>`; }
 function vMeNew(x){ const meHtml=vMe().replace(/<div><p class="sub">Your personal plan<\/p><h1>Me<\/h1><\/div>/,'');
-  return `<div><p class="sub">Your household, goals and settings</p><h1>Me</h1></div>${meHtml}`; }
+  return `<div><p class="sub">Your profile, goals and settings</p><h1>Me</h1></div>${meHtml}`; }
 /* ----- Analytics ----- */
 function wkOf(n){ const d=dayDate(0); d.setDate(d.getDate()-7*n); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
 function fmtWk(k){ const a=new Date(k+'T12:00'), b=new Date(a); b.setDate(b.getDate()+6); const m=x=>x.toLocaleDateString('en-US',{month:'short'}); return m(a)===m(b)?`${m(a)} ${a.getDate()}–${b.getDate()}`:`${m(a)} ${a.getDate()} – ${m(b)} ${b.getDate()}`; }
