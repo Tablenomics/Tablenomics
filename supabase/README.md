@@ -44,4 +44,4 @@ where r.status = 'waiting' order by r.created_at;
 
 | Stored in the account | Stays on the device only |
 |---|---|
-| Purchases, receipts and photos, stores and where their data comes from, savings, vault, goals, budget, monthly card totals, zip code, plan, number of adults and kids | Names and photos of household members, health focus, allergies, health numbers (weight, blood pressure, A1C), food standards, foods to avoid or like, pantry and usual items |
+| Purchases, receipts and photos, stores and where their data comes from, savings, vault, goals, budget, monthly card totals, zip code, plan, number of adults and kids | Names and photos of household members, health focus, allergies, health numbers (weight, blood pressure, A1C), food standards, foods to avoid or like, pantry and usual items, imported store exports and event tags (the Household view) |
