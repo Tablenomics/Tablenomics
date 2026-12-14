@@ -426,6 +426,11 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .tags{display:flex;flex-wrap:wrap;gap:6px}
 .tags span{font-size:14px;font-weight:700;border-radius:99px;padding:5px 11px;background:var(--soft);color:var(--accent)}
 .tags span.al{background:var(--bad-bg);color:var(--bad)}
+/* plans, dashboard, monthly review */
+#snapForm input,#snapForm textarea,#buyForm input{width:100%;box-sizing:border-box;min-width:0}
+#snapForm label,#buyForm label{min-width:0}
+#planCard .lbl small,#planCard .lbl{display:block}
+#buyForm .opts label.tog{font-size:15px}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
 
@@ -511,7 +516,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -1437,7 +1442,7 @@ function goalCard(x){ const g=S.goal, last=S.spend[LAST_YM]?+S.spend[LAST_YM].g:
 function planCard(){ const m=me(), A=S.members.filter(x=>x.age==='adult').length, K=S.members.length-A;
   const tags=[`${A} adult${A===1?'':'s'}${K?`, ${K} kid${K===1?'':'s'}`:''}`, ...(m.conds||[]).map(c=>COND[c].short), ...S.members.flatMap(x=>(x.allergies||[]).map(a=>'No '+ALLERGENS[a].toLowerCase())), ...S.avoid.map(w=>'No '+w)];
   const stores=myStores().map(k=>STORES[k].name).join(', ');
-  return `<section class="card"><div class="eb" style="font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)">Your plan is built for</div>
+  return `<section class="card"><div class="eb" style="font-size:13px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--accent)">Meals are built for</div>
     <div class="people">${S.members.map(x=>`<div>${avatarHtml(x)}<span>${esc(x.name)}</span></div>`).join('')}</div>
     <div class="tags">${[...new Set(tags)].map(t=>`<span class="${/^No /.test(t)?'al':''}">${esc(t)}</span>`).join('')}</div>
     <p class="small" style="margin:0">Shopping at ${stores} · sodium up to ${S.rules.na} mg, added sugar up to ${S.rules.sug} g a serving</p>${healthDisc()}</section>`; }
@@ -1647,6 +1652,9 @@ function storesCard(){ const mine=myStores(), r=S.radius||10;
     <p class="small" style="margin:0">Today we have weekly prices for these 3 stores in northern Rhode Island. As we add stores, the ones within ${r} miles of your zip code will show up here for you to pick.</p></section>`; }
 function vMe(){ const x=snapshot();
   return `<div><p class="sub">Your personal plan</p><h1>Profile</h1></div>
+  ${yourPlanCard()}
+  ${accountCard()}
+  ${sourcesCard()}
   <button class="btn sec" data-redo="1">Answer questions to set up your profile</button>
   ${planCard()}
   ${goalsCard()}
@@ -1670,7 +1678,7 @@ function vMe(){ const x=snapshot();
     <div class="chips">${S.like.map((w,i)=>`<button data-rm="like" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')||'<span class="small">Nothing yet.</span>'}</div>
     <form class="add" data-add="like"><input placeholder="Add a food you like" aria-label="Food you like"><button>Add</button></form></section>
   </div></details>
-  <p class="small" style="text-align:center">Your settings are saved on this device only. Tablenomics does not collect your data.</p><p class="small" style="text-align:center">${HEALTH_DISC} Follow your doctor's or dietitian's guidance.</p><p class="small" style="text-align:center"><a href="privacy.html" style="color:var(--accent)">Privacy policy</a> · <a href="mailto:hello@tablenomics.app" style="color:var(--accent)">hello@tablenomics.app</a></p>`;
+  <p class="small" style="text-align:center">${ACCT().state==='in'?'Health, allergy and household details stay on this device. Your spending, receipts, stores and savings are saved to your account. Delete them anytime above.':'Everything you enter is saved on this device. If you sign in, your spending, receipts, stores and savings are saved to your account; health and allergy details never leave this device.'}</p><p class="small" style="text-align:center">${HEALTH_DISC} Follow your doctor's or dietitian's guidance.</p><p class="small" style="text-align:center"><a href="privacy.html" style="color:var(--accent)">Privacy policy</a> · <a href="mailto:hello@tablenomics.app" style="color:var(--accent)">hello@tablenomics.app</a></p>`;
 }
 function avatarHtml(m,size){ const ini=(m.name||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(), ok=typeof m.photo==='string'&&m.photo.startsWith('data:image/');
   return `<label class="avatar" style="${size?`width:${size}px;height:${size}px`:''}" aria-label="${ok?'Change':'Add'} photo for ${esc(m.name)}">${ok?`<img src="${m.photo}" alt="">`:esc(ini)}<span class="cam"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" accept="image/*" data-photo="${m.id}" hidden></label>`; }
@@ -1837,7 +1845,8 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
   out.push(`<details class="more"><summary>More: deals, stores and sale days</summary><div class="in" style="display:flex;flex-direction:column;gap:12px">
     <button class="tile" data-why="timing"><div class="ic warm">${ICON.clock}</div><div><b>${timingHeadline()}</b><span>Sale days and today's tip</span></div><span class="chev">${ICON.chev}</span></button>
     <button class="tile" data-why="plan"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>Store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>
-    ${vDeals()}</div></details>`);
+    </div></details>`);
+  out.splice(out.length-1,0,salesCard(x));
   return out.join('\n'); }
 function vMeals(x){ return vWeek(); }
 function vPantry(){ const ym=weekKey().slice(0,7), w=S.waste[ym]||0;
@@ -1899,13 +1908,14 @@ function moneyGoesCard(x){ const cats={}; x.rows.forEach(r=>{ if(r.p.noPrice) re
   const tot=Object.values(cats).reduce((a,b)=>a+b,0)||1, list=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6), mx=list.length?list[0][1]:1;
   return `<section class="card"><h2>Where your money goes</h2><p class="small" style="margin:0">This week's list by category. Receipts add your real spending.</p>
     ${list.map(([c,v])=>`<div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:120px">${esc(c)}</span><span style="flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${v/mx*100}%;background:var(--accent)"></i></span><b style="width:44px;text-align:right">${Math.round(v/tot*100)}%</b></div>`).join('')}</section>`; }
-function vAnalytics(x){ return `<div><p class="sub">Savings, spending and progress</p><h1>Your analytics</h1></div>
+function vAnalytics(x){ return `<div><p class="sub">Spending, savings and progress</p><h1>Your analytics</h1></div>
+  ${S.tier!=='none'||Object.keys(S.verified).length?reviewCard():''}
+  ${dashCard()}
   ${savingsCard(x)}
   ${valueCard(x)}
-  ${moneyGoesCard(x)}
   ${checkinCard()}
   ${spendCard()}
-  ${compareCard()}
+  ${S.tier==='none'&&!Object.keys(S.verified).length?reviewCard():''}
   ${healthCard()}
   <details class="more"><summary>Insights: sale days, tips, why this plan</summary><div class="in">${vInsights(x)}</div></details>`; }
 /* ----- receipt (demo reading) ----- */
@@ -1929,7 +1939,7 @@ function recHtml(){
     ${r.flag?`<div class="tile" style="cursor:default;border:1px solid var(--bad-bg)"><div class="ic" style="background:var(--bad-bg);color:var(--bad)">${SVG.warn}</div><div><b>${esc(r.flag.name)}</b><span>Rang $${r.flag.paid} · ad $${r.flag.ad}</span></div><button class="addbtn" data-refund="1">Get refund</button></div>`:''}
     <section class="card" style="padding:12px;box-shadow:none;background:var(--bg)"><b>Also from this receipt</b>
       <div class="small">Pantry items marked Have: <b>${r.toPantry}</b> · Duplicate check: <b>new receipt ✓</b> · Store-card savings, unplanned buys and how fast you use staples appear here once receipts are read for real.</div></section>
-    <p class="small" style="margin:0">Test version: the price that didn’t match is a sample, so you can see how verifying works.</p>${priceDisc()}
+    <p class="small" style="margin:0">Test version: the price that didn’t match is a sample, so you can see how verifying works.</p>${coachReceiptNote()}${priceDisc()}
     <button class="btn pri" data-rec="close">Save and continue to Close</button>`; }
 function openReceipt(stage){ REC={stage:stage||'pick',n:0,total:'',res:null}; openSheet(recHtml()); }
 function recRead(){ REC.stage='read'; REC.n=0; openSheet(recHtml()); const tick=()=>{ REC.n++; if($('scrim').hidden||REC.stage!=='read') return; $('sheet').innerHTML=`<div class="grab"></div>${recHtml()}`; if(REC.n<READ.length) setTimeout(tick,520); }; setTimeout(tick,520); }
@@ -2007,7 +2017,10 @@ document.addEventListener('click',e=>{
   if(d.rec==='open'){ e.preventDefault(); openReceipt(); return; }
   if(d.rec==='read'){ recRead(); return; }
   if(d.rec==='res'){ REC.stage='res'; openSheet(recHtml()); return; }
-  if(d.rec==='close'){ const r=REC.res||recCompute(); const wk=weekKey(); S.verified[wk]=+r.verified.toFixed(2); const w=S.log[wk]; if(w){ w.shopped=true; w.actual=+r.spent.toFixed(2); }
+  if(d.rec==='close'){ const r=REC.res||recCompute(); const wk=weekKey(); S.verified[wk]=+r.verified.toFixed(2);
+    { const x=snapshot(), cats={}; x.rows.forEach(rw=>{ if(rw.p.noPrice||!rw.cost) return; const c=rw.p.bj?'Bulk':rw.p.cat||'Other'; cats[c]=(cats[c]||0)+rw.cost; }); const ct=Object.values(cats).reduce((a,b)=>a+b,0)||1;
+      Object.keys(cats).forEach(c=>cats[c]=+(cats[c]/ct*r.spent).toFixed(2)); const stn=STORES[S.store].name;
+      const b=addBuy({d:new Date().toISOString().slice(0,10),store:stn,amt:r.spent,src:S.sources[stn]==='account'?'account':'receipt',cats}); if(window.TNA&&TNA.sendReceipt) TNA.sendReceipt(b,REC.file||null); } const w=S.log[wk]; if(w){ w.shopped=true; w.actual=+r.spent.toFixed(2); }
     S.mine.forEach(m=>{ if(m.type==='staple'&&m.status!=='have') setStatus(m,'have'); }); S.done={}; setLoop('close'); closeSheet(); TAB='plan'; render(); toast('Receipt saved. Move your savings to the vault.'); return; }
   if(d.refund){ toast('Show this at the service desk. We’ll remind you to check the refund.'); return; }
   if(d.closewk){ const v=S.verified[weekKey()]||0; S.vault=+(S.vault+v).toFixed(2); if(!Array.isArray(S.vaultLog)) S.vaultLog=[]; if(v>0) S.vaultLog.push({d:new Date().toISOString(),amt:v}); setLoop('review'); render(); toast(money(v)+' moved to your '+S.goalName+' vault'); return; }
@@ -2026,13 +2039,248 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{ const ph=e.target.dataset&&e.target.dataset.photo; if(ph){ const f=e.target.files&&e.target.files[0], m=S.members.find(x=>String(x.id)===ph); if(!f||!m) return;
     const url=URL.createObjectURL(f), img=new Image(); img.onload=()=>{ const c=document.createElement('canvas'), z=192, k=Math.min(img.width,img.height); c.width=c.height=z; c.getContext('2d').drawImage(img,(img.width-k)/2,(img.height-k)/2,k,k,0,0,z,z); URL.revokeObjectURL(url); m.photo=c.toDataURL('image/jpeg',0.82); const y=window.scrollY; render(); window.scrollTo(0,y); toast('Photo added for '+m.name); };
     img.onerror=()=>{ URL.revokeObjectURL(url); toast('That photo couldn\'t be opened. Try another.'); }; img.src=url; return; }
-  if(e.target.dataset&&e.target.dataset.recfile){ recRead(); } if(e.target.id==='meZip'){ const z=e.target.value.trim(); if(/^\d{5}$/.test(z)||!z){ S.zip=z; const y=window.scrollY; render(); window.scrollTo(0,y); toast(z?'Zip code saved':'Zip code cleared'); } else toast('Enter a 5-digit zip code'); } });
+  if(e.target.dataset&&e.target.dataset.recfile){ const f=e.target.files&&e.target.files[0]; recRead(); REC.file=f||null; } if(e.target.id==='meZip'){ const z=e.target.value.trim(); if(/^\d{5}$/.test(z)||!z){ S.zip=z; const y=window.scrollY; render(); window.scrollTo(0,y); toast(z?'Zip code saved':'Zip code cleared'); } else toast('Enter a 5-digit zip code'); } });
 document.addEventListener('submit',e=>{
   if(e.target.id==='planAdd'){ e.preventDefault(); e.stopPropagation(); const v=$('addTxt').value.trim(); if(!v) return; const res=addAlexa(v.replace(/,/g,'\n')); render(); toast(res.added.length?`Added ${res.added.length} item${res.added.length===1?'':'s'}`:'Already on your list'); return; }
   if(e.target.id==='pantryAdd'){ e.preventDefault(); e.stopPropagation(); const v=$('pantryTxt').value.trim(); if(!v) return; const name=v.charAt(0).toUpperCase()+v.slice(1); S.mine.push({id:'m'+Date.now().toString(36),name,brand:'',size:'',type:'staple',status:'have',occasion:'',note:''}); render(); toast(name+' saved to your pantry'); return; }
   if(e.target.id==='recTotal'){ e.preventDefault(); e.stopPropagation(); REC.total=$('recTot').value; recRead(); return; }
   if(e.target.id==='goalForm'){ e.preventDefault(); e.stopPropagation(); const n=$('goalName').value.trim(), g=parseFloat($('goalTarget').value); if(n) S.goalName=n; if(g>0) S.goalTarget=Math.round(g); render(); toast('Goal saved'); return; }
 },true);
+
+/* ================= Business model: plans, spending record, dashboard, monthly review ================= */
+/* Plans. Prices show on the web only; inside the Android app the plan names show without prices. */
+const PLANS={
+ snapshot:{name:'Household Snapshot',kind:'One-time',price:'$150 one-time',fee:0,
+  inc:['Your spending dashboard across every store','Where the money goes, by store and category','Holidays, parties and one-time buys set apart','How your food spending compares with USDA food plans for a household like yours','Top findings and a savings target we set together']},
+ app:{name:'Tablenomics App',kind:'Do it yourself',price:'$9.99 a month or $79 a year',fee:9.99,
+  inc:['Connect your stores and build your own dashboard','This week’s sales from all your stores in one view, with recommendations','Meal plan and list that fit your family’s food needs','Pantry, receipts and verified savings in one place','Analytics on progress toward your money goals']},
+ coached:{name:'Coached Savings',kind:'Coached',price:'$45 a month',fee:45,tag:'Recommended',
+  inc:['Everything in the App','Every receipt checked within 48 hours for price errors and missed deals','A monthly review of verified savings after the fee, with recommendations','A running total of everything you’ve kept since you started','You plan your own week']}};
+const TIER_FEE={none:0,snapshot:0,app:9.99,appyr:79/12,coached:45};
+const TIER_LAB={none:'Not a client yet',snapshot:'Household Snapshot',app:'App, monthly',appyr:'App, yearly',coached:'Coached Savings'};
+const GUARANTEE_MIN=300;
+const GUARANTEE=`If the Household Snapshot doesn’t find at least $${GUARANTEE_MIN} a year in savings opportunities, it’s free. Every monthly review shows your savings after the fee. If the service isn’t paying for itself after 3 months, cancel anytime with no penalty.`;
+const IS_ANDROID_APP=(()=>{ try{ if(document.referrer.startsWith('android-app://')||/[?&]android=1\b/.test(location.search)) sessionStorage.setItem('tn_android','1'); return sessionStorage.getItem('tn_android')==='1'; }catch(e){ return document.referrer.startsWith('android-app://'); } })();
+const SNAP_MAIL='mailto:hello@tablenomics.app?subject='+encodeURIComponent('Book a Household Snapshot')+'&body='+encodeURIComponent('Hi! I’d like to book a Household Snapshot.\n\nMy name:\nBest days and times for our setup session:\nStores we shop at:\n');
+const DFY_MAIL='mailto:hello@tablenomics.app?subject='+encodeURIComponent('Done-for-you')+'&body='+encodeURIComponent('Hi! I’d like to hear about done-for-you.\n\nMy name:\nHousehold size:\nStores we shop at:\n');
+
+/* Where each store's data comes from */
+const SRC_LAB={account:'Store account',receipt:'Receipts',card:'Card totals'};
+const SRC_HELP={account:'Connected in your setup session. You sign in yourself.',receipt:'No account at this store, so your receipt is the proof.',card:'Not itemized. Your card total fills the gap.'};
+const KNOWN_STORES=['Stop & Shop','ALDI','Target','Market Basket','Dave’s Marketplace',"BJ's",'Walmart','Costco','Amazon'];
+if(!S.tier||!TIER_FEE.hasOwnProperty(S.tier)) S.tier='none';
+if(!Array.isArray(S.ledger)) S.ledger=[];
+if(!S.sources||typeof S.sources!=='object') S.sources={};
+if(!S.snap||typeof S.snap!=='object') S.snap={};
+if(!S.checks||typeof S.checks!=='object') S.checks={};
+myStores().forEach(k=>{ const n=STORES[k].name; if(!S.sources[n]) S.sources[n]='receipt'; });
+const srcStores=()=>Object.keys(S.sources);
+const uid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
+const ymOfIso=d=>(d||'').slice(0,7);
+const tierFee=()=>TIER_FEE[S.tier]||0;
+const paidTier=()=>['app','appyr','coached'].includes(S.tier);
+const isCoached=()=>S.tier==='coached';
+const ACCT=()=>window.TNA||{state:'off'};
+
+/* Spending for a month: purchases you logged, plus the card total for anything not logged */
+function monthSpend(ym){
+  const L=S.ledger.filter(e=>ymOfIso(e.d)===ym), every=L.filter(e=>!e.event), ev=L.filter(e=>e.event);
+  const logged=every.reduce((a,e)=>a+(+e.amt||0),0), card=S.spend[ym]&&S.spend[ym].g!==''&&S.spend[ym].g!=null?+S.spend[ym].g:null;
+  const evTot=ev.reduce((a,e)=>a+(+e.amt||0),0);
+  const gap=card!=null?Math.max(0,card-logged-evTot):0;
+  return {L,every,ev,logged,card,gap,everyday:logged+gap,evTot,has:L.length>0||card!=null};
+}
+function periodMonths(p){ const cur=ymOf(new Date()); return p==='3m'?[prevYm(cur,2),prevYm(cur,1),cur]:p==='last'?[prevYm(cur)]:[cur]; }
+let DASHP='3m';
+const PLAB={month:'This month',last:'Last month','3m':'Last 3 months'};
+function hbars(list,total){ const mx=list.length?Math.max(...list.map(x=>x[1])):1;
+  return list.map(([lab,v,sub])=>`<div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:118px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(lab)}${sub?`<small style="display:block;color:var(--muted);font-size:12px">${esc(sub)}</small>`:''}</span><span style="flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${v/mx*100}%;background:var(--accent)"></i></span><b style="width:64px;text-align:right;font-variant-numeric:tabular-nums">${$0(v)}</b></div>`).join(''); }
+function benchGauge(g,who){ const lv=['thrifty','low','moderate','liberal'].map(k=>hhCost(k));
+  const pct=v=>{ const P=[0,...lv], X=[0,20,40,60,80]; if(v>=P[4]) return Math.min(100,80+20*(v-P[4])/(P[4]*.25)); for(let i=1;i<5;i++) if(v<=P[i]) return X[i-1]+(X[i]-X[i-1])*(v-P[i-1])/(P[i]-P[i-1]); return 0; };
+  const zones=['#e3efe7','#b9dcc5','#8cc6a2','#f6d9b8','#f0b98c'].map((c,i)=>`<i style="left:${i*20}%;width:20%;background:${c}"></i>`).join('');
+  return `<div><small class="bk">USDA food plans for ${who}</small><div class="big" style="font-size:26px">${$0(lv[0])} – ${$0(lv[2])}<span class="small" style="font-family:var(--f-body);font-weight:400"> /month, thrifty to moderate</span></div></div>
+    <div class="gauge">${zones}${g!=null?`<b style="left:${pct(g)}%"><span>You ${$0(g)}</span></b>`:''}</div>
+    <div class="glab">${['Lean','Smart','Average','Generous','High'].map((t,i)=>`<span style="left:${i*20+10}%">${t}</span>`).join('')}</div>`; }
+function dashCard(){
+  const months=periodMonths(DASHP), M=months.map(monthSpend), any=M.some(m=>m.has);
+  const seg=`<div class="seg" role="group" aria-label="Period" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))">${Object.entries(PLAB).map(([k,l])=>`<button data-dashp="${k}" aria-pressed="${DASHP===k}">${l}</button>`).join('')}</div>`;
+  const addBtn=`<div class="row2"><button class="btn pri" data-addbuy="1">Add a purchase</button><button class="btn sec" data-spend="${LAST_YM}">Add a card total</button></div>`;
+  if(!any) return `<section class="card bench"><h2>Household dashboard</h2>${seg}
+    <p class="small" style="margin:0">Every store in one place. Add purchases from your store accounts and receipts, and your monthly card total fills the gaps. Load a receipt in Plan and it lands here too.</p>${addBtn}</section>`;
+  const every=M.reduce((a,m)=>a+m.everyday,0), evTot=M.reduce((a,m)=>a+m.evTot,0), n=months.length;
+  const byStore={}; M.forEach(m=>{ m.every.forEach(e=>{ byStore[e.store]=(byStore[e.store]||0)+(+e.amt||0); }); if(m.gap>0) byStore['Card total, not itemized']=(byStore['Card total, not itemized']||0)+m.gap; });
+  const storeList=Object.entries(byStore).sort((a,b)=>b[1]-a[1]).map(([s,v])=>[s,v,s.startsWith('Card total')?'':SRC_LAB[S.sources[s]]||'']);
+  const byCat={}; let catKnown=0; M.forEach(m=>m.every.forEach(e=>{ if(e.cats){ Object.entries(e.cats).forEach(([c,v])=>{ byCat[c]=(byCat[c]||0)+v; catKnown+=v; }); } }));
+  const catList=Object.entries(byCat).sort((a,b)=>b[1]-a[1]).slice(0,7);
+  const events={}; M.forEach(m=>m.ev.forEach(e=>{ events[e.event]=(events[e.event]||0)+(+e.amt||0); }));
+  const A=S.members.filter(m=>m.age==='adult').length, K=S.members.length-A, who=`${A} adult${A===1?'':'s'}${K?`, ${K} kid${K===1?'':'s'}`:''}`;
+  const avg=every/n;
+  return `<section class="card bench"><div class="ctl" style="margin:0"><h2 style="margin:0">Household dashboard</h2><button class="addbtn" data-addbuy="1">Add</button></div>${seg}
+    <div class="stat3" style="grid-template-columns:repeat(2,minmax(0,1fr));text-align:left">
+      <div><small>Everyday groceries</small><b>${$0(every)}</b><span class="small" style="display:block">${n>1?`About ${$0(avg)} a month`:PLAB[DASHP]}</span></div>
+      <div><small>Events and one-time</small><b>${$0(evTot)}</b><span class="small" style="display:block">Set apart, not in your everyday total</span></div></div>
+    <div class="bgrp">By store</div>${hbars(storeList,every)}
+    <div class="bgrp">By category</div>${catList.length?hbars(catList,catKnown)+(every-catKnown>1?`<p class="small" style="margin:4px 0 0">${$0(every-catKnown)} isn’t itemized yet (card totals and purchases without a receipt).</p>`:''):'<p class="small" style="margin:0">Categories come from receipts. Load one in Plan to see them.</p>'}
+    <div class="bgrp">Events and one-time</div>${Object.keys(events).length?hbars(Object.entries(events).sort((a,b)=>b[1]-a[1])):'<p class="small" style="margin:0">None yet. When you add a purchase for a holiday or party, name the event and it stays out of your everyday spending.</p>'}
+    <div class="bgrp">How you compare</div>${benchGauge(avg>0?avg:null,who)}
+    <p class="small" style="margin:0">${avg>0?`Your everyday groceries average ${$0(avg)} a month. `:''}USDA food plans cost out a healthy diet cooked at home, ${esc(TN.BENCH.usda.asof)} prices. Events are left out so one holiday doesn’t skew the comparison.</p>
+    ${recentBuys(months)}</section>`; }
+function recentBuys(months){ const L=S.ledger.filter(e=>months.includes(ymOfIso(e.d))).sort((a,b)=>b.d.localeCompare(a.d));
+  if(!L.length) return '';
+  return `<details class="more"><summary>Purchases <span class="small">${L.length}</span></summary><div class="in">${L.slice(0,40).map(e=>{ const ck=S.checks[e.id];
+    return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--line)"><div style="flex:1;min-width:0"><b style="display:block;font-size:15px">${esc(e.store)} · ${money(+e.amt)}</b><span class="small">${fmtD(e.d)} · ${SRC_LAB[e.src]||'Receipt'}${e.event?' · '+esc(e.event):''}${ck?` · ${ck.status==='checked'?`Checked${ck.found>0?`: ${money(+ck.found)} found`:''}`:'Waiting for your coach'}`:''}</span></div><button class="ghost addbtn" data-buydel="${e.id}" aria-label="Delete ${esc(e.store)} purchase on ${fmtD(e.d)}">✕</button></div>`; }).join('')}</div></details>`; }
+function buySheet(){ const today=new Date().toISOString().slice(0,10), evs=[...new Set(S.ledger.map(e=>e.event).filter(Boolean))];
+  const stores=[...new Set([...srcStores(),...KNOWN_STORES])];
+  return `<h2 id="sheetTitle">Add a purchase</h2>
+  <form id="buyForm" class="qform" autocomplete="off" style="display:flex;flex-direction:column;gap:10px">
+    <label class="lbl">Store<input name="store" list="buyStores" required placeholder="Stop & Shop" style="font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></label>
+    <datalist id="buyStores">${stores.map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+    <div class="two"><label class="lbl">Date<input name="d" type="date" required value="${today}" style="font:inherit;font-size:16px;padding:10px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></label>
+    <label class="lbl">Amount<input name="amt" inputmode="decimal" required placeholder="84.20" style="font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></label></div>
+    <div class="lbl">Where the number comes from</div>
+    <div class="opts">${Object.entries(SRC_LAB).map(([k,l],i)=>`<label class="tog" style="display:flex;gap:6px;align-items:center"><input type="radio" name="src" value="${k}"${i===1?' checked':''}>${l}</label>`).join('')}</div>
+    <label class="lbl">For an event? <small>Optional. Holidays, parties and one-time buys are set apart.</small><input name="event" list="buyEvents" placeholder="Christmas Eve" style="font:inherit;font-size:17px;padding:10px 12px;border-radius:14px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></label>
+    <datalist id="buyEvents">${[...evs,'Thanksgiving','Christmas Eve','Birthday party'].map(s=>`<option value="${esc(s)}">`).join('')}</datalist>
+    <button class="btn pri">Save purchase</button></form>
+  <button class="btn sec" id="closeSheet">Cancel</button>`; }
+function addBuy(rec){ const e={id:uid('b'),d:rec.d,store:rec.store,amt:+(+rec.amt).toFixed(2),src:rec.src||'receipt',event:rec.event||'',cats:rec.cats||null};
+  S.ledger.push(e); if(!S.sources[e.store]&&e.store) S.sources[e.store]=e.src; return e; }
+
+/* Monthly review: verified savings, minus the fee, and a running total since you started */
+let REVM=null;
+function monthSavings(ym){ const ver=Object.entries(S.verified).filter(([k])=>k.slice(0,7)===ym).reduce((a,[,v])=>a+(+v||0),0);
+  const found=Object.entries(S.checks).filter(([,c])=>c.status==='checked'&&ymOfIso(c.checked_at||c.created_at)===ym).reduce((a,[,c])=>a+(+c.found||0),0);
+  return {ver,found,total:ver+found}; }
+function snapFee(){ if(!S.snap.date) return 0; return snapFree()?0:150; }
+function snapFree(){ return S.snap.opps!=null&&S.snap.opps!==''&&+S.snap.opps<GUARANTEE_MIN; }
+function monthNet(ym){ const s=monthSavings(ym), started=S.since&&S.since.slice(0,7)<=ym, fee=started?tierFee():0, one=(S.snap.date&&ymOfIso(S.snap.date)===ym)?snapFee():0; return {...s,fee,one,net:s.total-fee-one}; }
+function runningTotal(){ const cur=ymOf(new Date()); let start=S.since?S.since.slice(0,7):cur; if(S.snap.date&&ymOfIso(S.snap.date)<start) start=ymOfIso(S.snap.date);
+  let k=start, tot=0, kept=0, fees=0, n=0; while(k<=cur&&n<120){ const m=monthNet(k); tot+=m.net; kept+=m.total; fees+=m.fee+m.one; k=prevYm(k,-1); n++; } return {tot,kept,fees,start,n}; }
+function reviewRecs(ym){ const m=monthSpend(ym), recs=[];
+  const st={}; m.every.forEach(e=>{ st[e.store]=(st[e.store]||0)+(+e.amt||0); }); const top=Object.entries(st).sort((a,b)=>b[1]-a[1])[0];
+  if(top&&m.everyday>0&&top[1]/m.everyday>.5) recs.push(`${esc(top[0])} was ${Math.round(top[1]/m.everyday*100)}% of your everyday spending. Compare its prices in Sales before your next big trip.`);
+  if(m.gap>25) recs.push(`${$0(m.gap)} of your card total isn’t backed by a receipt. Loading receipts turns that into categories and verified savings.`);
+  if(m.evTot>0) recs.push(`Events cost ${$0(m.evTot)} this month. Buy non-perishables for the next one when they’re on sale in the weeks before.`);
+  const lean=hhCost('low'); if(m.everyday>hhCost('moderate')) recs.push(`Everyday groceries ran above the USDA moderate plan for your household. Your Snapshot target is the number to aim for.`); else if(m.everyday>0&&m.everyday<=lean) recs.push('Everyday groceries were at or below the USDA low-cost plan for your household. Keep it up.');
+  const sv=monthSavings(ym); if(!sv.ver) recs.push('No receipts verified this month. One receipt a week is enough to show what you saved.');
+  return recs.slice(0,3); }
+function reviewCard(){ const cur=ymOf(new Date()), ym=REVM||cur, m=monthNet(ym), rt=runningTotal(), ck=Object.values(S.checks).filter(c=>ymOfIso(c.created_at)===ym), done=ck.filter(c=>c.status==='checked'), onTime=done.filter(c=>c.checked_at&&(new Date(c.checked_at)-new Date(c.created_at))<=48*3600e3).length;
+  const feeLab=S.tier==='appyr'?'App fee ($79 a year, by month)':S.tier==='app'?'App fee':S.tier==='coached'?'Coached Savings fee':'';
+  const rows=[['Verified savings from receipts',money(m.ver)]];
+  if(isCoached()||m.found) rows.push(['Price errors and missed deals found by your coach',money(m.found)]);
+  if(m.fee) rows.push([feeLab,'−'+money(m.fee)]);
+  if(m.one) rows.push(['Household Snapshot (one-time)','−'+money(m.one)]);
+  const recs=reviewRecs(ym);
+  return `<section class="card" id="reviewCard"><div class="ctl" style="margin:0"><div><h2 style="margin:0">Monthly review</h2><span class="small">${monName(ym)} ${ym.slice(0,4)}</span></div>
+    <div class="seg" role="group" aria-label="Month" style="margin:0">${[prevYm(cur),cur].map(k=>`<button data-revm="${k}" aria-pressed="${ym===k}">${monName(k,'short')}</button>`).join('')}</div></div>
+    ${rows.map(([l,v])=>`<div class="brow"><span>${l}</span><b>${v}</b></div>`).join('')}
+    <div class="brow" style="border-top:2px solid var(--ink);font-size:18px"><span><b>${m.fee||m.one?'Net savings after the fee':'Net savings'}</b></span><b style="color:${m.net<0?'var(--bad)':'var(--accent)'}">${m.net<0?'−'+money(-m.net):money(m.net)}</b></div>
+    ${isCoached()?`<p class="small" style="margin:0">Receipts checked: <b>${done.length} of ${ck.length}</b>${done.length?`, ${onTime} within 48 hours`:''}.</p>`:''}
+    <div class="vs"><div><small>Running total</small><b>${rt.tot<0?'−'+$0(-rt.tot):$0(rt.tot)}</b><span>kept since ${monName(rt.start,'short')} ${rt.start.slice(0,4)}, after fees</span></div><div><small>Savings before fees</small><b>${$0(rt.kept)}</b><span>${$0(rt.fees)} in fees</span></div></div>
+    ${recs.length?`<div class="bgrp">Recommendations</div><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${recs.map(r=>`<li>${r}</li>`).join('')}</ul>`:''}
+    ${paidTier()?`<p class="small" style="margin:0">If the service isn’t paying for itself after 3 months, cancel anytime with no penalty.</p>`:`<p class="small" style="margin:0">Pick your plan in Profile to see savings after the fee.</p>`}</section>`; }
+
+/* Your plan (Profile) */
+function planPick(){ const ac=ACCT(), locked=ac.state==='in'&&ac.tierFromServer;
+  return `<div class="lbl">Your plan${locked?'<small>Set by your coach</small>':'<small>Used for your savings after the fee</small>'}</div>
+  ${locked?`<p style="margin:0;font-weight:700">${TIER_LAB[S.tier]}</p>`:`<div class="opts">${Object.entries(TIER_LAB).map(([k,l])=>`<button class="tog" data-tier="${k}" aria-pressed="${S.tier===k}">${l}</button>`).join('')}</div>`}
+  ${S.tier!=='none'&&!locked?`<label class="lbl" style="margin-top:4px">Started<input id="sinceIn" type="date" value="${esc(S.since||'')}" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:fit-content"></label>`:''}`; }
+function snapBox(){ const s=S.snap, ac=ACCT(), locked=ac.state==='in'&&ac.tierFromServer;
+  if(!s.date&&S.tier==='none') return '';
+  const free=snapFree();
+  const view=s.date?`<div class="vs"><div><small>Savings opportunities found</small><b>${s.opps!=null&&s.opps!==''?$0(+s.opps)+'/yr':'—'}</b><span>${fmtD(s.date)}</span></div><div><small>Savings target</small><b>${s.target?$0(+s.target)+'/mo':'—'}</b><span>set together</span></div></div>
+    ${free?`<p class="small" style="margin:0;color:var(--accent);font-weight:700">Under $${GUARANTEE_MIN} a year, so your Snapshot is free.</p>`:''}`:'';
+  const form=locked?'':`<details class="more"${s.date?'':' open'}><summary>${s.date?'Edit Snapshot findings':'Add your Snapshot findings'}</summary><form id="snapForm" class="in" style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+    <label class="small" style="display:flex;flex-direction:column;gap:4px;font-weight:700;grid-column:1/-1">Snapshot date<input name="date" type="date" value="${esc(s.date||'')}" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></label>
+    <label class="small" style="display:flex;flex-direction:column;gap:4px;font-weight:700">Opportunities ($ a year)<input name="opps" inputmode="decimal" value="${esc(String(s.opps??''))}" placeholder="600" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0"></label>
+    <label class="small" style="display:flex;flex-direction:column;gap:4px;font-weight:700">Target ($ a month)<input name="target" inputmode="decimal" value="${esc(String(s.target??''))}" placeholder="50" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);min-width:0"></label>
+    <label class="small" style="display:flex;flex-direction:column;gap:4px;font-weight:700;grid-column:1/-1">Top findings<textarea name="notes" rows="3" placeholder="One per line" style="font:inherit;font-size:15px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)">${esc(s.notes||'')}</textarea></label>
+    <button class="btn sec" style="grid-column:1/-1">Save findings</button></form></details>`;
+  return `<div class="bgrp">Household Snapshot</div>${view}${s.notes?`<ul style="margin:0;padding-left:20px">${s.notes.split('\n').filter(x=>x.trim()).map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`:''}${form}`; }
+function plansList(){
+  if(IS_ANDROID_APP) return `<p class="small" style="margin:0">Questions about your plan? Email <a href="mailto:hello@tablenomics.app" style="color:var(--accent)">hello@tablenomics.app</a>.</p>`;
+  return `<details class="more"><summary>Plans and prices</summary><div class="in" style="display:flex;flex-direction:column;gap:12px">
+    ${['snapshot','app','coached'].map(k=>{ const p=PLANS[k]; return `<div style="border:2px solid ${p.tag?'var(--accent)':'var(--line)'};border-radius:18px;padding:14px;display:flex;flex-direction:column;gap:6px">
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:baseline"><b style="font-size:18px">${p.name}</b>${p.tag?`<span class="chip good">${p.tag}</span>`:k==='snapshot'?'<span class="chip">Start here</span>':''}</div>
+      <div style="font-family:var(--f-display);font-size:22px;font-weight:800">${p.price}</div><div class="small">${p.kind}</div>
+      <ul style="margin:0;padding-left:20px;font-size:15px">${p.inc.map(i=>`<li>${i}</li>`).join('')}</ul></div>`; }).join('')}
+    <div style="background:var(--soft);border-radius:16px;padding:12px 14px"><b>Our guarantee</b><p class="small" style="margin:4px 0 0;color:var(--ink)">${GUARANTEE}</p></div>
+    <a class="btn pri" href="${SNAP_MAIL}" style="text-decoration:none">Book a Household Snapshot</a>
+    <p class="small" style="margin:0;text-align:center">Want us to handle it all? <a href="${DFY_MAIL}" style="color:var(--accent)">Ask about done-for-you.</a></p></div></details>`; }
+function yourPlanCard(){ return `<section class="card" id="planCard"><h2>Your Tablenomics plan</h2>${planPick()}${snapBox()}${plansList()}</section>`; }
+
+/* Where your data comes from (Profile) */
+function sourcesCard(){ const st=srcStores();
+  return `<section class="card" id="sourcesCard"><h2>Where your data comes from</h2>
+    <p class="small" style="margin:0">We connect your stores together in a setup session. You sign in to each store yourself, so we never see a password. Where a store has no account, your receipt is the proof. Card totals fill the gaps.</p>
+    ${st.map(n=>`<div style="display:flex;flex-direction:column;gap:6px;padding:10px 0;border-top:1px solid var(--line)"><div style="display:flex;justify-content:space-between;gap:8px;align-items:center"><b>${esc(n)}</b><button class="ghost addbtn" data-srcdel="${esc(n)}" aria-label="Remove ${esc(n)}">✕</button></div>
+      <div class="seg" role="group" aria-label="Data from ${esc(n)}" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))">${Object.entries(SRC_LAB).map(([k,l])=>`<button data-src="${esc(n)}" data-v="${k}" aria-pressed="${S.sources[n]===k}">${l}</button>`).join('')}</div>
+      <span class="small">${SRC_HELP[S.sources[n]]||''}</span></div>`).join('')}
+    <form class="add" id="srcAdd"><input list="srcList" placeholder="Add a store, like Market Basket" aria-label="Add a store"><button>Add</button></form>
+    <datalist id="srcList">${KNOWN_STORES.filter(s=>!S.sources[s]).map(s=>`<option value="${esc(s)}">`).join('')}</datalist></section>`; }
+
+/* Account (Profile): sign in to save spending, receipts and savings; health stays on the phone */
+function accountCard(){ const ac=ACCT();
+  if(ac.state==='off') return `<section class="card" id="acctCard"><h2>Account</h2><p class="small" style="margin:0">Accounts are coming soon. For now, everything you enter stays on this device.</p></section>`;
+  if(ac.state==='in') return `<section class="card" id="acctCard"><h2>Account</h2>
+    <p style="margin:0">Signed in as <b>${esc(ac.email||'')}</b></p>
+    <p class="small" style="margin:0">${ac.syncMsg||'Saved to your account.'}</p>
+    <p class="small" style="margin:0">Your spending, receipts, stores and savings are saved to your account so your coach can review them. Health, allergy and household details stay on this device only.</p>
+    <div class="row2"><button class="btn sec" data-acct="out">Sign out</button><button class="btn sec" data-acct="del" style="color:var(--bad)">Delete my data</button></div></section>`;
+  if(ac.state==='sent') return `<section class="card" id="acctCard"><h2>Account</h2><p style="margin:0">Check your email. We sent a sign-in link to <b>${esc(ac.email||'')}</b>.</p><button class="btn sec" data-acct="back">Use a different email</button></section>`;
+  return `<section class="card" id="acctCard"><h2>Account</h2>
+    <p class="small" style="margin:0">Sign in to save your spending, receipts and savings, and to work with your coach. We email you a link, so there’s no password. Health and allergy details stay on this device.</p>
+    <form class="add" id="acctForm"><input type="email" required autocomplete="email" placeholder="you@email.com" aria-label="Email"><button>Email me a link</button></form>
+    ${ac.err?`<p class="small" style="margin:0;color:var(--bad)">${esc(ac.err)}</p>`:''}</section>`; }
+
+/* This week's sales, with recommendations first (Plan) */
+let SALES_ALL=false;
+function salesRecs(x){ const recs=[], seen=new Set();
+  x.planRows.forEach(r=>{ const p=r.p; if(p.reg&&p.reg>p.price&&!seen.has(p.id)){ seen.add(p.id); const q=parseFloat(r.qty)||1; recs.push({why:'In your plan',name:short(p.name),store:STORES[r.store||S.store].name,deal:p.deal||money(p.price),save:(p.reg-p.price)*q,score:2+(p.reg-p.price)*q}); } });
+  const all=TN.DEALS||{};
+  S.mine.forEach(m=>{ Object.keys(all).forEach(k=>{ const hit=dealRows(k,m.name.toLowerCase().replace(/s\b/g,''))[0]; if(!hit) return; const key=k+'|'+hit[0]; if(seen.has(key)) return; seen.add(key);
+    const brand=m.brand&&words(m.brand).every(w=>words(hit[0]).includes(w));
+    recs.push({why:m.type==='staple'?(brand?'★ Your brand · stock up':'Usual item · stock up'):(brand?'★ Your brand':'On your list'),name:hit[0],store:DEAL_NAMES[k],deal:hit[1],save:0,score:(brand?3:1)+(m.type==='staple'&&m.status!=='have'?1:0)}); }); });
+  return recs.sort((a,b)=>b.score-a.score); }
+function salesCard(x){ const all=TN.DEALS||{}, keys=Object.keys(all), total=keys.reduce((s,k)=>s+all[k].items.length,0); if(!total) return '';
+  const recs=salesRecs(x).slice(0,6);
+  return `<section class="card" id="salesCard"><div class="ctl" style="margin:0"><h2 style="margin:0">This week’s sales</h2><span class="small">${total} on sale at ${keys.map(k=>DEAL_NAMES[k]).join(', ')}</span></div>
+    ${recs.length?`<div class="bgrp" style="margin-top:4px">Recommended for you</div>${recs.map(r=>`<div class="deal"><div><b>${esc(r.name)}</b><div class="small">${esc(r.why)} · ${esc(r.store)}${r.save>=0.5?` · save about ${money(r.save)}`:''}</div></div><div class="p">${esc(r.deal)}</div></div>`).join('')}`:'<p class="small" style="margin:0">Save your usual items in Pantry and we’ll point out when they go on sale.</p>'}
+    <button class="btn sec" data-salesall="1">${SALES_ALL?'Hide all sales':`See all ${total} sales`}</button>
+    ${SALES_ALL?vDeals().replace('<details class="more" id="dealsBox"','<details class="more" id="dealsBox" open'):''}${priceDisc()}</section>`; }
+
+/* Coached: receipt checks */
+function coachReceiptNote(){ if(!isCoached()) return '';
+  const ac=ACCT();
+  if(ac.state==='in') return `<p class="small" style="margin:0"><b>Coached Savings:</b> saving sends this receipt to your coach. It’s checked within 48 hours for price errors and missed deals.</p>`;
+  return `<p class="small" style="margin:0"><b>Coached Savings:</b> sign in under Profile and your receipts go to your coach automatically. Or <a style="color:var(--accent)" href="${coachMail()}">email this receipt</a> and attach the photo.</p>`; }
+function coachMail(){ const r=REC.res||recCompute(); return 'mailto:hello@tablenomics.app?subject='+encodeURIComponent('Receipt check: '+STORES[S.store].name+' '+fmt(new Date()))+'&body='+encodeURIComponent(`Store: ${STORES[S.store].name}\nTotal: ${money(r.spent)}\n\nPlease attach a photo of the receipt.`); }
+
+/* Events for the pieces above */
+document.addEventListener('click',e=>{
+  const t=e.target.closest('button,a'); if(!t||!S.onboarded) return; const d=t.dataset; const keep=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); };
+  if(d.dashp){ DASHP=d.dashp; keep(); return; }
+  if(d.revm){ REVM=d.revm; keep(); return; }
+  if(d.addbuy){ openSheet(buySheet()); return; }
+  if(d.buydel){ const i=S.ledger.findIndex(x=>x.id===d.buydel); if(i>=0){ S.ledger.splice(i,1); if(ACCT().removeBuy) ACCT().removeBuy(d.buydel); keep(); toast('Purchase deleted'); } return; }
+  if(d.tier){ S.tier=d.tier; if(S.tier!=='none'&&!S.since) S.since=new Date().toISOString().slice(0,10); keep(); toast(S.tier==='none'?'Plan cleared':TIER_LAB[S.tier]+' saved'); return; }
+  if(d.src&&d.v){ S.sources[d.src]=d.v; keep(); return; }
+  if(d.srcdel){ delete S.sources[d.srcdel]; keep(); return; }
+  if(d.salesall){ SALES_ALL=!SALES_ALL; DEALS_OPEN=SALES_ALL; keep(); return; }
+  if(d.acct&&window.TNA){ TNA.action(d.acct); return; }
+});
+document.addEventListener('submit',e=>{
+  if(e.target.id==='buyForm'){ e.preventDefault(); e.stopPropagation(); const f=new FormData(e.target), g=k=>(f.get(k)||'').toString().trim(), amt=parseFloat(g('amt').replace(/[$,]/g,''));
+    if(!g('store')||!(amt>0)){ toast('Add a store and an amount'); return; }
+    const b=addBuy({d:g('d'),store:g('store'),amt,src:g('src'),event:g('event')}); closeSheet(); render(); toast(`${money(b.amt)} at ${b.store} saved`); return; }
+  if(e.target.id==='srcAdd'){ e.preventDefault(); e.stopPropagation(); const v=e.target.querySelector('input').value.trim(); if(!v) return; if(!S.sources[v]) S.sources[v]='receipt'; const y=window.scrollY; render(); window.scrollTo(0,y); toast(v+' added'); return; }
+  if(e.target.id==='snapForm'){ e.preventDefault(); e.stopPropagation(); const f=new FormData(e.target), g=k=>(f.get(k)||'').toString().trim();
+    S.snap={date:g('date'),opps:g('opps')===''?null:+g('opps').replace(/[$,]/g,''),target:g('target')===''?null:+g('target').replace(/[$,]/g,''),notes:g('notes')}; if(S.snap.date&&!S.since) S.since=S.snap.date;
+    const y=window.scrollY; render(); window.scrollTo(0,y); toast('Snapshot findings saved'); return; }
+  if(e.target.id==='acctForm'){ e.preventDefault(); e.stopPropagation(); const v=e.target.querySelector('input').value.trim(); if(v&&window.TNA) TNA.signIn(v); return; }
+},true);
+document.addEventListener('change',e=>{ if(e.target.id==='sinceIn'){ S.since=e.target.value||null; const y=window.scrollY; render(); window.scrollTo(0,y); } });
+
 
 /* ---------- Events ---------- */
 const LIM={maxMin:[5,30],budget:[50,400],na:[100,1200],sug:[0,20]};
@@ -2120,5 +2368,7 @@ document.addEventListener('submit',e=>{ if(e.target.id==='mineForm'){ e.preventD
 if(S.mode!=='custom') applyMode(); else buildPlan(); render();
 if('serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
+<script src="config.js"></script>
+<script src="account.js"></script>
 
 </body></html>
