@@ -2577,6 +2577,7 @@ function planChip(){ const c={free:['Free app',''],savings:['Coaching plan','goo
 const LOCK_COPY={
  week:['Meals from what you buy','Every Friday we pick the sales for what you buy, build dinners from your purchases in your food culture, and give you the list.'],
  pc:['Purchase check','We check every product you buy against your family’s allergies, foods to avoid, and diabetes, cholesterol, blood pressure and kidney needs, and suggest swaps.'],
+ pantry:['Manage your pantry and waste','Keep a list of what you have at home, see what to use first before it spoils, and track food you throw out. Less waste counts toward your $10 a week savings.'],
  meals:['Meals from what you buy','Dinners built from what your household already buys, sized for each person’s health needs, with the shopping list done.']};
 function healthLocked(){ const items=[['Purchase check','Every product you buy checked against allergies, foods to avoid, and diabetes, cholesterol, blood pressure and kidney needs, with swaps'],['What your food money buys','How much goes to fruits and vegetables, protein, grains and snacks'],['Food cost vs. USDA plans','Your food spending next to USDA food plans for a household like yours, in detail'],['Your health focus','Fiber, protein and the good stuff in your dinners'],['Sale days and tips','When your stores put your usual items on sale']];
   return `<section class="card invite"><span class="chip good" style="align-self:flex-start">Coaching plan</span><h2 style="margin:0">Food & health</h2><p class="small" style="margin:0;color:inherit">See how what you buy fits your family’s health, and what to change.</p>
@@ -2654,7 +2655,7 @@ function vHome(x){ stampFreeze();
 function vPlanGate(x){ return hasSavings()?vPlan(x):`<div><p class="sub">Your week</p><h1>Meals and list</h1></div>${lockCard('week')}`; }
 function vMealsNew(x){ const seg=TAB==='pantry'?'home':(S.mseg==='home'?'home':'week');
   const sw=`<div class="seg" role="group" aria-label="Meals view" style="margin:0;grid-template-columns:repeat(2,minmax(0,1fr))"><button data-mseg="week" aria-pressed="${seg==='week'}">This week</button><button data-mseg="home" aria-pressed="${seg==='home'}">At home</button></div>`;
-  if(seg==='home') return `${sw}${vPantry()}`;
+  if(seg==='home') return `${sw}${hasSavings()?vPantry():`<div><p class="sub">What you already have</p><h1>At home</h1></div>${lockCard('pantry')}`}`;
   return `${sw}${hasSavings()?vMeals(x):`<div><p class="sub">Your week</p><h1>Meals</h1></div>${lockCard('meals')}`}`; }
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-mseg],[data-share],[data-tabgo],[data-pcall]'); if(!t||!S.onboarded) return; const d=t.dataset;
   if(d.mseg){ S.mseg=d.mseg; if(TAB==='pantry'&&d.mseg==='week'){ TAB='meals'; } else if(d.mseg==='home'&&TAB==='meals'){ TAB='meals'; } render(); return; }
@@ -2958,9 +2959,9 @@ document.addEventListener('submit',e=>{
 /* Plans. Prices show on the web only; inside the Android app the plan names show without prices. */
 const PLANS={
  free:{name:'Tablenomics app',kind:'You do it',price:'Free',fee:0,
-  inc:['Connect your stores','Your food spending by store and category','Holidays, parties and one-time buys set apart','How your food spending compares with USDA food plans for a household like yours','Your pantry and at-home list']},
+  inc:['Connect your stores','Your food spending by store and category','Holidays, parties and one-time buys set apart','How your food spending compares with USDA food plans for a household like yours']},
  savings:{name:'Coaching plan',kind:'We do the weekly work · paid up front',price:'$10 a month, or $100 a year (2 months free)',fee:10,tag:'Recommended',
-  inc:['Everything in the free app','This week’s sales from your stores, picked for what you actually buy','Purchase check: the products you buy checked against allergies, foods to avoid, food rules, and diabetes, cholesterol, blood pressure and kidney needs','Meals built from what you buy, in your food culture','A target of $10 a week saved, plus what you save from the store ads','Your receipts prove what you saved and fill in stores without an account','A savings tracker toward your goal','A monthly review of your savings after the fee, with a running total']},
+  inc:['Everything in the free app','This week’s sales from your stores, picked for what you actually buy','Purchase check: the products you buy checked against allergies, foods to avoid, food rules, and diabetes, cholesterol, blood pressure and kidney needs','Meals built from what you buy, in your food culture','A target of $10 a week saved, plus what you save from the store ads','Your receipts prove what you saved and fill in stores without an account','A savings tracker toward your goal','At home: manage your pantry, what to use first, and food waste','A monthly review of your savings after the fee, with a running total']},
  coaching:{name:'Health coaching',kind:'With a registered dietitian',price:'Coming soon',fee:10,
   inc:['Set your health needs with a registered dietitian','Meals built for those needs','Log what you ate in one tap','See your health progress over time']}};
 const TIER_FEE={free:0,savings:10,coaching:10};
