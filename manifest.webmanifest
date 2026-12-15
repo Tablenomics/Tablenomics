@@ -7,8 +7,8 @@
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "background_color": "#f3f6f2",
-  "theme_color": "#1c6a42",
+  "background_color": "#FAF6EE",
+  "theme_color": "#1F5D45",
   "categories": ["food", "lifestyle", "shopping"],
   "icons": [
     { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png", "purpose": "any" },

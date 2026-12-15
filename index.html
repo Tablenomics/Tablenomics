@@ -1,4 +1,4 @@
-<!doctype html><html><head><meta charset=utf-8><title>Tablenomics</title><meta name="description" content="Healthy family dinners planned around this week's grocery sales and your budget."><meta name="theme-color" content="#1c6a42"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* Redesign Dec 2026 */
+<!doctype html><html><head><meta charset=utf-8><title>Tablenomics</title><meta name="description" content="Healthy family dinners planned around this week's grocery sales and your budget."><meta name="theme-color" content="#1F5D45"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* Redesign Dec 2026 */
 .loop{display:flex;justify-content:space-between}.loop button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px var(--f-body);color:var(--muted);cursor:pointer;padding:0}.loop .dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--line);color:var(--muted)}.loop .done .dot{background:var(--accent);color:var(--accent-ink)}.loop .now .dot{background:var(--warm);color:#fff;box-shadow:0 0 0 4px var(--warm-soft)}.loop .now{color:var(--ink)}.loop small{font-weight:400;font-size:11px;line-height:1.2;text-align:center;color:var(--muted)}
 .stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.stat3 small{display:block;font-size:13px;color:var(--muted)}.stat3 b{font-family:var(--f-display);font-size:24px}
 .nudge{border-radius:24px;padding:18px;color:#fff;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}.nudge .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.85}.nudge h2{margin:0;font-size:21px;color:#fff;line-height:1.2}.nudge .row2 .btn{min-width:0}.nudge .btn.w{background:#fff;color:var(--accent)}.nudge .btn.o{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55)}
@@ -42,7 +42,7 @@ button.logo{border:0;background:none;padding:0;color:inherit;cursor:pointer;text
   --f-body:"Inter",ui-sans-serif,system-ui,sans-serif;
   --nav-h:72px;
 }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+@media (prefers-color-scheme: dark){:root[data-theme="dark"]{
   --bg:#0e1411; --card:#18211c; --ink:#eef4f0; --muted:#a9b9af; --line:#2a362f;
   --accent:#6fd39e; --accent-ink:#0b1a12; --soft:#1b3125;
   --warm:#f5a46b; --warm-soft:#3a2617;
@@ -3530,7 +3530,7 @@ document.addEventListener('submit',e=>{ if(e.target.id==='mineForm'){ e.preventD
 if(S.mode!=='custom') applyMode(); else buildPlan(); render();
 /* Always show the latest version: the app checks for a new one when it comes back on screen (and every 30 minutes),
    and reloads into it. APP_VERSION must match VERSION in sw.js: tools/bump-version.sh sets both. */
-const APP_VERSION='tn-2026-12-auto-update';
+const APP_VERSION='tn-2026-12-light-colors';
 if('serviceWorker' in navigator && location.protocol!=='file:'){
   const hadController=!!navigator.serviceWorker.controller; let reloading=false;
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{ window._swReg=r; }).catch(()=>{}));
