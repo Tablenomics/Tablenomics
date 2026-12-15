@@ -289,7 +289,7 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .hero .nchip{background:rgba(255,255,255,.2);color:var(--accent-ink)}
 .nchip.over{background:var(--bad-bg);color:var(--bad)}
 .nchip.low{background:#fbe6d2;color:#9a4a10}
-.pill.over{background:var(--bad-bg);color:var(--bad)}.tnote{font-size:14px;background:var(--soft);border-radius:12px;padding:8px 10px;line-height:1.4}.tnote.ahead{background:#e8eefb}.tnote.over{background:var(--bad-bg)}
+.pill.over{background:var(--bad-bg);color:var(--bad)}.tnote{font-size:14px;background:var(--soft);border-radius:12px;padding:8px 10px;line-height:1.4}.tnote.ahead{background:#e8eefb}.tnote.over{background:var(--bad-bg)}.tnote.ok{background:var(--soft);color:var(--ink)}.adjl{display:block;color:#9a4a10;font-weight:600;font-size:13px;margin-top:2px}
 .ateq{background:var(--bg);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}.ateq.done{background:var(--soft)}.atechips{display:flex;flex-wrap:wrap;gap:6px}.atechips .tog{padding:6px 12px;font-size:14px}
 .atephoto{align-self:flex-start;display:inline-flex;gap:6px;align-items:center;cursor:pointer}.atephoto svg{width:18px;height:18px}.atepic{width:100%;max-height:220px;object-fit:cover;border-radius:12px}
 .gdrow{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center}.gdrow b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gdbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.gdbar i{display:block;height:100%}
@@ -634,6 +634,19 @@ const OWN_SKIP=['onions','lemons','limes','cilantro'];
 function ownShare(rec){ try{ const main=rec.items.map(([id])=>id).filter(id=>!OWN_SKIP.includes(id)); if(!main.length) return null;
   const have=main.filter(id=>usualFor(id,byId[id].name)); return {have:have.length,total:main.length}; }catch(e){ return null; } }
 function ownPill(r){ if(!S.cookOwn||!r) return ''; const o=ownShare(r); if(!o||!o.have) return ''; return `<span class="pill">You buy ${o.have} of ${o.total} ingredients</span>`; }
+/* Approve step: what every dinner was checked against, and whose plate gets adjusted */
+const whoName=n=>n==='Me'?'you':esc(n);
+function checkedLine(){ const parts=[];
+  const conds={}; S.members.forEach(m=>(m.conds||[]).forEach(c=>{ (conds[c]=conds[c]||[]).push(whoName(m.name)); }));
+  Object.entries(conds).forEach(([c,w])=>parts.push(`${COND[c]?COND[c].label.toLowerCase():c} (${w.join(' and ')})`));
+  const H=householdAllergies(), C=customAllergies();
+  Object.entries(H).forEach(([a,w])=>parts.push(`${ALLERGENS[a].toLowerCase()} allergy (${w.map(whoName).join(' and ')})`));
+  Object.entries(C).forEach(([a,w])=>parts.push(`${esc(a)} allergy (${w.map(whoName).join(' and ')})`));
+  (S.avoid||[]).forEach(w=>parts.push('no '+esc(w)));
+  parts.push('your food standards');
+  return `<div class="tnote ok">✓ <b>Every dinner is checked for:</b> ${parts.join(', ')}.</div>`; }
+function adjLine(r,i){ const out=diners(i).map(m=>{ const a=adjust(r,m); return a.notes.length?`for ${whoName(m.name)}: ${a.notes.join(', ')}`:''; }).filter(Boolean);
+  return out.length?`<small class="adjl">Plate adjusted ${out.join(' · ')}</small>`:''; }
 function buildPlan(){ S.plan=planFor(S.store); }
 /* ---------- Choosing a store by what matters this week ---------- */
 function storeSummaries(){ return myStores().map(k=>{ const plan=planFor(k), rows=list(k,plan);
@@ -2099,8 +2112,8 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
   const out=[`<div><p class="sub">Week of ${fmt(dayDate(0))}</p><h1>Your Weekly Plan</h1></div>`, sameWeek?'':`<div class="banner">These prices are from the ${adRange()} sale. New deals arrive every Friday.</div>`, budgetCard(x), `<div class="loop" role="group" aria-label="This week's steps">${dots}</div>`];
   // 1 Meals
   if(st==='start') out.push(`<section class="nudge" style="background:#24466f"><div class="k">This week</div><h2>Build this week's list?</h2><p style="margin:0;opacity:.92">We'll plan ${nD} dinners from your profile and usual meals, then check this week's sales.</p><div class="row2"><button class="btn w" data-loop="meals">Build my week</button></div></section>`);
-  else if(st==='meals') out.push(`<section class="card"><div class="stepk">Step 1 of 6 · Meals</div><h2 style="margin:0">Approve this week's dinners</h2>${lens('meals')}<p class="small" style="margin:0">Swap any dinner you don't want.${(n=>n<nD?` Only ${n} dinners fit your food standards this week, so one repeats. Loosen a standard in Profile for more choices.`:'')(R.filter(okHere).length)}</p>
-    <div class="week">${S.plan.map((p,i)=>`<div class="wrow" style="cursor:default"><span class="d">${DAYS[i]}<small>${fmt(dayDate(i))}</small></span><span class="t" style="flex:1">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}${p?`<small style="display:block;color:var(--muted);font-weight:400">about ${money(servingCost(p))} a plate${p.mins?(f=>` · about ${f.mins} min${f.quick?' with a shortcut':''}${f.fits?'':` <b style="color:var(--bad)">over your ${dayLimit(i)} min</b>`}`)(cookFit(p,i)):''}</small>`:''}</span><button class="addbtn" data-swap="${i}">Swap</button></div>`).join('')}</div>
+  else if(st==='meals') out.push(`<section class="card"><div class="stepk">Step 1 of 6 · Meals</div><h2 style="margin:0">Approve this week's dinners</h2>${lens('meals')}${checkedLine()}<p class="small" style="margin:0">Swap any dinner you don't want.${(n=>n<nD?` Only ${n} dinners fit your food standards this week, so one repeats. Loosen a standard in Profile for more choices.`:'')(R.filter(okHere).length)}</p>
+    <div class="week">${S.plan.map((p,i)=>`<div class="wrow" style="cursor:default"><span class="d">${DAYS[i]}<small>${fmt(dayDate(i))}</small></span><span class="t" style="flex:1">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}${p?`<small style="display:block;color:var(--muted);font-weight:400">about ${money(servingCost(p))} a plate${p.mins?(f=>` · about ${f.mins} min${f.quick?' with a shortcut':''}${f.fits?'':` <b style="color:var(--bad)">over your ${dayLimit(i)} min</b>`}`)(cookFit(p,i)):''}</small>${adjLine(p,i)}`:''}</span><button class="addbtn" data-swap="${i}">Swap</button></div>`).join('')}</div>
     <div class="row2"><button class="btn sec" id="regen">${ICON.shuffle}New ideas</button><button class="btn pri" data-loop="sales">${ICON.check}Approve meals</button></div>${healthDisc()}</section>`);
   else out.push(doneRow(`${nD} dinners planned`,'meals'));
   // 2 Sales
