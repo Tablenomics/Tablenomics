@@ -47,7 +47,7 @@ where r.status = 'waiting' order by r.created_at;
 
 ## Engagement (for you, and for clinicians)
 
-Clients on the Savings plan sync a weekly engagement record (`data->'eng'`), with counts only: active days, which of the 4 weekly steps were done (pick dinners, shop the list, load the receipt, log 3 dinners), how many dinners were logged, and views. No food or health details. To see it for every client, run this in the SQL editor:
+Clients on the Coaching plan sync a weekly engagement record (`data->'eng'`), with counts only: active days, which of the 4 weekly steps were done (pick dinners, shop the list, load the receipt, log 3 dinners), how many dinners were logged, and views. No food or health details. To see it for every client, run this in the SQL editor:
 
 ```sql
 select h.user_id, h.tier, h.since, w.key as week,

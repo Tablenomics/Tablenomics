@@ -2538,15 +2538,15 @@ function vAnalytics(x){ if(AVIEW==='household'||AVIEW==='detail') AVIEW='money';
 
 /* ================= Plans (Dec 15): Home per plan, Meals with At home, Health coaching preview ================= */
 function hm3(){ const keep=[HHP,HHSTORE]; try{ HHP='3m'; HHSTORE=''; return hhModel(); }catch(e){ return null; } finally{ HHP=keep[0]; HHSTORE=keep[1]; } }
-function planChip(){ const c={free:['Free app',''],savings:['Savings plan','good'],coaching:['Health coaching','warm']}[S.tier]||['Free app',''];
+function planChip(){ const c={free:['Free app',''],savings:['Coaching plan','good'],coaching:['Health coaching','warm']}[S.tier]||['Free app',''];
   return `<span class="chip ${c[1]}" style="align-self:flex-start">${c[0]}</span>`; }
 const LOCK_COPY={
  week:['Meals from what you buy','Every Friday we pick the sales for what you buy, build dinners from your purchases in your food culture, and give you the list.'],
  pc:['Purchase check','We check every product you buy against your family’s allergies, foods to avoid, and diabetes, cholesterol, blood pressure and kidney needs, and suggest swaps.'],
  meals:['Meals from what you buy','Dinners built from what your household already buys, sized for each person’s health needs, with the shopping list done.']};
 function lockCard(k){ const [h,t]=LOCK_COPY[k]||LOCK_COPY.week;
-  return `<section class="card invite"><span class="chip good" style="align-self:flex-start">Savings plan</span><h2 style="margin:0">${h}</h2><p class="small" style="margin:0;color:inherit">${t}</p>
-    <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Savings plan':'Start the Savings plan · $10/mo'}</button></section>`; }
+  return `<section class="card invite"><span class="chip good" style="align-self:flex-start">Coaching plan</span><h2 style="margin:0">${h}</h2><p class="small" style="margin:0;color:inherit">${t}</p>
+    <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Coaching plan':'Start the Coaching plan · $10/mo'}</button></section>`; }
 function waitCard(){ return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Health coaching</h2><span class="chip warm">Coming soon</span></div>
   <p class="small" style="margin:0">Work with a registered dietitian on meals that fit your family’s health, using the food you already buy. Your purchases, meals and savings carry over.</p>
   <a class="btn sec" href="${WAIT_MAIL}" style="text-decoration:none">Join the waitlist</a></section>`; }
@@ -2566,10 +2566,10 @@ function freeHome(x){ const M=hm3(), ok=M&&hasData(M);
   ${topCats.length?`<section class="card"><h2>Where it goes</h2><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${topCats.map(([c,v])=>`<div style="background:var(--bg);border-radius:12px;padding:10px 12px"><small class="small" style="display:block">${esc(c)}</small><b style="font-family:var(--f-display);font-size:20px">${$0(v/wks)}</b><span class="small"> /wk</span></div>`).join('')}</div>
     <button class="btn sec" data-tabgo="analytics">See all your spending</button></section>`:''}
   <section class="card invite"><h2 style="margin:0">Want to spend less on this?</h2><p class="small" style="margin:0;color:inherit">Every Friday we pick the sales for what you buy, check your purchases against your family’s health needs, and track what you save.</p>
-    <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Savings plan':'Start the Savings plan · $10/mo'}</button></section>
+    <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Coaching plan':'Start the Coaching plan · $10/mo'}</button></section>
   ${waitCard()}`; }
 
-/* Savings plan home: this week, picked for you */
+/* Coaching plan home: this week, picked for you */
 function pcTop(n){ const M=hm3(); if(!M||!hasData(M)) return null; let R=null; try{ R=purchaseCheck(M); }catch(e){ return null; } if(!R.flagged.length) return {R,top:[]};
   const rank=g=>g==='allergy'?3:['diabetes','chol','bp','ckd'].includes(g)?2:1;
   const top=R.flagged.map(o=>{ const f=[...o.flags].sort((a,b)=>rank(b.g)-rank(a.g)||b.sev-a.sev)[0]; return {o,f,r:rank(f.g)}; }).sort((a,b)=>b.r-a.r||b.f.sev-a.f.sev||b.o.v-a.o.v).filter((x,i,arr)=>arr.findIndex(y=>y.f.g===x.f.g)===i).slice(0,n);
@@ -2607,7 +2607,7 @@ function coachBlock(){ const logged=DAYS.map((d,i)=>S.ate[iso(i)]).filter(e=>e&&
     <p class="small" style="margin:0">You choose. Change it anytime.</p></section>`; }
 
 function vHome(x){
-  if(S.tier==='coaching') return `${coachBlock()}<div class="bgrp" style="margin-top:8px">Your Savings plan</div>${savingsHome(x).replace(/^<div style="display:flex;flex-direction:column;gap:6px">[\s\S]*?<\/div>/,'')}`;
+  if(S.tier==='coaching') return `${coachBlock()}<div class="bgrp" style="margin-top:8px">Your Coaching plan</div>${savingsHome(x).replace(/^<div style="display:flex;flex-direction:column;gap:6px">[\s\S]*?<\/div>/,'')}`;
   if(hasSavings()) return `${savingsHome(x)}${waitCard()}`;
   return freeHome(x); }
 function vPlanGate(x){ return hasSavings()?vPlan(x):`<div><p class="sub">Your week</p><h1>Meals and list</h1></div>${lockCard('week')}`; }
@@ -2857,13 +2857,13 @@ document.addEventListener('submit',e=>{
 const PLANS={
  free:{name:'Tablenomics app',kind:'You do it',price:'Free',fee:0,
   inc:['Connect your stores','Your food spending by store and category','Holidays, parties and one-time buys set apart','How your food spending compares with USDA food plans for a household like yours','Your pantry and at-home list']},
- savings:{name:'Savings plan',kind:'We do the weekly work · paid up front',price:'$10 a month, or $100 a year (2 months free)',fee:10,tag:'Recommended',
+ savings:{name:'Coaching plan',kind:'We do the weekly work · paid up front',price:'$10 a month, or $100 a year (2 months free)',fee:10,tag:'Recommended',
   inc:['Everything in the free app','This week’s sales from your stores, picked for what you actually buy','Purchase check: the products you buy checked against allergies, foods to avoid, food rules, and diabetes, cholesterol, blood pressure and kidney needs','Meals built from what you buy, in your food culture','A target of $10 a week saved, plus what you save from the store ads','Receipts verified and a savings tracker toward your goal','A monthly review of your savings after the fee, with a running total']},
  coaching:{name:'Health coaching',kind:'With a registered dietitian',price:'Coming soon',fee:10,
   inc:['Set your health needs with a registered dietitian','Meals built for those needs','Log what you ate in one tap','See your health progress over time']}};
 const TIER_FEE={free:0,savings:10,coaching:10};
 const YEAR_PRICE=100, WEEK_TARGET=10;
-const TIER_LAB={free:'Free app',savings:'Savings plan',coaching:'Health coaching (preview)'};
+const TIER_LAB={free:'Free app',savings:'Coaching plan',coaching:'Health coaching (preview)'};
 const GUARANTEE=`Our target is to save you at least $${WEEK_TARGET} a week, plus whatever you save from the store ads. It’s a target we track with you, not a promise. Every monthly review shows your savings after the fee. You pay up front, monthly or yearly, and payments aren’t refunded. You can cancel anytime: your plan runs to the end of the month or year you paid for, then stops.`;
 const WAIT_MAIL='mailto:hello@tablenomics.app?subject='+encodeURIComponent('Health coaching waitlist')+'&body='+encodeURIComponent('Hi! Please let me know when Health coaching opens.\n\nMy name:\nHealth needs in our household (optional):\n');
 const IS_ANDROID_APP=(()=>{ try{ if(document.referrer.startsWith('android-app://')||/[?&]android=1\b/.test(location.search)) sessionStorage.setItem('tn_android','1'); return sessionStorage.getItem('tn_android')==='1'; }catch(e){ return document.referrer.startsWith('android-app://'); } })();
@@ -2972,7 +2972,7 @@ function reviewRecs(ym){ const m=monthSpend(ym), recs=[];
   const sv=monthSavings(ym); if(!sv.ver) recs.push('No receipts verified this month. One receipt a week is enough to show what you saved.');
   return recs.slice(0,3); }
 function reviewCard(){ const cur=ymOf(new Date()), ym=REVM||cur, m=monthNet(ym), rt=runningTotal(), ck=Object.values(S.checks).filter(c=>ymOfIso(c.created_at)===ym), done=ck.filter(c=>c.status==='checked'), onTime=done.filter(c=>c.checked_at&&(new Date(c.checked_at)-new Date(c.created_at))<=48*3600e3).length;
-  const feeLab=S.billing==='year'?`Savings plan fee ($${YEAR_PRICE} a year, by month)`:'Savings plan fee';
+  const feeLab=S.billing==='year'?`Coaching plan fee ($${YEAR_PRICE} a year, by month)`:'Coaching plan fee';
   const rows=[['Verified savings from receipts (store ads and cheaper stores)',money(m.ver)]];
   if(m.less) rows.push(['Spending less than usual',money(m.less)]);
   if(m.waste) rows.push(['Less food thrown out',money(m.waste)]);
@@ -2987,7 +2987,7 @@ function reviewCard(){ const cur=ymOf(new Date()), ym=REVM||cur, m=monthNet(ym),
     ${isCoached()?`<p class="small" style="margin:0">Receipts checked: <b>${done.length} of ${ck.length}</b>${done.length?`, ${onTime} within 48 hours`:''}.</p>`:''}
     <div class="vs"><div><small>Running total</small><b>${rt.tot<0?'−'+$0(-rt.tot):$0(rt.tot)}</b><span>kept since ${monName(rt.start,'short')} ${rt.start.slice(0,4)}, after fees</span></div><div><small>Savings before fees</small><b>${$0(rt.kept)}</b><span>${$0(rt.fees)} in fees</span></div></div>
     ${recs.length?`<div class="bgrp">Recommendations</div><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${recs.map(r=>`<li>${r}</li>`).join('')}</ul>`:''}
-    ${paidTier()?`<p class="small" style="margin:0">Cancel anytime. Your plan runs to the end of the period you paid for. Payments aren’t refunded.</p>`:`<p class="small" style="margin:0">With the Savings plan, this review shows what you kept after the fee.</p>`}</section>`; }
+    ${paidTier()?`<p class="small" style="margin:0">Cancel anytime. Your plan runs to the end of the period you paid for. Payments aren’t refunded.</p>`:`<p class="small" style="margin:0">With the Coaching plan, this review shows what you kept after the fee.</p>`}</section>`; }
 
 /* Your plan (Profile) */
 function planPick(){ const ac=ACCT(), locked=ac.state==='in'&&ac.tierFromServer;
@@ -3029,7 +3029,7 @@ function accountCard(){ const ac=ACCT();
     <div class="row2"><button class="btn sec" data-acct="out">Sign out</button><button class="btn sec" data-acct="del" style="color:var(--bad)">Delete my data</button></div></section>`;
   if(ac.state==='sent') return `<section class="card" id="acctCard"><h2>Account</h2><p style="margin:0">Check your email. We sent a sign-in link to <b>${esc(ac.email||'')}</b>.</p><button class="btn sec" data-acct="back">Use a different email</button></section>`;
   return `<section class="card" id="acctCard"><h2>Account</h2>
-    <p class="small" style="margin:0">Sign in to save your spending, receipts and savings, and to use the Savings plan. We email you a link, so there’s no password. Health and allergy details stay on this device.</p>
+    <p class="small" style="margin:0">Sign in to save your spending, receipts and savings, and to use the Coaching plan. We email you a link, so there’s no password. Health and allergy details stay on this device.</p>
     <form class="add" id="acctForm"><input type="email" required autocomplete="email" placeholder="you@email.com" aria-label="Email"><button>Email me a link</button></form>
     ${ac.err?`<p class="small" style="margin:0;color:var(--bad)">${esc(ac.err)}</p>`:''}</section>`; }
 
@@ -3052,8 +3052,8 @@ function salesCard(x){ const all=TN.DEALS||{}, keys=Object.keys(all), total=keys
 /* Coached: receipt checks */
 function coachReceiptNote(){ if(!isCoached()) return '';
   const ac=ACCT();
-  if(ac.state==='in') return `<p class="small" style="margin:0"><b>Savings plan:</b> saving sends this receipt to us. It’s checked within 48 hours for price errors and missed deals.</p>`;
-  return `<p class="small" style="margin:0"><b>Savings plan:</b> sign in under Profile and your receipts come to us automatically. Or <a style="color:var(--accent)" href="${coachMail()}">email this receipt</a> and attach the photo.</p>`; }
+  if(ac.state==='in') return `<p class="small" style="margin:0"><b>Coaching plan:</b> saving sends this receipt to us. It’s checked within 48 hours for price errors and missed deals.</p>`;
+  return `<p class="small" style="margin:0"><b>Coaching plan:</b> sign in under Profile and your receipts come to us automatically. Or <a style="color:var(--accent)" href="${coachMail()}">email this receipt</a> and attach the photo.</p>`; }
 function coachMail(){ const r=REC.res||recCompute(); return 'mailto:hello@tablenomics.app?subject='+encodeURIComponent('Receipt check: '+STORES[S.store].name+' '+fmt(new Date()))+'&body='+encodeURIComponent(`Store: ${STORES[S.store].name}\nTotal: ${money(r.spent)}\n\nPlease attach a photo of the receipt.`); }
 
 /* Events for the pieces above */
