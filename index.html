@@ -288,6 +288,8 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .nchip{font-size:13px;font-weight:700;padding:2px 9px;border-radius:99px;background:var(--soft);color:var(--accent)}
 .hero .nchip{background:rgba(255,255,255,.2);color:var(--accent-ink)}
 .nchip.over{background:var(--bad-bg);color:var(--bad)}
+.nchip.low{background:#fbe6d2;color:#9a4a10}
+.gdrow{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center}.gdrow b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gdbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.gdbar i{display:block;height:100%}
 .tog.alg[aria-pressed="true"]{border-color:var(--bad);background:var(--bad-bg);color:var(--bad)}
 .nchip.adj{background:var(--warm-soft);color:var(--warm)}
 .hero .nchip.adj{background:rgba(255,255,255,.92);color:#8a3d10}
@@ -1150,10 +1152,53 @@ function planFor(store){
   const seq=[...fixed,...pool.filter(r=>!fixed.includes(r))];
   return DAYS.map((d,i)=>seq.length?seq[i%seq.length]:null);
 }
+/* ================= Fiber, protein and fish: the good stuff =================
+   Grams per store unit (USDA-style averages; estimates). Dinner goal is about a third of the day:
+   fiber 28 g a day (the FDA Daily Value) → about 9 g at dinner; protein at least 20 g for adults and teens. */
+const GOOD={chicken:[0,105],salmon:[0,90],shrimpRaw:[0,91],porkLoin:[0,100],groundBeef:[0,77],eggs:[0,75],tuna:[0,17],wgPasta:[48,64],brownRice:[32,68],
+ sweetPot:[14,7],garb:[16,18],cannellini:[15,17],blackNSA:[22,22],broccoli:[12,13],steamBroc:[8,8],collards:[18,14],salad:[2,2],campari:[4,3],fireTom:[6,4],
+ avocado:[10,3],onions:[23,15],lemons:[0,0],pinkBeans:[70,95],lentils:[49,112],potatoes:[10,9],plantain:[4,2],yuca:[8,6],calabaza:[2,5],greenPepper:[2.5,1.3],
+ carrots:[25,8],cilantro:[1,1],limes:[0,0],bistec:[0,100],groundTurkey:[0,90],hominy:[33,32],cod:[0,82],cabbage:[11,6]};
+const FIB_GOAL=9, FIB_LOW=6, PRO_LOW=18;
+const FISH=['salmon','cod','tuna','shrimpRaw'];
+function plateGood(r,m){ let fib=0,pro=0; r.items.forEach(([id,q])=>{ const g=GOOD[id]; if(!g) return; const f=fxr(m,id,r); fib+=q*f*g[0]; pro+=q*f*g[1]; }); return {fib:Math.round(fib),pro:Math.round(pro)}; }
+const isKid=m=>m.age==='kid'||m.age==='child';
+/* what to add when a dinner is low in fiber: the cheapest helpful side that fits the household */
+function fiberFix(r,k){ const has=id=>r.items.some(([x])=>x===id);
+  const opts=[['blackNSA','a side of black beans (about 7 g)'],['collards','a cup of sautéed greens (about 5 g)'],['avocado','half an avocado (about 5 g)'],['broccoli','a cup of broccoli (about 5 g)'],['carrots','carrot sticks or a side salad (about 3 g)']];
+  const ok=opts.filter(([id])=>!has(id)&&(!byId[id]||usable(here(id)))); const o=ok.length?ok[(k||0)%ok.length]:null; return o?o[1]:'a side of beans or greens'; }
+function goodChips(r,m){ const g=plateGood(r,m); let out=`<span class="nchip${g.fib<FIB_LOW?' low':''}">Fiber ≈ ${g.fib} / ${FIB_GOAL} g</span>`;
+  if(!isKid(m)&&g.pro<PRO_LOW) out+=`<span class="nchip low">Protein ≈ ${g.pro} g, on the low side</span>`;
+  if(g.fib<FIB_LOW) out+=`<span class="nchip adj">Add ${fiberFix(r)}</span>`;
+  return out; }
+/* the week at a glance, per person */
+function weekGood(){ const days=S.plan.map((r,i)=>({r,i})).filter(x=>x.r);
+  return S.members.map(m=>{ const rows=days.filter(x=>diners(x.i).includes(m)).map(x=>({...x,...plateGood(x.r,m)}));
+    const avg=rows.length?rows.reduce((a,x)=>a+x.fib,0)/rows.length:0;
+    return {m,rows,avg,low:rows.filter(x=>x.fib<FIB_LOW),lowPro:isKid(m)?[]:rows.filter(x=>x.pro<PRO_LOW)}; }); }
+function goodCard(){ if(!S.plan.some(Boolean)) return '';
+  const W=weekGood(), fish=S.plan.filter(r=>r&&r.items.some(([id])=>FISH.includes(id))).length, veg=S.plan.filter(r=>r&&r.items.filter(([id])=>GROUP[id]==='veg').length>=2).length;
+  const conds=new Set(S.members.flatMap(m=>m.conds||[])), why=conds.has('diabetes')||conds.has('chol')?` Fiber helps steady blood sugar and lower cholesterol, so it matters extra for ${conds.has('diabetes')&&conds.has('chol')?'diabetes and high cholesterol':conds.has('diabetes')?'diabetes':'high cholesterol'}.`:'';
+  const lowDays=[...new Map(W.flatMap(w=>w.low).map(x=>[x.i,x])).values()];
+  const alerts=[];
+  if(lowDays.length) alerts.push(`<div class="war warm"><span class="wtag">Low in fiber</span><b>${lowDays.length} dinner${lowDays.length===1?'':'s'} under ${FIB_LOW} g</b><span class="small">${lowDays.map((x,k)=>`${DAYS[x.i]}: ${esc(x.r.name)} (${x.fib} g). Add ${fiberFix(x.r,k)}.`).join('<br>')}</span></div>`);
+  const lp=[...new Map(W.flatMap(w=>w.lowPro).map(x=>[x.i,x])).values()];
+  if(lp.length) alerts.push(`<div class="war warm"><span class="wtag">Low in protein</span><b>${lp.map(x=>`${DAYS[x.i]}: ${esc(x.r.name)}`).join(', ')}</b><span class="small">Add an egg, a scoop of beans or a little more chicken or fish.</span></div>`);
+  if(fish<2) alerts.push(`<div class="war warm"><span class="wtag">Fish</span><b>${fish} fish dinner${fish===1?'':'s'} this week</b><span class="small">The American Heart Association suggests fish twice a week. Swap a dinner for salmón al ajillo, caldo de peixe or peixe grelhado.</span></div>`);
+  return `<section class="card" id="goodCard"><h2>The good stuff this week</h2>
+    <p class="small" style="margin:0">Fiber and protein per dinner, sized to each plate. Dinner goal: about ${FIB_GOAL} g of fiber, a third of the 28 g Daily Value.${why}</p>
+    ${W.map(w=>`<div class="gdrow"><b>${esc(w.m.name)}</b><span class="gdbar" aria-label="Average fiber ${Math.round(w.avg)} of ${FIB_GOAL} grams"><i style="width:${Math.min(100,w.avg/FIB_GOAL*100)}%;background:${w.avg<FIB_LOW?'#d9822b':w.avg<FIB_GOAL?'#e0a96d':'var(--accent)'}"></i></span><span class="small">${Math.round(w.avg)} g fiber a dinner</span></div>`).join('')}
+    <div class="vs" style="margin:0"><div><small>Fish dinners</small><b>${fish} of 2</b><span>suggested each week</span></div><div><small>Veggie-rich dinners</small><b>${veg} of ${S.plan.filter(Boolean).length}</b><span>2 or more vegetables</span></div></div>
+    ${alerts.length?alerts.join(''):`<p style="margin:0;font-weight:700;color:var(--accent)">Every dinner this week has good fiber and protein.</p>`}
+    <p class="small" style="margin:0">Estimates from average ingredient values, not lab-exact. Follow your care team’s advice.</p></section>`; }
+function fiberTakeaway(){ if(!S.plan.some(Boolean)) return null; const W=weekGood().filter(w=>w.rows.length&&!isKid(w.m)); if(!W.length) return null;
+  const worst=W.sort((a,b)=>a.avg-b.avg)[0]; if(worst.avg>=FIB_GOAL-1&&!worst.low.length) return null;
+  return {k:'Health',big:`${Math.round(worst.avg)} g`,t:`of fiber in ${worst.m.name==='Me'?'your':esc(worst.m.name)+'’s'} average dinner this week, under the ${FIB_GOAL} g goal.`,tip:`${worst.low.length} dinner${worst.low.length===1?' is':'s are'} low. Beans, lentils and greens are the cheapest fix.`,btn:['See this week','data-go="meals"'],score:5}; }
 function nutChips(r,m){ const L=limits(m), keys=Object.keys(L); let out='';
   if(keys.length){ const n=plateNut(r,m); out+=keys.map(k=>`<span class="nchip${n[k]>L[k]?' over':''}">${NLAB[k][0]} ≈ ${n[k].toLocaleString()} / ${L[k].toLocaleString()} ${NLAB[k][1]}</span>`).join(''); }
   if((m.conds||[]).includes('gout') && r.items.some(([id])=>PURINE.includes(id))) out+='<span class="nchip over">High in purines</span>';
   if((m.conds||[]).includes('celiac')) out+='<span class="nchip">Gluten-free</span>';
+  out+=goodChips(r,m);
   const a=adjust(r,m); if(a.notes.length) out+=`<span class="nchip adj">Adjusted: ${a.notes.join(' · ')}</span>`;
   return out?`<div class="nchips">${out}</div>`:''; }
 function platesBox(r,i){
@@ -1671,7 +1716,8 @@ function vWeek(){
     ${starBtn(r)}
   </section>`:'<div class="card"><h2>Nothing fits this day</h2><p class="sub">Remove a food you avoid in Profile.</p></div>'}
   <section class="card"><h2>All 7 dinners</h2><div class="week">${S.plan.map((p,k)=>`<button class="wrow${k===todayIdx&&sameWeek?' today':''}" data-day="${k}"><span class="d">${DAYS[k]}<small>${fmt(dayDate(k))}</small></span><span class="t">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}</span><span class="ck">${S.cooked[iso(k)]?ICON.check.replace('<svg','<svg width="22" height="22"'):''}</span></button>`).join('')}</div>
-  <button class="btn sec" id="regen">${ICON.shuffle}Show me different dinners</button>${healthDisc()}</section>`;
+  <button class="btn sec" id="regen">${ICON.shuffle}Show me different dinners</button>${healthDisc()}</section>
+  ${goodCard()}`;
 }
 
 /* ---------- Shop ---------- */
@@ -2303,7 +2349,7 @@ function takeaways(M){ const out=[], n=nMonths(M), mo=v=>$0(v/n)+' a month';
   const ver=Object.values(S.verified||{}).reduce((a,v)=>a+(+v||0),0);
   out.push(ver>0?{k:'Savings',big:money(ver),t:`saved since you started, confirmed by your receipts.`,tip:S.goalName?`Move it to ${esc(S.goalName)} so it doesn’t get spent.`:'Name a savings goal so it goes somewhere on purpose.',btn:['Savings goal','data-goaledit="1"'],score:2.4}
     :{k:'Savings',big:'$0',t:'verified so far. Savings count once a receipt confirms them.',tip:'Load your next receipt after you shop.',btn:['Load a receipt','data-rec="open"'],score:1.8});
-  out.push(...purchaseTakeaway(M));
+  out.push(...purchaseTakeaway(M)); { const ft=fiberTakeaway(); if(ft) out.push(ft); }
   const money2=out.filter(x=>x.k!=='Health').sort((a,b)=>b.score-a.score).slice(0,2), health=out.filter(x=>x.k==='Health').sort((a,b)=>b.score-a.score).slice(0,2);
   return [...money2,...health]; }
 function takeawaysCard(M){ const T=takeaways(M);
