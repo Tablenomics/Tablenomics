@@ -2473,7 +2473,7 @@ function takeaways(M){ const out=[], n=nMonths(M), mo=v=>$0(v/n)+' a month';
   const ver=Object.values(S.verified||{}).reduce((a,v)=>a+(+v||0),0);
   out.push(ver>0?{k:'Savings',big:money(ver),t:`saved since you started, confirmed by your receipts.`,tip:S.goalName?`Move it to ${esc(S.goalName)} so it doesn’t get spent.`:'Name a savings goal so it goes somewhere on purpose.',btn:['Savings goal','data-goaledit="1"'],score:2.4}
     :{k:'Savings',big:'$0',t:'verified so far. Savings count once a receipt confirms them.',tip:'Load your next receipt after you shop.',btn:['Load a receipt','data-rec="open"'],score:1.8});
-  if(hasSavings()) out.push(...purchaseTakeaway(M)); { const ft=fiberTakeaway(); if(ft) out.push(ft); }
+  if(hasSavings()) out.push(...purchaseTakeaway(M)); if(hasSavings()){ const ft=fiberTakeaway(); if(ft) out.push(ft); }
   const money2=out.filter(x=>x.k!=='Health').sort((a,b)=>b.score-a.score).slice(0,2), health=out.filter(x=>x.k==='Health').sort((a,b)=>b.score-a.score).slice(0,2);
   return [...money2,...health]; }
 function takeawaysCard(M){ const T=takeaways(M);
@@ -2521,7 +2521,7 @@ function moneyView(x){ const M=hhModel();
   <details class="more"><summary>Full spending detail: trips, events, items, stores</summary><div class="in">${detail}</div></details>
   ${add}`; }
 
-function healthView(x){ const M=anModel(), ok=hasData(M), F=ok?foodMix(M):null;
+function healthView(x){ if(!hasSavings()) return healthLocked(); const M=anModel(), ok=hasData(M), F=ok?foodMix(M):null;
   const mix=ok&&F.tot?`<section class="card"><h2>What your food money buys</h2><p class="small" style="margin:0">Last 3 months of itemized food${S.hhSample?' (sample data)':''}. Prices, not portions, so a share here isn’t the same as a share of your plate.</p>
     ${hhBars(FOOD_GROUPS.map(([n])=>({l:n,v:F.g[n],c:n==='Fruits and vegetables'?'var(--accent)':n.startsWith('Snacks')?'#d9822b':'#8fa79a'})).filter(r=>r.v>0),r=>pct0(r.v/F.tot)+' · '+$0(r.v/nMonths(M))+'/mo')}
     ${F.proc>0?`<p class="small" style="margin:0">Processed meats (bacon, sausage, deli): <b>${$0(F.proc)}</b> in 3 months.</p>`:''}</section>`
@@ -2544,6 +2544,10 @@ const LOCK_COPY={
  week:['Meals from what you buy','Every Friday we pick the sales for what you buy, build dinners from your purchases in your food culture, and give you the list.'],
  pc:['Purchase check','We check every product you buy against your family’s allergies, foods to avoid, and diabetes, cholesterol, blood pressure and kidney needs, and suggest swaps.'],
  meals:['Meals from what you buy','Dinners built from what your household already buys, sized for each person’s health needs, with the shopping list done.']};
+function healthLocked(){ const items=[['Purchase check','Every product you buy checked against allergies, foods to avoid, and diabetes, cholesterol, blood pressure and kidney needs, with swaps'],['What your food money buys','How much goes to fruits and vegetables, protein, grains and snacks'],['Food cost vs. USDA plans','Your food spending next to USDA food plans for a household like yours, in detail'],['Your health focus','Fiber, protein and the good stuff in your dinners'],['Sale days and tips','When your stores put your usual items on sale']];
+  return `<section class="card invite"><span class="chip good" style="align-self:flex-start">Coaching plan</span><h2 style="margin:0">Food & health</h2><p class="small" style="margin:0;color:inherit">See how what you buy fits your family’s health, and what to change.</p>
+    <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${items.map(([h,t])=>`<li><b>${h}:</b> <span class="small" style="color:inherit">${t}</span></li>`).join('')}</ul>
+    <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Coaching plan':'Start the Coaching plan · $10/mo'}</button></section>`; }
 function lockCard(k){ const [h,t]=LOCK_COPY[k]||LOCK_COPY.week;
   return `<section class="card invite"><span class="chip good" style="align-self:flex-start">Coaching plan</span><h2 style="margin:0">${h}</h2><p class="small" style="margin:0;color:inherit">${t}</p>
     <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Coaching plan':'Start the Coaching plan · $10/mo'}</button></section>`; }
