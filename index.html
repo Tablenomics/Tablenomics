@@ -447,6 +447,9 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .proftiles button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}.proftiles button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 .tk{border-left:4px solid var(--accent);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.tk.health{border-color:#d9822b}.tk.savings{border-color:#3b6fb6}
 .tk p{margin:0;line-height:1.4}.tk p b{font-family:var(--f-display);font-size:22px;margin-right:2px}.tkk{font-size:12px;font-weight:800;color:var(--muted)}
+.pcg{border-radius:16px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px;border-left:4px solid var(--line)}.pcg.bad{border-left-color:var(--bad);background:var(--bad-bg)}.pcg.warm{border-left-color:#d9822b}
+.pch{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pch b{font-size:17px}.pcr{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.pcr b{font-size:15px}.pcv{white-space:nowrap;font-variant-numeric:tabular-nums}
+.pcg .addbtn{align-self:flex-start}
 /* plans, dashboard, monthly review */
 #snapForm input,#snapForm textarea,#buyForm input{width:100%;box-sizing:border-box;min-width:0}
 #snapForm label,#buyForm label{min-width:0}
@@ -1952,6 +1955,68 @@ function moneyGoesCard(x){ const cats={}; x.rows.forEach(r=>{ if(r.p.noPrice) re
   const tot=Object.values(cats).reduce((a,b)=>a+b,0)||1, list=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6), mx=list.length?list[0][1]:1;
   return `<section class="card"><h2>Where your money goes</h2><p class="small" style="margin:0">This week's list by category. Receipts add your real spending.</p>
     ${list.map(([c,v])=>`<div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:120px">${esc(c)}</span><span style="flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${v/mx*100}%;background:var(--accent)"></i></span><b style="width:44px;text-align:right">${Math.round(v/tot*100)}%</b></div>`).join('')}</section>`; }
+/* ================= Purchase check: products bought vs. allergies, foods to avoid, food rules, diabetes and cholesterol =================
+   Runs on this device from product names. A flag is a prompt to read the label, not a diagnosis. */
+const ALLERGEN_WORDS={milk:/\bmilk|cheese|cheddar|mozzarella|yogurt|butter\b|cream\b|creamer|whey|casein/,egg:/\beggs?\b|mayo/,fish:/salmon|tuna|cod\b|tilapia|haddock|\bfish|anchov|sardine/,shellfish:/shrimp|crab|lobster|clam|scallop|mussel|oyster/,
+  treenut:/almond|walnut|pecan|cashew|pistachio|hazelnut|macadamia/,peanut:/peanut/,wheat:/bread|pasta|rotini|spaghetti|flour|bagel|tortilla(?!.*corn)|cracker|cereal|wheat|bun\b|roll\b|cookie|cake|donut|pizza|waffle/,soy:/\bsoy|tofu|edamame/,sesame:/sesame|tahini/};
+/* Each check: who it's for, what to look for in the product name, why, and a swap */
+const HEALTH_CHECKS=[
+ {c:'diabetes',sev:2,re:/\b(cola|soda|pop\b|lemonade|sweet tea|iced tea|fruit punch|sports drink|gatorade|energy drink|juice)/,why:'Sugary drink. Liquid sugar raises blood sugar fast.',swap:'Seltzer, unsweetened tea or water with fruit'},
+ {c:'diabetes',sev:2,re:/candy|chocolate|cookie|cake|donut|pastr|brownie|ice cream|syrup|frosting|pie\b|muffin/,why:'Sweets are mostly added sugar.',swap:'Fruit, plain yogurt with berries, or a smaller portion'},
+ {c:'diabetes',sev:1,re:/white bread|\bwhite rice|sugary cereal|frosted|instant oat|bagel|(?<!whole wheat |whole grain )pasta|rotini|spaghetti|chips|crackers|frozen pizza|waffle|pancake mix/,why:'Refined starch. It acts like sugar in the body.',swap:'Whole-grain bread or pasta, brown rice, beans'},
+ {c:'chol',sev:2,re:/bacon|sausage|hot dog|salami|pepperoni|bologna|deli\b|\bham\b|jerky/,why:'Processed meat is high in saturated fat and salt.',swap:'Chicken, turkey breast, fish or beans'},
+ {c:'chol',sev:1,re:/(?<!lean )ground beef(?!.*9[0-9])|ribeye|chuck|short rib|lard|shortening|coconut oil/,why:'High in saturated fat.',swap:'93% lean ground beef or turkey, fish, beans'},
+ {c:'chol',sev:1,re:/butter\b|heavy cream|whole milk|cream cheese|sour cream|cheddar|ice cream|creamer/,why:'Full-fat dairy adds saturated fat.',swap:'Low-fat milk or yogurt, olive oil instead of butter'},
+ {c:'chol',sev:1,re:/fried|frozen fries|donut|pastr|croissant|cookie|cake/,why:'Fried foods and pastries often carry saturated or trans fat.',swap:'Baked or air-fried options, fruit'},
+ {c:'bp',sev:1,re:/bacon|sausage|hot dog|deli\b|\bham\b|canned soup|soup\b|ramen|chips|pickle|soy sauce|frozen (meal|dinner|pizza)|frozen pizza/,why:'High in sodium.',swap:'Low-sodium versions, fresh or frozen plain vegetables'},
+ {c:'ckd',sev:1,re:/cola|bacon|sausage|deli\b|\bham\b|processed cheese|canned soup|chips|frozen (meal|dinner)/,why:'Often high in sodium or phosphorus additives.',swap:'Fresh foods and low-sodium versions; follow your care team\u2019s list'}];
+const RULE_CHECKS=[
+ {k:'pm',re:/bacon|sausage|hot dog|salami|pepperoni|bologna|deli\b|\bham\b|jerky/,why:'Your rule: skip bacon, hot dogs and deli meats'},
+ {k:'flour',re:/white bread|(?<!whole wheat |whole grain )\b(pasta|rotini|spaghetti)\b|bagel|\bbuns?\b|\brolls?\b/,why:'Your rule: skip breads and pasta made mostly with white flour'},
+ {k:'sug3',re:/candy|cookie|cake|donut|frosted|syrup|soda|\bcola\b|lemonade/,why:'Your rule: skip foods with sugar near the top of the ingredients'},
+ {k:'hfcs',re:/\b(cola|soda|pop\b|fruit punch|ketchup|syrup)/,why:'Your rule: skip high-fructose corn syrup (common in this kind of product)'}];
+const CHECK_HEAD={allergy:'Allergy alert',diabetes:'Blood sugar',chol:'Cholesterol',bp:'Blood pressure',ckd:'Kidneys',avoid:'Foods you avoid',rules:'Your food rules'};
+function checkPeople(){ const conds={}; S.members.forEach(m=>(m.conds||[]).forEach(c=>{ (conds[c]=conds[c]||[]).push(m.name==='Me'?'you':m.name); }));
+  const sample=S.hhSample&&!conds.diabetes&&!conds.chol; if(sample){ conds.diabetes=['a sample person']; conds.chol=['a sample person']; }
+  return {conds,sample,allergies:householdAllergies(),custom:customAllergies()}; }
+function checkItem(name,who){ const n=String(name||'').toLowerCase(), out=[];
+  Object.entries(who.allergies).forEach(([a,people])=>{ const re=ALLERGEN_WORDS[a]; if(re&&re.test(n)) out.push({g:'allergy',sev:3,why:`Contains or may contain ${ALLERGENS[a].toLowerCase()}. Check the label for ${people.map(p=>p==='Me'?'you':p).join(' and ')}.`}); });
+  Object.entries(who.custom).forEach(([w,people])=>{ if(w&&n.includes(String(w).toLowerCase())) out.push({g:'allergy',sev:3,why:`Matches ${w}, an allergy for ${people.map(p=>p==='Me'?'you':p).join(' and ')}.`}); });
+  (S.avoid||[]).forEach(w=>{ if(w&&new RegExp('\\b'+String(w).toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&')).test(n)) out.push({g:'avoid',sev:2,why:`On your list of foods to avoid (${w}).`}); });
+  HEALTH_CHECKS.forEach(h=>{ if(who.conds[h.c]&&h.re.test(n)&&!out.some(o=>o.g===h.c)) out.push({g:h.c,sev:h.sev,why:h.why,swap:h.swap,for:who.conds[h.c]}); });
+  RULE_CHECKS.forEach(r=>{ if(S.rules&&S.rules[r.k]!==false&&r.re.test(n)&&!out.some(o=>o.g==='rules')) out.push({g:'rules',sev:1,why:r.why}); });
+  return out; }
+function purchaseCheck(M){ const who=checkPeople(), items={};
+  M.lines.forEach(l=>{ if(/\(from receipt\)$/.test(l.item)||NONFOOD(l.cat)) return; const k=l.item; const o=items[k]=items[k]||{item:k,v:0,trips:new Set(),stores:new Set(),last:''}; o.v+=l.amt; o.trips.add(l.t.rid); o.stores.add(l.t.store); if(l.t.date>o.last) o.last=l.t.date; });
+  const all=Object.values(items); all.forEach(o=>o.flags=checkItem(o.item,who));
+  const flagged=all.filter(o=>o.flags.length).sort((a,b)=>Math.max(...b.flags.map(f=>f.sev))-Math.max(...a.flags.map(f=>f.sev))||b.v-a.v);
+  const groups={}; flagged.forEach(o=>o.flags.forEach(f=>{ (groups[f.g]=groups[f.g]||[]).push({...o,f}); }));
+  return {who,all,flagged,groups,spent:flagged.reduce((a,o)=>a+o.v,0),hasNeeds:Object.keys(who.conds).length||Object.keys(who.allergies).length||Object.keys(who.custom).length||(S.avoid||[]).length}; }
+let PC_OPEN={};
+function purchaseCheckCard(M){ const ok=hasData(M), named=ok&&M.lines.some(l=>!/\(from receipt\)$/.test(l.item));
+  if(!named) return `<section class="card" id="pcCard"><h2>Purchase check</h2><p class="small" style="margin:0">Import an itemized store export in Money and we\u2019ll check every product you bought against your allergies, foods to avoid, food rules and health focus, like diabetes or high cholesterol.</p>${S.hhSample?'':'<button class="btn sec" data-hh="sample">See it with sample data</button>'}</section>`;
+  const R=purchaseCheck(M), order=['allergy','diabetes','chol','bp','ckd','avoid','rules'], fit=R.all.length-R.flagged.length;
+  const condNames=Object.entries(R.who.conds).map(([c,p])=>`${COND[c]?COND[c].short.toLowerCase():c} (${p.join(', ')})`);
+  const head=`<div class="vs" style="margin:0"><div><small>Products that fit</small><b>${fit} of ${R.all.length}</b><span>food products, last 3 months</span></div><div><small>Flagged</small><b style="color:${R.flagged.length?'var(--bad)':'var(--accent)'}">${R.flagged.length}</b><span>${$0(R.spent)} spent on them</span></div></div>
+    <p class="small" style="margin:0">Checked against ${[condNames.length?condNames.join(', '):'',Object.keys(R.who.allergies).length||Object.keys(R.who.custom).length?'allergies':'',(S.avoid||[]).length?'foods to avoid':'','your food rules'].filter(Boolean).join(', ')}.${R.who.sample?' <b>Sample:</b> one made-up person with diabetes and one with high cholesterol, since no one in your Profile has those.':''}</p>`;
+  const sect=order.filter(g=>R.groups[g]).map(g=>{ const rows=R.groups[g], open=PC_OPEN[g]||rows.length<=3, show=open?rows:rows.slice(0,3), tone=g==='allergy'?'bad':['diabetes','chol','bp','ckd'].includes(g)?'warm':'';
+    return `<div class="pcg ${tone}"><div class="pch"><b>${CHECK_HEAD[g]}</b><span class="small">${rows.length} product${rows.length===1?'':'s'} · ${$0(rows.reduce((a,o)=>a+o.v,0))}</span></div>
+      ${rows[0].f.for?`<span class="small">For ${rows[0].f.for.join(' and ')}</span>`:''}
+      ${show.map(o=>`<div class="pcr"><div style="flex:1;min-width:0"><b>${esc(o.item)}</b><span class="small" style="display:block">${o.f.why}${o.f.swap?` <b style="color:var(--ink)">Try:</b> ${o.f.swap}.`:''}</span><span class="small" style="display:block">${o.trips.size} trip${o.trips.size===1?'':'s'} · ${[...o.stores].map(esc).join(', ')} · last ${fmtD(o.last)}</span></div><b class="pcv">${$0(o.v)}</b></div>`).join('')}
+      ${rows.length>3?`<button class="addbtn" data-pcg="${g}">${open?'Show fewer':`Show all ${rows.length}`}</button>`:''}</div>`; }).join('');
+  const none=R.flagged.length?'':`<p style="margin:0;font-weight:700;color:var(--accent)">Everything you bought fits your household\u2019s needs.</p>`;
+  const noNeeds=R.hasNeeds?'':`<p class="small" style="margin:0">Add allergies or a health focus like diabetes or high cholesterol in Profile, and we\u2019ll check for those too. <button class="addbtn" data-go="me" data-prof="household">Profile</button></p>`;
+  return `<section class="card" id="pcCard"><h2>Purchase check</h2>${head}${none}${sect}${noNeeds}
+    <p class="small" style="margin:0">Flags come from product names, so read the label to be sure. This is general guidance, not medical advice. Follow your care team\u2019s advice.</p></section>`; }
+function purchaseTakeaway(M){ if(!hasData(M)) return []; const R=purchaseCheck(M), out=[]; if(!R.flagged.length) return out;
+  const al=R.groups.allergy, hc=['diabetes','chol','bp','ckd'].filter(g=>R.groups[g]);
+  if(al) out.push({k:'Health',big:String(al.length),t:`product${al.length===1?'':'s'} you bought may contain an allergen in your household.`,tip:'Check the labels before the next trip.',btn:['Review products','data-aview="health"'],score:9});
+  if(hc.length){ const rows=hc.flatMap(g=>R.groups[g]), uniq=new Set(rows.map(r=>r.item)), v=[...uniq].reduce((a,i)=>a+R.all.find(o=>o.item===i).v,0);
+    out.push({k:'Health',big:$0(v),t:`went to ${uniq.size} product${uniq.size===1?'':'s'} that work against ${hc.map(g=>CHECK_HEAD[g].toLowerCase()).join(' and ')}.`,tip:'See which ones and an easy swap for each.',btn:['Review products','data-aview="health"'],score:8}); }
+  if(out.length) return out;
+  return [{k:'Health',big:String(R.flagged.length),t:`product${R.flagged.length===1?'':'s'} you bought don\u2019t match your food rules.`,tip:'See which ones and decide whether to keep buying them.',btn:['Review products','data-aview="health"'],score:4}]; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-pcg]'); if(!b) return; PC_OPEN[b.dataset.pcg]=!PC_OPEN[b.dataset.pcg]; const y=window.scrollY; render(); window.scrollTo(0,y); });
+
 /* ================= Analytics, simplified: Overview · Money · Food & health ================= */
 const FOOD_GROUPS=[['Fruits and vegetables',c=>c==='Produce'],['Protein and dairy',c=>/^(Meat and seafood|Meat|Seafood|Dairy and eggs|Dairy|Protein)$/.test(c)],['Grains',c=>/^(Bread and grains|Grains|Bakery)$/.test(c)],['Snacks, sweets and drinks',c=>/^(Snacks and sweets|Beverages|Snacks|Sweets)$/.test(c)],['Everything else',()=>true]];
 const PROCESSED=/bacon|hot dog|deli|salami|pepperoni|bologna|sausage|\bham\b|jerky/i;
@@ -1988,6 +2053,7 @@ function takeaways(M){ const out=[], n=nMonths(M), mo=v=>$0(v/n)+' a month';
   const ver=Object.values(S.verified||{}).reduce((a,v)=>a+(+v||0),0);
   out.push(ver>0?{k:'Savings',big:money(ver),t:`saved since you started, confirmed by your receipts.`,tip:S.goalName?`Move it to ${esc(S.goalName)} so it doesn’t get spent.`:'Name a savings goal so it goes somewhere on purpose.',btn:['Savings goal','data-goaledit="1"'],score:2.4}
     :{k:'Savings',big:'$0',t:'verified so far. Savings count once a receipt confirms them.',tip:'Load your next receipt after you shop.',btn:['Load a receipt','data-rec="open"'],score:1.8});
+  out.push(...purchaseTakeaway(M));
   const money2=out.filter(x=>x.k!=='Health').sort((a,b)=>b.score-a.score).slice(0,2), health=out.filter(x=>x.k==='Health').sort((a,b)=>b.score-a.score).slice(0,2);
   return [...money2,...health]; }
 function takeawaysCard(M){ const T=takeaways(M);
@@ -2041,7 +2107,7 @@ function healthView(x){ const M=anModel(), ok=hasData(M), F=ok?foodMix(M):null;
     ${F.proc>0?`<p class="small" style="margin:0">Processed meats (bacon, sausage, deli): <b>${$0(F.proc)}</b> in 3 months.</p>`:''}</section>`
     :`<section class="card"><h2>What your food money buys</h2><p class="small" style="margin:0">Once you add itemized store exports or receipts in Money, you’ll see how much goes to fruits and vegetables, protein, grains and snacks.</p>${S.hhSample?'':'<button class="btn sec" data-hh="sample">See sample data</button>'}</section>`;
   const bench=ok?`<section class="card bench"><h2>Food cost vs. USDA plans</h2>${(()=>{ const keep=[HHP,HHSTORE]; HHP='3m'; HHSTORE=''; try{ return hhBench(M); }finally{ HHP=keep[0]; HHSTORE=keep[1]; } })()}</section>`:'';
-  return `${mix}${bench}${healthCard()}${valueCard(x)}
+  return `${purchaseCheckCard(M)}${mix}${bench}${healthCard()}${valueCard(x)}
   <details class="more"><summary>Sale days, tips and why this plan</summary><div class="in">${vInsights(x)}</div></details>`; }
 
 function vAnalytics(x){ if(AVIEW==='household'||AVIEW==='detail') AVIEW='money'; if(!['overview','money','health'].includes(AVIEW)) AVIEW='overview';
@@ -2428,7 +2494,7 @@ const CAT_RULES=[
  ['Not food: pet',/dog food|cat food|pet|treats for dog|cricket|reptile/],
  ['Not food: clothing and gifts',/shirt|sock|pants|card\b|gift|toy|wrapping|candle|decor|frame/],
  ['Coffee and tea',/coffee|bustelo|creamer|crmr|tea\b|k-cup|espresso|starbucks/],
- ['Beverages',/water|seltzer|soda|juice|sparkling|gatorade|cola/],
+ ['Beverages',/water|seltzer|soda|juice|sparkling|gatorade|\bcola\b/],
  ['Snacks and sweets',/chip|cookie|cracker|candy|chocolate|popcorn|pretzel|granola bar|ice cream|cake|donut/],
  ['Meat and seafood',/chicken|beef|pork|turkey|steak|bacon|sausage|ham\b|salmon|shrimp|tuna|fish|tilapia|ground/],
  ['Dairy and eggs',/milk|cheese|yogurt|butter|egg|cream cheese|sour cream|oikos|chobani/],
@@ -2443,7 +2509,7 @@ function hhSample(){
   let seed=42; const r=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
   const today=new Date(), start=new Date(today.getFullYear(),today.getMonth()-6,1);
   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const FOOD=[['Bananas',1.89],['Strawberries 1 lb',3.99],['Baby spinach',3.49],['Yellow onions 3 lb',3.29],['Chicken breast',9.48],['Ground beef 1 lb',5.99],['Salmon fillets',11.99],['Large eggs 12 ct',3.79],['Whole milk gal',3.89],['Greek yogurt',1.29],['Cheddar block',4.29],['Whole wheat bread',3.49],['Brown rice 2 lb',2.99],['Rotini pasta',1.79],['Black beans can',1.09],['Pasta sauce',2.99],['Ground coffee',8.99],['Coffee creamer',4.49],['Tortilla chips',3.99],['Seltzer 12 pk',4.99],['Frozen pizza',6.49],['Apples 3 lb',4.99],['Avocados',1.25],['Broccoli crowns',2.49]];
+  const FOOD=[['Bananas',1.89],['Strawberries 1 lb',3.99],['Baby spinach',3.49],['Yellow onions 3 lb',3.29],['Chicken breast',9.48],['Ground beef 1 lb',5.99],['Salmon fillets',11.99],['Large eggs 12 ct',3.79],['Whole milk gal',3.89],['Greek yogurt',1.29],['Cheddar block',4.29],['Whole wheat bread',3.49],['Brown rice 2 lb',2.99],['Rotini pasta',1.79],['Black beans can',1.09],['Pasta sauce',2.99],['Ground coffee',8.99],['Coffee creamer',4.49],['Cola 12 pk',7.99],['Chocolate chip cookies',3.99],['Bacon 12 oz',6.49],['White bread',2.79],['Butter 1 lb',4.99],['Orange juice',4.29],['Tortilla chips',3.99],['Seltzer 12 pk',4.99],['Frozen pizza',6.49],['Apples 3 lb',4.99],['Avocados',1.25],['Broccoli crowns',2.49]];
   const HOME=[['Paper towels 6 pk',11.99],['Dish soap',3.49],['Laundry detergent',12.99],['Toothpaste',3.99],['Shampoo',6.99],['Trash bags',9.99],['Birthday card',4.99],['Socks 6 pk',12.00],['Dog food 15 lb',24.99]];
   const STORES_S=[['Stop & Shop','Greenville',7,.04,1.8],['ALDI','Johnston',10,0,1.1],['Target','Smithfield',14,.3,1],["BJ's",'Johnston',30,.2,1.6]];
   const L=[]; let n=0;
@@ -2643,7 +2709,8 @@ document.addEventListener('submit',e=>{
   if(e.target.id==='hhMap'){ e.preventDefault(); e.stopPropagation(); const f=new FormData(e.target), map={}; ['date','rid','item','qty','amt','cat','sub','tot','store','loc'].forEach(k=>map[k]=f.get(k));
     if(map.date===''){ toast('Pick the date column'); return; } if(map.item===''&&map.tot===''&&map.amt===''){ toast('Pick an item or total column'); return; }
     const res=doImport(map,(f.get('storeName')||'').toString().trim()); HH_IMPORT=null; S.hhSample=false; closeSheet(); AVIEW='household'; render();
-    toast(`${res.added} rows imported${res.dupes?`, ${res.dupes} already here`:''}${res.skipped?`, ${res.skipped} skipped`:''}`); return; }
+    { let n=0; try{ const keep=[HHP,HHSTORE]; HHP='all'; HHSTORE=''; const R=purchaseCheck(hhModel()); HHP=keep[0]; HHSTORE=keep[1]; n=R.flagged.length; }catch(err){}
+    toast(`${res.added} rows imported${res.dupes?`, ${res.dupes} already here`:''}${res.skipped?`, ${res.skipped} skipped`:''}${n?`. ${n} product${n===1?'':'s'} flagged: see Food & health`:''}`); } return; }
   if(e.target.id==='hhTag'){ e.preventDefault(); e.stopPropagation(); const v=$('hhTagTrip').value, ev=$('hhTagEv').value.trim(); if(!v||!ev) return; if(S.hhSample){ toast('Sample data can’t be tagged'); return; }
     S.hhTags[v]=ev; const y=window.scrollY; render(); window.scrollTo(0,y); toast('Tagged to '+ev); return; }
 },true);
