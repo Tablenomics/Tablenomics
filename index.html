@@ -582,7 +582,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines','cookOwn','haveNow','ate','cookTime','share','mseg','billing','vparts','baseWeek','baseWaste','eng','miles','sampleSeed','sampleOff']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines','cookOwn','haveNow','ate','cookTime','share','mseg','billing','vparts','baseWeek','baseWaste','eng','miles','sampleSeed','sampleOff','freezeAt','dataAt']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -2484,13 +2484,13 @@ function takeawaysCard(M){ const T=takeaways(M);
 function overviewView(x){ const M=anModel(), ok=hasData(M), F=ok?foodMix(M):null, ver=Object.values(S.verified||{}).reduce((a,v)=>a+(+v||0),0);
   const tiles=`<div class="hhtiles">
     <div><small>Spent, last 3 months</small><b>${ok?$0(M.paid):'—'}</b><span>${ok?`${M.trips.length} trips`:'Add spending in Money'}</span></div>
-    <div><small>Savings since inception</small><b style="color:var(--accent)">${money(ver)}</b><span>confirmed by receipts</span>${savGoalBar(ver)}</div>
+    ${hasSavings()?`<div><small>Savings since inception</small><b style="color:var(--accent)">${money(ver)}</b><span>confirmed by receipts</span>${savGoalBar(ver)}</div>`:`<div><small>Money tracker</small><b style="font-size:20px">Coaching plan</b><span>savings goal, $10 a week tracker and month over month</span></div>`}
     <div><small>Food vs. USDA plans</small><b style="font-size:20px">${ok?benchLevel(M).label:'—'}</b><span>for a household like yours</span></div>
     <div><small>Fruits and vegetables</small><b>${ok&&F.tot?pct0(F.g['Fruits and vegetables']/F.tot):'—'}</b><span>of food spending</span></div></div>`;
   const empty=ok?'':`<section class="card"><h2>Start with your spending</h2><p class="small" style="margin:0">Import a store export, load a receipt or add your card total, and this page turns it into plain takeaways about money and food.</p>
     <div class="row2"><button class="btn pri" data-aview="money">Add spending</button><button class="btn sec" data-hh="sample">See sample data</button></div></section>`;
   const sample=S.hhSample?`<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>Sample data.</b> A made-up household.</span><button class="addbtn" data-hh="sampleoff">Clear</button></div>`:'';
-  return `${sample}${tiles}${empty}${takeawaysCard(M)}
+  return `${sample}${tiles}${momCard()}${empty}${takeawaysCard(M)}
   ${hasSavings()||Object.keys(S.verified).length?reviewCard():''}`; }
 
 /* Top products and brands: brand from the export's brand column, else from the item name */
@@ -2531,11 +2531,11 @@ function moneyView(x){ const M=hhModel();
   const ctl=`<div class="hhctl"><select id="hhPeriod" aria-label="Period">${[['year','This year'],['3m','Last 3 months'],['12m','Last 12 months'],['all','All data']].map(([k,l])=>`<option value="${k}"${HHP===k?' selected':''}>${l}</option>`).join('')}</select>
     <select id="hhStore" aria-label="Store"><option value="">All stores</option>${M.stores.map(s=>`<option${HHSTORE===s?' selected':''}>${esc(s)}</option>`).join('')}</select></div>`;
   const sample=S.hhSample?`<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>Sample data.</b> A made-up household.</span><button class="addbtn" data-hh="sampleoff">Clear</button></div>`:'';
-  const add=`<section class="card"><h2>Add spending</h2><p class="small" style="margin:0">Store exports, receipts and card totals. It all stays on this device.</p>
+  let add=`<section class="card"><h2>Add spending</h2><p class="small" style="margin:0">Store exports, receipts and card totals. It all stays on this device.</p>
     <div class="row2"><button class="btn pri" data-hh="import">Import a store export</button><button class="btn sec" data-rec="open">Load a receipt</button></div>
     <div class="row2"><button class="btn sec" data-addbuy="1">Add a purchase</button><button class="btn sec" data-spend="${LAST_YM}">Add a card total</button></div>
     ${!S.hhSample&&S.hhLines.length?`<button class="btn sec" data-hh="clearimports" style="color:var(--bad)">Remove imported store exports</button>`:''}${S.hhSample||ok?'':'<button class="btn sec" data-hh="sample">See it with sample data</button>'}</section>`;
-  const sav=savingsCard(x);
+  const sav=hasSavings()?savingsCard(x):''; if(freezeAt()) add='';
   if(!ok) return `${sav}${hasSavings()||Object.keys(S.verified).length?'':reviewCard()}${add}`;
   // where the money goes: by store and by category
   const T=M.trips, byStore={}; T.forEach(t=>byStore[t.store]=(byStore[t.store]||0)+t.tot); if(!HHSTORE&&M.gap>0) byStore['Card, no receipt']=M.gap;
@@ -2543,7 +2543,7 @@ function moneyView(x){ const M=hhModel();
   const cats={}; M.lines.forEach(l=>{ cats[l.cat]=cats[l.cat]||{}; cats[l.cat][l.t.store]=(cats[l.cat][l.t.store]||0)+l.amt; });
   const catRows=Object.entries(cats).map(([c,o])=>({l:c,v:Object.values(o).reduce((a,b)=>a+b,0),parts:Object.entries(o).map(([s,v])=>({n:s,v,c:M.color(s)}))})).sort((a,b)=>b.v-a.v);
   const detail=householdView().replace(/^[\s\S]*?<section class="card" id="hhLede">/,'<section class="card" id="hhLede">').replace(/<section class="card"><h2>Add more<\/h2>[\s\S]*$/,'').replace(/<section class="card[^"]*"><h2>(How your food spending compares|Your insights|Paid by month|Where the money goes)<\/h2>[\s\S]*?<\/section>/g,'');
-  return `${sample}${ctl}
+  return `${sample}${updateCard()}${ctl}
   <section class="card"><h2>Where the money goes</h2>
     <div class="bgrp" style="margin-top:0">By store</div>${hhBars(storeRows,r=>$0(r.v)+' · '+pct0(r.v/M.paid))}
     <div class="bgrp">By category</div>${catRows.length?hhBars(catRows.slice(0,8),r=>$0(r.v)+' · '+pct0(r.v/M.shelf)):'<p class="small" style="margin:0">Categories come from itemized exports and receipts.</p>'}
@@ -2564,10 +2564,10 @@ function healthView(x){ if(!hasSavings()) return healthLocked(); const M=anModel
   return `${hasSavings()?purchaseCheckCard(M):lockCard('pc')}${mix}${bench}${healthCard()}${valueCard(x)}
   <details class="more"><summary>Sale days, tips and why this plan</summary><div class="in">${vInsights(x)}</div></details>`; }
 
-function vAnalytics(x){ if(AVIEW==='household'||AVIEW==='detail') AVIEW='money'; if(!['overview','money','health'].includes(AVIEW)) AVIEW='overview';
+function vAnalytics(x){ stampFreeze(); if(AVIEW==='household'||AVIEW==='detail') AVIEW='money'; if(!['overview','money','health'].includes(AVIEW)) AVIEW='overview';
   const sw=`<div class="seg" role="group" aria-label="Analytics view" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))">${[['overview','Overview'],['money','Money'],['health','Food & health']].map(([k,l])=>`<button data-aview="${k}" aria-pressed="${AVIEW===k}">${l}</button>`).join('')}</div>`;
   const sub={overview:'What your numbers say',money:'Spending and savings',health:'What your food money buys'}[AVIEW];
-  return `<div><p class="sub">${sub}</p><h1>Your spending</h1></div>${sw}
+  return `<div><p class="sub">${sub}</p><h1>Your spending</h1></div>${sw}${pictureBanner()}
   ${AVIEW==='overview'?overviewView(x):AVIEW==='money'?moneyView(x):healthView(x)}`; }
 
 /* ================= Plans (Dec 15): Home per plan, Meals with At home, Health coaching preview ================= */
@@ -2605,8 +2605,8 @@ function freeHome(x){ const M=hm3(), ok=M&&hasData(M);
     ${hbars(Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v/wks]))}<p class="small" style="margin:0">Per week, by store</p></section>
   ${topCats.length?`<section class="card"><h2>Where it goes</h2><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${topCats.map(([c,v])=>`<div style="background:var(--bg);border-radius:12px;padding:10px 12px"><small class="small" style="display:block">${esc(c)}</small><b style="font-family:var(--f-display);font-size:20px">${$0(v/wks)}</b><span class="small"> /wk</span></div>`).join('')}</div>
     <button class="btn sec" data-tabgo="analytics">See all your spending</button></section>`:''}
-  <section class="card invite"><h2 style="margin:0">Want to spend less on this?</h2><p class="small" style="margin:0;color:inherit">Every Friday we pick the sales for what you buy, check your purchases against your family’s health needs, and track what you save.</p>
-    <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Coaching plan':'Start the Coaching plan · $10/mo'}</button></section>
+  ${freezeAt()?pictureBanner():`<section class="card invite"><h2 style="margin:0">Want to spend less on this?</h2><p class="small" style="margin:0;color:inherit">Every Friday we pick the sales for what you buy, check your purchases against your family’s health needs, and track what you save.</p>
+    <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Coaching plan':'Start the Coaching plan · $10/mo'}</button></section>`}
   ${waitCard()}`; }
 
 /* Coaching plan home: this week, picked for you */
@@ -2627,12 +2627,12 @@ function savingsHome(x){ const cur=ymOf(new Date()), m=monthNet(cur), rt=running
   ${S.hhSample?`<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>Sample data.</b> A made-up household, so you can see how it works.</span><button class="addbtn" data-hh="sampleoff">Clear</button></div>`:''}
   ${weekCheckCard()}
   <section class="card"><div style="display:flex;justify-content:space-between;gap:8px;font-size:15px"><b>${S.goalName?esc(S.goalName):'Your savings goal'}</b><span>${money(ver)} saved</span></div>${savGoalBar(ver)}<p class="small" style="margin:0">Everything your plan has saved since you started, before the fee</p></section>
-  ${weekSavingsCard(x)}${sales}${pcc}
+  ${weekSavingsCard(x)}${momCard()}${sales}${pcc}
   <section class="card"><h2>Dinners from what you buy</h2><p class="small" style="margin:0">${dinners.length?dinners.slice(0,3).map(r=>esc(r.name)).join(' · ')+(dinners.length>3?` · +${dinners.length-3} more`:''):'Pick this week’s dinners to get started.'}</p>
     <button class="btn pri" data-tabgo="plan">See the week and the list</button></section>
   <section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">Monthly review</h2><span class="small">${monName(cur)}</span></div>
     <div class="vs"><div><small>Kept after the fee</small><b style="color:${m.net<0?'var(--bad)':'var(--accent)'}">${m.net<0?'−'+money(-m.net):money(m.net)}</b><span>this month so far</span></div><div><small>Running total</small><b>${rt.tot<0?'−'+$0(-rt.tot):$0(rt.tot)}</b><span>since you started</span></div></div>
-    <button class="btn sec" data-tabgo="analytics">Open your review</button></section>`; }
+    <button class="btn sec" data-tabgo="analytics">Open your review</button></section>${updateCard()}`; }
 
 /* Health coaching (preview): what the client sees */
 if(!S.share||typeof S.share!=='object') S.share={needs:true,log:true,pc:true,spend:false};
@@ -2647,7 +2647,7 @@ function coachBlock(){ const logged=DAYS.map((d,i)=>S.ate[iso(i)]).filter(e=>e&&
     <div class="bgrp">What your dietitian sees</div><div class="opts">${Object.entries(SHARE_LAB).map(([k,l])=>`<button class="tog" data-share="${k}" aria-pressed="${!!S.share[k]}">${l}</button>`).join('')}</div>
     <p class="small" style="margin:0">You choose. Change it anytime.</p></section>`; }
 
-function vHome(x){
+function vHome(x){ stampFreeze();
   if(S.tier==='coaching') return `${coachBlock()}<div class="bgrp" style="margin-top:8px">Your Coaching plan</div>${savingsHome(x).replace(/^<div style="display:flex;flex-direction:column;gap:6px">[\s\S]*?<\/div>/,'')}`;
   if(hasSavings()) return `${savingsHome(x)}${waitCard()}`;
   return freeHome(x); }
@@ -2795,6 +2795,35 @@ function clearSample(){ const R=S.sampleSeed; if(!R) return;
   S.sampleSeed=null; }
 /* Turn the sample on automatically for anyone with no real data, unless they cleared it */
 setTimeout(()=>{ try{ if(S.onboarded&&!S.sampleOff&&!realData()) S.hhSample=true; if(S.hhSample&&!S.sampleSeed){ seedSample(); render(); } }catch(e){ console.error(e); } },0);
+
+
+/* ================= Free picture vs. monthly updates (Dec 15) ================= */
+/* Free: the spending picture is frozen at the first pull. Coaching plan: data is updated every month (by Tablenomics) and the money tracker runs. */
+function freezeAt(){ return (!hasSavings()&&!S.hhSample&&S.freezeAt)?S.freezeAt:null; }
+function stampFreeze(){ if(!S.freezeAt&&!S.hhSample&&realData()) S.freezeAt=todayIso(); if(realData()&&!S.hhSample&&!S.dataAt) S.dataAt=todayIso(); }
+function nextUpdate(){ const d=new Date(); return new Date(d.getFullYear(),d.getMonth()+1,1); }
+function pictureBanner(){ const f=freezeAt(); if(!f) return '';
+  return `<section class="card invite"><h2 style="margin:0">Your picture as of ${fmtD(f)}</h2><p class="small" style="margin:0;color:inherit">This is your spending when you first connected. With the Coaching plan we update it every month, track your money month over month and show you what to change.</p><button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Keep it up to date':'Keep it up to date · $10/mo'}</button></section>`; }
+function updateCard(){ if(!hasSavings()) return ''; const last=S.dataAt||S.freezeAt, nx=nextUpdate();
+  return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">Your monthly update</h2>${S.hhSample?'<span class="chip">Sample</span>':''}</div>
+    <div class="vs"><div><small>Last updated</small><b style="font-size:20px">${last?fmtD(last):(S.hhSample?fmtD(todayIso()):'Not yet')}</b><span>store data and receipts</span></div><div><small>Next update</small><b style="font-size:20px">${nx.toLocaleDateString('en-US',{month:'short',day:'numeric'})}</b><span>we pull your latest store data</span></div></div>
+    <p class="small" style="margin:0">At the start of each month we bring in your latest purchases from your store accounts, so your spending, top products and purchase check stay current. Receipts you load in between count right away.</p></section>`; }
+/* Month over month: this month so far, last month, and your first picture */
+function monthPaid(){ const keep=[HHP,HHSTORE]; let M=null; try{ HHP='all'; HHSTORE=''; M=hhModel(); }catch(e){ M=null; } finally{ HHP=keep[0]; HHSTORE=keep[1]; }
+  if(!M||!hasData(M)) return null; const by={}; M.trips.forEach(t=>{ by[t.ym]=(by[t.ym]||0)+t.tot; }); Object.entries(M.gapBy||{}).forEach(([ym,v])=>{ by[ym]=(by[ym]||0)+v; }); return by; }
+function momCard(){ if(!hasSavings()) return ''; const by=monthPaid(); if(!by) return '';
+  const cur=ymOf(new Date()), last=prevYm(cur), keys=Object.keys(by).sort(), start=(S.since||keys[0]||cur).slice(0,7);
+  const before=keys.filter(k=>k<start&&k<cur), basis=before.length?before.slice(-3):keys.filter(k=>k<cur).slice(0,3);
+  const base=basis.length?basis.reduce((a,k)=>a+by[k],0)/basis.length:0;
+  const d=new Date(), frac=d.getDate()/new Date(d.getFullYear(),d.getMonth()+1,0).getDate(), pace=(by[cur]||0)/Math.max(frac,.1);
+  const lastV=by[last]||0, prev2=by[prevYm(last)]||0, chg=(a,b)=>b>0?Math.round((a-b)/b*100):null;
+  const c1=chg(lastV,prev2), c2=chg(lastV,base);
+  const tag=v=>v==null?'':`<span style="color:${v<=0?'var(--accent)':'var(--bad)'};font-weight:700">${v<=0?'↓':'↑'} ${Math.abs(v)}%</span>`;
+  const six=keys.filter(k=>k<=cur).slice(-6);
+  return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">Month over month</h2>${S.hhSample?'<span class="chip">Sample</span>':''}</div>
+    <div class="vs"><div><small>Last month (${monName(last,'short')})</small><b>${$0(lastV)}</b><span>${c1==null?'':tag(c1)+' vs. '+monName(prevYm(last),'short')}</span></div><div><small>This month so far</small><b>${$0(by[cur]||0)}</b><span>on pace for about ${$0(pace)}</span></div></div>
+    <div class="vs"><div><small>Your first picture</small><b>${base?$0(base)+'/mo':'—'}</b><span>${basis.length?`average of ${basis.map(k=>monName(k,'short')).join(', ')}`:'before you started'}</span></div><div><small>Last month vs. first picture</small><b>${c2==null?'—':(lastV-base<=0?'−':'+')+$0(Math.abs(lastV-base))}</b><span>${tag(c2)}</span></div></div>
+    <div class="bgrp">Last ${six.length} months</div>${hbars(six.map(k=>[monName(k,'short')+' '+k.slice(2,4),by[k]]))}</section>`; }
 
 /* ----- receipt (demo reading) ----- */
 const READ=['Reading the lines','Verifying prices against this week’s ad','Verifying your savings','Saving prices to your history','Updating your pantry'];
@@ -3229,16 +3258,16 @@ function hhTrips(src){
   trips.forEach(t=>{ t.event=src.tags[t.rid]!==undefined?src.tags[t.rid]:(t.ledgerEvent||''); });
   return trips;
 }
-function hhMonths(){ const cur=ymOf(new Date()); if(HHP==='3m') return [prevYm(cur,2),prevYm(cur,1),cur]; if(HHP==='12m') return Array.from({length:12},(_,i)=>prevYm(cur,11-i));
+function hhMonths(){ const cur=freezeAt()?freezeAt().slice(0,7):ymOf(new Date()); if(HHP==='3m') return [prevYm(cur,2),prevYm(cur,1),cur]; if(HHP==='12m') return Array.from({length:12},(_,i)=>prevYm(cur,11-i));
   if(HHP==='year'){ const y=cur.slice(0,4), out=[]; for(let m=1;m<=+cur.slice(5);m++) out.push(y+'-'+String(m).padStart(2,'0')); return out; } return null; }
 function hhModel(){
-  const src=hhSource(), all=hhTrips(src), ms=hhMonths(), allYm=[...new Set([...all.map(t=>t.ym),...Object.keys(src.card)])].sort();
+  const src=hhSource(), FZ=freezeAt(), all=hhTrips(src).filter(t=>!FZ||!t.date||t.date<=FZ), ms=hhMonths(), allYm=[...new Set([...all.map(t=>t.ym),...Object.keys(src.card)])].sort();
   const months=ms||(allYm.length?(()=>{ const out=[]; let k=allYm[0]; const cur=ymOf(new Date()); while(k<=cur&&out.length<60){ out.push(k); k=prevYm(k,-1); } return out; })():[ymOf(new Date())]);
   const inP=t=>months.includes(t.ym), trips=all.filter(t=>!t.dup&&inP(t)&&(!HHSTORE||t.store===HHSTORE)), dups=all.filter(t=>t.dup&&inP(t));
   const stores=[...new Set(all.filter(t=>!t.dup).map(t=>t.store))].sort((a,b)=>a.localeCompare(b));
   const color=s=>HH_COLORS[Math.max(0,stores.indexOf(s))%HH_COLORS.length];
   // card spending without receipts, by month (all stores only)
-  const gapBy={}; months.forEach(ym=>{ const c=src.card[ym]; if(c==null) return; const paid=all.filter(t=>!t.dup&&t.ym===ym).reduce((a,t)=>a+t.tot,0); gapBy[ym]=Math.max(0,c-paid); });
+  const gapBy={}; months.forEach(ym=>{ const c=src.card[ym]; if(c==null||(FZ&&ym>FZ.slice(0,7))) return; const paid=all.filter(t=>!t.dup&&t.ym===ym).reduce((a,t)=>a+t.tot,0); gapBy[ym]=Math.max(0,c-paid); });
   const gap=HHSTORE?0:Object.values(gapBy).reduce((a,b)=>a+b,0);
   const lines=trips.flatMap(t=>t.items.map(x=>({...x,t})));
   const shelf=lines.reduce((a,x)=>a+x.amt,0), food=lines.filter(x=>!NONFOOD(x.cat)), nonfood=shelf-food.reduce((a,x)=>a+x.amt,0);
@@ -3385,7 +3414,7 @@ document.addEventListener('change',e=>{ const el=e.target;
 document.addEventListener('submit',e=>{
   if(e.target.id==='hhMap'){ e.preventDefault(); e.stopPropagation(); const f=new FormData(e.target), map={}; ['date','rid','item','qty','amt','cat','sub','tot','store','loc'].forEach(k=>map[k]=f.get(k));
     if(map.date===''){ toast('Pick the date column'); return; } if(map.item===''&&map.tot===''&&map.amt===''){ toast('Pick an item or total column'); return; }
-    const res=doImport(map,(f.get('storeName')||'').toString().trim()); HH_IMPORT=null; S.hhSample=false; clearSample(); closeSheet(); AVIEW='household'; render();
+    const res=doImport(map,(f.get('storeName')||'').toString().trim()); HH_IMPORT=null; S.hhSample=false; clearSample(); S.dataAt=todayIso(); closeSheet(); AVIEW='household'; render();
     { let n=0; try{ const keep=[HHP,HHSTORE]; HHP='all'; HHSTORE=''; const R=purchaseCheck(hhModel()); HHP=keep[0]; HHSTORE=keep[1]; n=R.flagged.length; }catch(err){}
     toast(`${res.added} rows imported${res.dupes?`, ${res.dupes} already here`:''}${res.skipped?`, ${res.skipped} skipped`:''}${n?`. ${n} product${n===1?'':'s'} flagged: see Food & health`:''}`); } return; }
   if(e.target.id==='hhTag'){ e.preventDefault(); e.stopPropagation(); const v=$('hhTagTrip').value, ev=$('hhTagEv').value.trim(); if(!v||!ev) return; if(S.hhSample){ toast('Sample data can’t be tagged'); return; }
