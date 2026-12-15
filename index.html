@@ -2493,6 +2493,23 @@ function overviewView(x){ const M=anModel(), ok=hasData(M), F=ok?foodMix(M):null
   return `${sample}${tiles}${empty}${takeawaysCard(M)}
   ${hasSavings()||Object.keys(S.verified).length?reviewCard():''}`; }
 
+/* Top products and brands: brand from the export's brand column, else from the item name */
+const NOBR='Fresh, no brand';
+const BRANDS=['Goya','Stop & Shop',"Nature's Promise",'Good & Gather','Favorite Day','Market Pantry','Kirkland','Wellsley Farms','Great Value','Simply Nature','Happy Farms','Friendly Farms','Chobani','Oikos','Dannon','Barilla','Prince',"Rao's",'Bertolli','Coca-Cola','Pepsi','Polar',"Lay's",'Doritos','Tostitos','Oreo','Chips Ahoy','Nabisco',"Kellogg's",'General Mills','Kraft','Heinz',"Hellmann's",'Perdue','Tyson','Oscar Mayer','Hormel',"Boar's Head",'Birds Eye','Green Giant','Del Monte',"Campbell's",'Progresso','Bumble Bee','StarKist',"Dave's Killer Bread",'Pepperidge Farm',"Thomas'",'Café Bustelo','Starbucks',"Dunkin'",'International Delight','Coffee mate','Tropicana',"Florida's Natural",'Land O Lakes','Kerrygold','Cabot','Sargento','Tillamook','Philadelphia','DiGiorno',"Stouffer's",'Breyers','Häagen-Dazs','Jif','Skippy','Teddie','Bounty','Charmin','Tide','Dawn','Colgate','Crest','Purina'];
+const brandNorm=s=>String(s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[’]/g,"'");
+function brandOf(x){ if(x.brand) return x.brand; const n=brandNorm(x.item), b=BRANDS.find(b=>n.includes(brandNorm(b))); if(b) return b; return /^(Produce|Meat and seafood|Meat|Seafood)$/.test(x.cat)?NOBR:null; }
+function topCard(M){ const L=M.lines.filter(x=>!/\(from receipt\)$/.test(x.item)&&x.amt>0);
+  if(!L.length) return `<section class="card"><h2>Top products and brands</h2><p class="small" style="margin:0">Products and brands come from itemized store exports and receipts.</p></section>`;
+  const tot=L.reduce((a,x)=>a+x.amt,0), add=(o,x)=>{ o.v+=x.amt; o.t.add(x.t.rid); o.p.add(x.item); o.st[x.t.store]=(o.st[x.t.store]||0)+x.amt; }, mk=()=>({v:0,t:new Set(),p:new Set(),st:{}});
+  const pr={}, br={}; let fresh=0, unk=0;
+  L.forEach(x=>{ add(pr[x.item]=pr[x.item]||mk(),x); const b=brandOf(x); if(b===NOBR) fresh+=x.amt; else if(!b) unk+=x.amt; else add(br[b]=br[b]||mk(),x); });
+  const rows=(o,sub)=>Object.entries(o).sort((a,b)=>b[1].v-a[1].v).slice(0,8).map(([k,o])=>({l:k,s:sub(o),v:o.v,parts:Object.entries(o.st).map(([s,v])=>({n:s,v,c:M.color(s)}))}));
+  const pRows=rows(pr,o=>o.t.size+' trip'+(o.t.size===1?'':'s')), bRows=rows(br,o=>o.p.size+' product'+(o.p.size===1?'':'s')), f=r=>$0(r.v)+' · '+pct0(r.v/tot);
+  return `<section class="card"><h2>Top products and brands</h2><p class="small" style="margin:0">Shelf price on itemized trips, split by store.</p>
+    <div class="bgrp" style="margin-top:0">Top products</div>${hhBars(pRows,f)}
+    <div class="bgrp">Top brands</div>${bRows.length?hhBars(bRows,f):'<p class="small" style="margin:0">No brand names found in your item names yet.</p>'}
+    ${fresh||unk?`<p class="small" style="margin:0">${fresh?`Fresh food with no brand: ${$0(fresh)}. `:''}${unk?`Brand not on the receipt: ${$0(unk)}.`:''}</p>`:''}</section>`; }
+
 function moneyView(x){ const M=hhModel();
   const ok=hasData(M);
   const ctl=`<div class="hhctl"><select id="hhPeriod" aria-label="Period">${[['year','This year'],['3m','Last 3 months'],['12m','Last 12 months'],['all','All data']].map(([k,l])=>`<option value="${k}"${HHP===k?' selected':''}>${l}</option>`).join('')}</select>
@@ -2516,6 +2533,7 @@ function moneyView(x){ const M=hhModel();
     <div class="bgrp">By category</div>${catRows.length?hhBars(catRows.slice(0,8),r=>$0(r.v)+' · '+pct0(r.v/M.shelf)):'<p class="small" style="margin:0">Categories come from itemized exports and receipts.</p>'}
     ${catRows.length>8?`<p class="small" style="margin:0">${catRows.length-8} smaller categories are in the full detail below.</p>`:''}</section>
   <section class="card"><h2>Paid by month</h2>${hhMonthly(M)}</section>
+  ${topCard(M)}
   ${sav}
   ${hasSavings()||Object.keys(S.verified).length?'':reviewCard()}
   <details class="more"><summary>Full spending detail: trips, events, items, stores</summary><div class="in">${detail}</div></details>
@@ -2557,15 +2575,17 @@ function waitCard(){ return `<section class="card"><div style="display:flex;just
 
 /* Free app home: your food spending */
 function freeHome(x){ const M=hm3(), ok=M&&hasData(M);
-  const head=`<div style="display:flex;flex-direction:column;gap:6px">${planChip()}<h1>Your food spending</h1>${ok?`<p class="small" style="margin:0">Last 3 months · ${new Set(M.trips.map(t=>t.store)).size} store${new Set(M.trips.map(t=>t.store)).size===1?'':'s'}${S.hhSample?' · sample data':''}</p>`:''}</div>`;
-  if(!ok) return `${head}<section class="card"><h2>Connect your stores</h2><p class="small" style="margin:0">Import a store export, load a receipt or add your card total. You’ll see where your food money goes, by store and category, and how it compares with USDA food plans for a household like yours. It stays on this device.</p>
+  const head=`<div style="display:flex;flex-direction:column;gap:6px"><p style="margin:0 0 8px;line-height:1.45"><b>Connecting Economics to Food Decisions.</b> <span style="color:var(--muted)">Run your groceries using economic principles. Plan meals, shop the best prices, and keep what you save.</span></p><h1>Your food spending</h1>${ok?`<p class="small" style="margin:0">Last 3 months · ${new Set(M.trips.map(t=>t.store)).size} store${new Set(M.trips.map(t=>t.store)).size===1?'':'s'}${S.hhSample?' · sample data':''}</p>`:''}</div>`;
+  if(!ok) return `${head}<section class="card"><h2>Connect your stores</h2><p class="small" style="margin:0">Import a store export, load a receipt or add your card total. You’ll see where your food money goes, by store and category, and how it compares with what a typical family your size spends. It stays on this device.</p>
     <div class="row2"><button class="btn pri" data-hh="import">Import a store export</button><button class="btn sec" data-rec="open">Load a receipt</button></div><button class="btn sec" data-hh="sample">See it with sample data</button></section>${lockCard('week')}${waitCard()}`;
   const wks=Math.max(1,M.months.length*4.345), st={}; M.trips.forEach(t=>{ st[t.store]=(st[t.store]||0)+t.tot; });
   const cats={}; M.lines.forEach(l=>{ if(/\(from receipt\)$/.test(l.item)) return; cats[l.cat]=(cats[l.cat]||0)+l.amt; });
   const topCats=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,4);
-  let bl=''; try{ bl=benchLevel(M).label; }catch(e){}
+  let bl='', bdg=null; try{ const t=hhCost('moderate')*12/52; if(t>0) bl='A typical family your size spends about '+$0(t)+'/wk';
+    const w=M.paid/wks, lo=hhCost('low')*12/52, hi=hhCost('liberal')*12/52;
+    if(t>0) bdg=w<=lo?['Spending smart','good']:w<=t?['Below typical','good']:w<=hi?['Above typical','warm']:['Well above typical','bad']; }catch(e){}
   return `${head}
-  <section class="card"><small class="bk">Average per week</small><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-family:var(--f-display);font-size:36px">${$0(M.paid/wks)}</b>${bl?`<span class="small" style="font-weight:700;color:var(--warm)">Food vs. USDA plans: ${esc(bl)}</span>`:''}</div>
+  <section class="card"><small class="bk">Average per week</small><div style="display:flex;align-items:baseline;gap:10px;flex-wrap:wrap"><b style="font-family:var(--f-display);font-size:36px">${$0(M.paid/wks)}</b>${bdg?`<span class="chip ${bdg[1]}">${bdg[0]}</span>`:''}${bl?`<span class="small" style="font-weight:700;color:var(--warm)">${esc(bl)}</span>`:''}</div>
     ${hbars(Object.entries(st).sort((a,b)=>b[1]-a[1]).map(([k,v])=>[k,v/wks]))}<p class="small" style="margin:0">Per week, by store</p></section>
   ${topCats.length?`<section class="card"><h2>Where it goes</h2><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${topCats.map(([c,v])=>`<div style="background:var(--bg);border-radius:12px;padding:10px 12px"><small class="small" style="display:block">${esc(c)}</small><b style="font-family:var(--f-display);font-size:20px">${$0(v/wks)}</b><span class="small"> /wk</span></div>`).join('')}</div>
     <button class="btn sec" data-tabgo="analytics">See all your spending</button></section>`:''}
@@ -3117,14 +3137,17 @@ function hhSample(){
   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
   const FOOD=[['Bananas',1.89],['Strawberries 1 lb',3.99],['Baby spinach',3.49],['Yellow onions 3 lb',3.29],['Chicken breast',9.48],['Ground beef 1 lb',5.99],['Salmon fillets',11.99],['Large eggs 12 ct',3.79],['Whole milk gal',3.89],['Greek yogurt',1.29],['Cheddar block',4.29],['Whole wheat bread',3.49],['Brown rice 2 lb',2.99],['Rotini pasta',1.79],['Black beans can',1.09],['Pasta sauce',2.99],['Ground coffee',8.99],['Coffee creamer',4.49],['Goya sazón',2.49],['Sofrito',2.99],['Green plantains',0.69],['Pink beans can',1.29],['Chicken thighs',6.49],['Yuca 2 lb',3.49],['Adobo',3.29],['Cola 12 pk',7.99],['Chocolate chip cookies',3.99],['Bacon 12 oz',6.49],['White bread',2.79],['Butter 1 lb',4.99],['Orange juice',4.29],['Tortilla chips',3.99],['Seltzer 12 pk',4.99],['Frozen pizza',6.49],['Apples 3 lb',4.99],['Avocados',1.25],['Broccoli crowns',2.49]];
   const HOME=[['Paper towels 6 pk',11.99],['Dish soap',3.49],['Laundry detergent',12.99],['Toothpaste',3.99],['Shampoo',6.99],['Trash bags',9.99],['Birthday card',4.99],['Socks 6 pk',12.00],['Dog food 15 lb',24.99]];
+  const NB={'Cola 12 pk':'Coca-Cola','Chocolate chip cookies':'Chips Ahoy','Ground coffee':'Café Bustelo','Coffee creamer':'Coffee mate','Goya sazón':'Goya','Sofrito':'Goya','Adobo':'Goya','Pink beans can':'Goya','Greek yogurt':'Chobani','Tortilla chips':'Tostitos','Frozen pizza':'DiGiorno','Orange juice':'Tropicana','Bacon 12 oz':'Oscar Mayer','Seltzer 12 pk':'Polar','Pasta sauce':"Rao's",'Rotini pasta':'Barilla','Whole wheat bread':"Dave's Killer Bread",'Paper towels 6 pk':'Bounty','Laundry detergent':'Tide','Dish soap':'Dawn','Toothpaste':'Colgate','Dog food 15 lb':'Purina'};
+  const SBR={'Stop & Shop':'Stop & Shop','ALDI':'ALDI store brands','Target':'Good & Gather',"BJ's":'Wellsley Farms'}, FRESH=/^(Bananas|Strawberries|Baby spinach|Yellow onions|Chicken breast|Ground beef|Salmon|Green plantains|Chicken thighs|Yuca|Apples|Avocados|Broccoli)/;
+  const sbrand=(item,store)=>FRESH.test(item)?NOBR:store==='ALDI'&&item!=='Goya sazón'?SBR.ALDI:(NB[item]||SBR[store]);
   const STORES_S=[['Stop & Shop','Greenville',7,.04,1.8],['ALDI','Johnston',10,0,1.1],['Target','Smithfield',14,.3,1],["BJ's",'Johnston',30,.2,1.6]];
   const L=[]; let n=0;
   STORES_S.forEach(([store,loc,every,homeShare,size])=>{
     for(let d=new Date(start.getTime()+r()*every*864e5); d<=today; d=new Date(d.getTime()+(every-2+r()*4)*864e5)){
       const rid='S'+(++n), date=iso(d), k=Math.round((6+r()*10)*size), items=[];
-      for(let i=0;i<k;i++){ const home=r()<homeShare, pool=home?HOME:FOOD, [item,p]=pool[Math.floor(r()*pool.length)], qty=r()<.2?2:1; items.push({item,qty,amt:+(p*qty*(store==='ALDI'?.82:store==="BJ's"?1.6:1)).toFixed(2)}); }
+      for(let i=0;i<k;i++){ const home=r()<homeShare, pool=home?HOME:FOOD, [item,p]=pool[Math.floor(r()*pool.length)], qty=r()<.2?2:1; items.push({item,qty,brand:sbrand(item,store),amt:+(p*qty*(store==='ALDI'?.82:store==="BJ's"?1.6:1)).toFixed(2)}); }
       const shelf=items.reduce((a,x)=>a+x.amt,0), sub=+(shelf*(store==='Stop & Shop'?.9:store==='Target'?.95:1)).toFixed(2), tot=+(sub+items.filter(x=>NONFOOD(catOf(x.item))).reduce((a,x)=>a+x.amt,0)*.07).toFixed(2);
-      items.forEach(x=>L.push({rid,date,store,loc,item:x.item,qty:x.qty,amt:x.amt,cat:catOf(x.item),sub,tot,src:'import'}));
+      items.forEach(x=>L.push({rid,date,store,loc,item:x.item,qty:x.qty,amt:x.amt,brand:x.brand,cat:catOf(x.item),sub,tot,src:'import'}));
     } });
   // one duplicate record of a Stop & Shop trip, as store exports sometimes have
   const first=L.find(x=>x.store==='Stop & Shop'); if(first) L.filter(x=>x.rid===first.rid).forEach(x=>L.push({...x,rid:'S-dup'}));
@@ -3147,7 +3170,7 @@ function hhSource(){
 }
 function hhTrips(src){
   const by=new Map();
-  src.lines.forEach(x=>{ let t=by.get(x.rid); if(!t){ t={rid:x.rid,date:x.date,ym:x.date.slice(0,7),store:x.store,loc:x.loc||'',src:x.src||'import',tot:+x.tot||0,sub:x.sub!=null&&x.sub!==''?+x.sub:null,items:[]}; by.set(x.rid,t); } if(x.item) t.items.push({item:x.item,qty:+x.qty||1,amt:+x.amt||0,cat:x.cat||catOf(x.item)}); });
+  src.lines.forEach(x=>{ let t=by.get(x.rid); if(!t){ t={rid:x.rid,date:x.date,ym:x.date.slice(0,7),store:x.store,loc:x.loc||'',src:x.src||'import',tot:+x.tot||0,sub:x.sub!=null&&x.sub!==''?+x.sub:null,items:[]}; by.set(x.rid,t); } if(x.item) t.items.push({item:x.item,qty:+x.qty||1,amt:+x.amt||0,cat:x.cat||catOf(x.item),brand:x.brand||''}); });
   const trips=[...by.values()];
   trips.forEach(t=>{ if(!t.tot) t.tot=+t.items.reduce((a,x)=>a+x.amt,0).toFixed(2); });
   // purchases from receipts and Add a purchase: itemized by category only
@@ -3268,7 +3291,7 @@ function parseCSV(text){ const rows=[]; let row=[], f='', q=false; const d=(text
   for(let i=0;i<text.length;i++){ const c=text[i]; if(q){ if(c==='"'){ if(text[i+1]==='"'){ f+='"'; i++; } else q=false; } else f+=c; }
     else if(c==='"') q=true; else if(c===d){ row.push(f); f=''; } else if(c==='\n'||c==='\r'){ if(c==='\r'&&text[i+1]==='\n') i++; row.push(f); f=''; if(row.some(x=>x.trim()!=='')) rows.push(row); row=[]; } else f+=c; }
   row.push(f); if(row.some(x=>x.trim()!=='')) rows.push(row); return rows; }
-const HH_COLS={date:/^(order |transaction |purchase |trip )?date$|^date/,store:/^(store|retailer|merchant)( name)?$/,loc:/location|address|store #|branch/,rid:/order( number| no| id|#)?$|receipt|transaction id|order id/,item:/^(item|description|product|item name|item description|name)$/,qty:/^(qty|quantity|count|units)$/,amt:/^(price|amount|line total|item total|line_total|item price|total price|extended price)$/,cat:/^(category|department|dept)$/,sub:/subtotal/,tot:/^(order total|total paid|order_total|grand total|paid|total)$/};
+const HH_COLS={date:/^(order |transaction |purchase |trip )?date$|^date/,store:/^(store|retailer|merchant)( name)?$/,loc:/location|address|store #|branch/,rid:/order( number| no| id|#)?$|receipt|transaction id|order id/,item:/^(item|description|product|item name|item description|name)$/,qty:/^(qty|quantity|count|units)$/,amt:/^(price|amount|line total|item total|line_total|item price|total price|extended price)$/,cat:/^(category|department|dept)$/,brand:/^(brand|brand name|manufacturer)$/,sub:/subtotal/,tot:/^(order total|total paid|order_total|grand total|paid|total)$/};
 function guessCols(h){ const m={}; const H=h.map(x=>x.trim().toLowerCase()); Object.entries(HH_COLS).forEach(([k,re])=>{ const i=H.findIndex((x,j)=>re.test(x)&&!Object.values(m).includes(j)); if(i>=0) m[k]=i; }); return m; }
 const toNum=v=>{ const n=parseFloat(String(v||'').replace(/[$,\s]/g,'').replace(/^\((.*)\)$/,'-$1')); return isFinite(n)?n:null; };
 const toIso=v=>{ const s=String(v||'').trim(); let m=s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/); if(m) return `${m[1]}-${m[2].padStart(2,'0')}-${m[3].padStart(2,'0')}`; m=s.match(/^(\d{1,2})\/(\d{1,2})\/(\d{2,4})/); if(m) return `${m[3].length===2?'20'+m[3]:m[3]}-${m[1].padStart(2,'0')}-${m[2].padStart(2,'0')}`; const d=new Date(s); return isNaN(d)?null:d.toISOString().slice(0,10); };
@@ -3277,7 +3300,7 @@ function importSheet(){ const I=HH_IMPORT;
     <p class="small" style="margin:0">Download your purchase history as a CSV from the store's website, signed in to your own account, then pick the file here. It's read on this device and stays here.</p>
     <label class="btn pri" style="cursor:pointer">Choose a CSV file<input type="file" accept=".csv,.tsv,.txt,text/csv" data-hhfile="1" hidden></label>
     <p class="small" style="margin:0">Works with one row per item (date, order number, item, price) or one row per trip (date, total).</p><button class="btn sec" id="closeSheet">Cancel</button>`;
-  const fields=[['date','Date'],['rid','Order or receipt number'],['item','Item'],['qty','Quantity'],['amt','Item price'],['cat','Category'],['sub','Order subtotal'],['tot','Order total'],['store','Store'],['loc','Store location']];
+  const fields=[['date','Date'],['rid','Order or receipt number'],['item','Item'],['qty','Quantity'],['amt','Item price'],['cat','Category'],['brand','Brand'],['sub','Order subtotal'],['tot','Order total'],['store','Store'],['loc','Store location']];
   return `<h2 id="sheetTitle">Check the columns</h2><p class="small" style="margin:0">${esc(I.name)} · ${I.rows.length-1} rows. We matched what we could; fix any that are wrong.</p>
   <form id="hhMap" style="display:flex;flex-direction:column;gap:8px">${fields.map(([k,l])=>`<label class="ctl" style="margin:0"><span class="lbl">${l}</span><select name="${k}" style="max-width:55%"><option value="">—</option>${I.rows[0].map((h,i)=>`<option value="${i}"${I.map[k]===i?' selected':''}>${esc(h)}</option>`).join('')}</select></label>`).join('')}
   <label class="ctl" style="margin:0"><span class="lbl">Store name<small>If the file has no store column</small></span><input name="storeName" list="buyStores2" value="${esc(I.store||'')}" placeholder="Stop & Shop" style="max-width:55%;font:inherit;padding:8px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)"></label>
@@ -3288,7 +3311,7 @@ function doImport(map,storeName){ const I=HH_IMPORT, rows=I.rows.slice(1), g=(r,
     const item=String(g(r,'item')||'').trim(), amt=toNum(g(r,'amt')), tot=toNum(g(r,'tot')), sub=toNum(g(r,'sub'));
     const ridRaw=String(g(r,'rid')||'').trim(), rid=batch+':'+(ridRaw||(item?store+'|'+date:'row'+n));
     if(!item&&tot==null&&amt==null){ skipped++; return; }
-    out.push({rid,date,store,loc:String(g(r,'loc')||'').trim(),item:item||'',qty:toNum(g(r,'qty'))||1,amt:item?(amt??0):0,cat:item?catOf(item,g(r,'cat')):'',sub:sub,tot:tot??(item?null:amt),src:'import'}); added++; });
+    out.push({rid,date,store,loc:String(g(r,'loc')||'').trim(),item:item||'',qty:toNum(g(r,'qty'))||1,amt:item?(amt??0):0,cat:item?catOf(item,g(r,'cat')):'',brand:String(g(r,'brand')||'').trim(),sub:sub,tot:tot??(item?null:amt),src:'import'}); added++; });
   // drop lines already imported (same store, date, item and amount)
   const key=x=>[x.store,x.date,x.item,x.amt,x.tot].join('|'), have=new Set(S.hhLines.map(key)); const fresh=out.filter(x=>!have.has(key(x)));
   S.hhLines.push(...fresh); if(!S.sources[out[0]?.store]&&out[0]) S.sources[out[0].store]='account';
