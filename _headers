@@ -1,0 +1,13 @@
+# Never let browsers or the Android app hold on to an old copy of the app files.
+/
+  Cache-Control: no-cache
+/index.html
+  Cache-Control: no-cache
+/sw.js
+  Cache-Control: no-cache
+/prices.js
+  Cache-Control: no-cache
+/account.js
+  Cache-Control: no-cache
+/config.js
+  Cache-Control: no-cache

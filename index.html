@@ -3528,7 +3528,21 @@ document.addEventListener('submit',e=>{ if(e.target.id==='mineForm'){ e.preventD
   const f=e.target.closest('[data-add]'); if(!f) return; e.preventDefault(); const key=f.dataset.add, w=f.querySelector('input').value.trim(); if(!w) return;
   if(!S[key].some(x=>x.toLowerCase()===w.toLowerCase())) S[key].push(w); if(S.mode!=='custom') applyMode(); else buildPlan(); render(); toast(key==='avoid'?`Dinners with ${w} removed`:`More dinners with ${w}`); });
 if(S.mode!=='custom') applyMode(); else buildPlan(); render();
-if('serviceWorker' in navigator && location.protocol!=='file:') window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+/* Always show the latest version: the app checks for a new one when it comes back on screen (and every 30 minutes),
+   and reloads into it. APP_VERSION must match VERSION in sw.js: tools/bump-version.sh sets both. */
+const APP_VERSION='tn-2026-12-auto-update';
+if('serviceWorker' in navigator && location.protocol!=='file:'){
+  const hadController=!!navigator.serviceWorker.controller; let reloading=false;
+  window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{ window._swReg=r; }).catch(()=>{}));
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{ if(!hadController||reloading) return; reloading=true; location.reload(); });
+}
+async function checkVersion(){ if(location.protocol==='file:') return;
+  try{ const r=await fetch('/sw.js?v='+Date.now(),{cache:'no-store'}); if(!r.ok) return; const v=((await r.text()).match(/VERSION = '([^']+)'/)||[])[1];
+    if(!v||v===APP_VERSION) return; let done=null; try{ done=sessionStorage.getItem('tn_reloaded_for'); }catch(e){} if(done===v) return;
+    try{ sessionStorage.setItem('tn_reloaded_for',v); }catch(e){} try{ if(window._swReg) await window._swReg.update(); }catch(e){} location.reload(); }catch(e){} }
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible') checkVersion(); });
+window.addEventListener('load',()=>setTimeout(checkVersion,3000));
+setInterval(checkVersion,30*60*1000);
 </script>
 <script src="config.js"></script>
 <script src="account.js"></script>
