@@ -2790,7 +2790,7 @@ const PLANS={
 const TIER_FEE={free:0,savings:10,coaching:10};
 const YEAR_PRICE=100, WEEK_TARGET=10;
 const TIER_LAB={free:'Free app',savings:'Savings plan',coaching:'Health coaching (preview)'};
-const GUARANTEE=`Our target is to save you at least $${WEEK_TARGET} a week, plus whatever you save from the store ads. It’s a target we track with you, not a promise. Every monthly review shows your savings after the fee. You pay up front, monthly or yearly. If the Savings plan isn’t paying for itself after 3 months, cancel anytime with no penalty.`;
+const GUARANTEE=`Our target is to save you at least $${WEEK_TARGET} a week, plus whatever you save from the store ads. It’s a target we track with you, not a promise. Every monthly review shows your savings after the fee. You pay up front, monthly or yearly, and payments aren’t refunded. You can cancel anytime: your plan runs to the end of the month or year you paid for, then stops.`;
 const WAIT_MAIL='mailto:hello@tablenomics.app?subject='+encodeURIComponent('Health coaching waitlist')+'&body='+encodeURIComponent('Hi! Please let me know when Health coaching opens.\n\nMy name:\nHealth needs in our household (optional):\n');
 const IS_ANDROID_APP=(()=>{ try{ if(document.referrer.startsWith('android-app://')||/[?&]android=1\b/.test(location.search)) sessionStorage.setItem('tn_android','1'); return sessionStorage.getItem('tn_android')==='1'; }catch(e){ return document.referrer.startsWith('android-app://'); } })();
 /* Where each store's data comes from */
@@ -2913,7 +2913,7 @@ function reviewCard(){ const cur=ymOf(new Date()), ym=REVM||cur, m=monthNet(ym),
     ${isCoached()?`<p class="small" style="margin:0">Receipts checked: <b>${done.length} of ${ck.length}</b>${done.length?`, ${onTime} within 48 hours`:''}.</p>`:''}
     <div class="vs"><div><small>Running total</small><b>${rt.tot<0?'−'+$0(-rt.tot):$0(rt.tot)}</b><span>kept since ${monName(rt.start,'short')} ${rt.start.slice(0,4)}, after fees</span></div><div><small>Savings before fees</small><b>${$0(rt.kept)}</b><span>${$0(rt.fees)} in fees</span></div></div>
     ${recs.length?`<div class="bgrp">Recommendations</div><ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${recs.map(r=>`<li>${r}</li>`).join('')}</ul>`:''}
-    ${paidTier()?`<p class="small" style="margin:0">If the service isn’t paying for itself after 3 months, cancel anytime with no penalty.</p>`:`<p class="small" style="margin:0">With the Savings plan, this review shows what you kept after the fee.</p>`}</section>`; }
+    ${paidTier()?`<p class="small" style="margin:0">Cancel anytime. Your plan runs to the end of the period you paid for. Payments aren’t refunded.</p>`:`<p class="small" style="margin:0">With the Savings plan, this review shows what you kept after the fee.</p>`}</section>`; }
 
 /* Your plan (Profile) */
 function planPick(){ const ac=ACCT(), locked=ac.state==='in'&&ac.tierFromServer;
