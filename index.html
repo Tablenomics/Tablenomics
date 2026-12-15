@@ -1661,7 +1661,7 @@ function usdaCard(B){ const U=B.usda, col=U.plans[BM_PLAN];
   const groups=[['Kids','child'],['Women','female'],['Men','male']];
   const rows=groups.map(([lab,g])=>`<div class="bgrp">${lab}</div>`+U.ages[g].map((a,i)=>`<div class="brow"><span>${a}</span><b>${$0(col[g][i])}/mo</b></div>`).join('')).join('');
   const fam=U.family[BM_PLAN];
-  return card(ICON.bag,'Groceries by age: USDA food plans',`Family of 4: ${fam?$0(fam):'—'}/mo on the ${PLAN_NAMES[BM_PLAN].toLowerCase()} plan`,[])
+  return card(ICON.bag,'Groceries by age: what a typical family spends',`Family of 4: ${fam?$0(fam):'—'}/mo on the ${PLAN_NAMES[BM_PLAN].toLowerCase()} plan`,[])
     .replace('<ul></ul>',`<div class="in" style="margin-top:10px">
       <p class="small" style="margin:0">What a healthy diet costs per person per month, cooking all meals at home. Add up the people in your home and compare with your groceries.</p>
       <div class="seg" role="group" aria-label="Plan" style="grid-template-columns:repeat(4,minmax(0,1fr))">${Object.keys(PLAN_NAMES).map(k=>`<button data-bplan="${k}" aria-pressed="${k===BM_PLAN}">${PLAN_NAMES[k]}</button>`).join('')}</div>
@@ -2485,7 +2485,7 @@ function overviewView(x){ const M=anModel(), ok=hasData(M), F=ok?foodMix(M):null
   const tiles=`<div class="hhtiles">
     <div><small>Spent, last 3 months</small><b>${ok?$0(M.paid):'—'}</b><span>${ok?`${M.trips.length} trips`:'Add spending in Money'}</span></div>
     ${hasSavings()?`<div><small>Savings since inception</small><b style="color:var(--accent)">${money(ver)}</b><span>confirmed by receipts</span>${savGoalBar(ver)}</div>`:`<div><small>Money tracker</small><b style="font-size:20px">Coaching plan</b><span>savings goal, $10 a week tracker and month over month</span></div>`}
-    <div><small>Food vs. USDA plans</small><b style="font-size:20px">${ok?benchLevel(M).label:'—'}</b><span>for a household like yours</span></div>
+    <div><small>Vs. a typical family</small><b style="font-size:20px">${ok?typicalBadge(M)[0]:'—'}</b><span>${ok?'about '+$0(hhCost('moderate')*12/52)+'/wk for your size':'for a household like yours'}</span></div>
     <div><small>Fruits and vegetables</small><b>${ok&&F.tot?pct0(F.g['Fruits and vegetables']/F.tot):'—'}</b><span>of food spending</span></div></div>`;
   const empty=ok?'':`<section class="card"><h2>Start with your spending</h2><p class="small" style="margin:0">Import a store export, load a receipt or add your card total, and this page turns it into plain takeaways about money and food.</p>
     <div class="row2"><button class="btn pri" data-aview="money">Add spending</button><button class="btn sec" data-hh="sample">See sample data</button></div></section>`;
@@ -2560,7 +2560,7 @@ function healthView(x){ if(!hasSavings()) return healthLocked(); const M=anModel
     ${hhBars(FOOD_GROUPS.map(([n])=>({l:n,v:F.g[n],c:n==='Fruits and vegetables'?'var(--accent)':n.startsWith('Snacks')?'#d9822b':'#8fa79a'})).filter(r=>r.v>0),r=>pct0(r.v/F.tot)+' · '+$0(r.v/nMonths(M))+'/mo')}
     ${F.proc>0?`<p class="small" style="margin:0">Processed meats (bacon, sausage, deli): <b>${$0(F.proc)}</b> in 3 months.</p>`:''}</section>`
     :`<section class="card"><h2>What your food money buys</h2><p class="small" style="margin:0">Once you add itemized store exports or receipts in Money, you’ll see how much goes to fruits and vegetables, protein, grains and snacks.</p>${S.hhSample?'':'<button class="btn sec" data-hh="sample">See sample data</button>'}</section>`;
-  const bench=ok?`<section class="card bench"><h2>Food cost vs. USDA plans</h2>${(()=>{ const keep=[HHP,HHSTORE]; HHP='3m'; HHSTORE=''; try{ return hhBench(M); }finally{ HHP=keep[0]; HHSTORE=keep[1]; } })()}</section>`:'';
+  const bench=ok?`<section class="card bench"><h2>Food cost vs. a typical family</h2>${(()=>{ const keep=[HHP,HHSTORE]; HHP='3m'; HHSTORE=''; try{ return hhBench(M); }finally{ HHP=keep[0]; HHSTORE=keep[1]; } })()}</section>`:'';
   return `${hasSavings()?purchaseCheckCard(M):lockCard('pc')}${mix}${bench}${healthCard()}${valueCard(x)}
   <details class="more"><summary>Sale days, tips and why this plan</summary><div class="in">${vInsights(x)}</div></details>`; }
 
@@ -2579,7 +2579,7 @@ const LOCK_COPY={
  pc:['Purchase check','We check every product you buy against your family’s allergies, foods to avoid, and diabetes, cholesterol, blood pressure and kidney needs, and suggest swaps.'],
  pantry:['Manage your pantry and waste','Keep a list of what you have at home, see what to use first before it spoils, and track food you throw out. Less waste counts toward your $10 a week savings.'],
  meals:['Meals from what you buy','Dinners built from what your household already buys, sized for each person’s health needs, with the shopping list done.']};
-function healthLocked(){ const items=[['Purchase check','Every product you buy checked against allergies, foods to avoid, and diabetes, cholesterol, blood pressure and kidney needs, with swaps'],['What your food money buys','How much goes to fruits and vegetables, protein, grains and snacks'],['Food cost vs. USDA plans','Your food spending next to USDA food plans for a household like yours, in detail'],['Your health focus','Fiber, protein and the good stuff in your dinners'],['Sale days and tips','When your stores put your usual items on sale']];
+function healthLocked(){ const items=[['Purchase check','Every product you buy checked against allergies, foods to avoid, and diabetes, cholesterol, blood pressure and kidney needs, with swaps'],['What your food money buys','How much goes to fruits and vegetables, protein, grains and snacks'],['Food cost vs. a typical family','Your food spending next to what a typical family your size spends, in detail'],['Your health focus','Fiber, protein and the good stuff in your dinners'],['Sale days and tips','When your stores put your usual items on sale']];
   return `<section class="card invite"><span class="chip good" style="align-self:flex-start">Coaching plan</span><h2 style="margin:0">Food & Health</h2><p class="small" style="margin:0;color:inherit">See how what you buy fits your family’s health, and what to change.</p>
     <ul style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${items.map(([h,t])=>`<li><b>${h}:</b> <span class="small" style="color:inherit">${t}</span></li>`).join('')}</ul>
     <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Coaching plan':'Start the Coaching plan · $10/mo'}</button></section>`; }
@@ -2591,6 +2591,8 @@ function waitCard(){ return `<section class="card"><div style="display:flex;just
   <a class="btn sec" href="${WAIT_MAIL}" style="text-decoration:none">Join the waitlist</a></section>`; }
 
 /* Free app home: your food spending */
+function typicalBadge(M){ try{ const wks=Math.max(1,M.months.length*4.345), w=M.paid/wks, lo=hhCost('low')*12/52, t=hhCost('moderate')*12/52, hi=hhCost('liberal')*12/52;
+  return w<=lo?['Spending smart','good']:w<=t?['Below typical','good']:w<=hi?['Above typical','warm']:['Well above typical','bad']; }catch(e){ return ['—','']; } }
 function freeHome(x){ const M=hm3(), ok=M&&hasData(M);
   const head=`<div style="display:flex;flex-direction:column;gap:6px"><p style="margin:0 0 8px;line-height:1.45"><b>Connecting Economics to Food Decisions.</b> <span style="color:var(--muted)">Run your groceries using economic principles. Plan meals, shop the best prices, and keep what you save.</span></p><h1>Your food spending</h1>${ok?`<p class="small" style="margin:0">Last 3 months · ${new Set(M.trips.map(t=>t.store)).size} store${new Set(M.trips.map(t=>t.store)).size===1?'':'s'}${S.hhSample?' · sample data':''}</p>`:''}</div>`;
   if(!ok) return `${head}<section class="card"><h2>Connect your stores</h2><p class="small" style="margin:0">Import a store export, load a receipt or add your card total. You’ll see where your food money goes, by store and category, and how it compares with what a typical family your size spends. It stays on this device.</p>
@@ -2796,6 +2798,8 @@ function clearSample(){ const R=S.sampleSeed; if(!R) return;
   if(R.since) S.since=null; if(R.baseWaste) S.baseWaste=null; if(R.baseWeek) S.baseWeek=null; S.miles=R.miles||[];
   S.sampleSeed=null; }
 /* Turn the sample on automatically for anyone with no real data, unless they cleared it */
+/* Tester links: ?plan=coaching | health | free sets the plan (no payment is taken) */
+(function(){ try{ const q=new URLSearchParams(location.search).get('plan'); const t={coaching:'savings',savings:'savings',health:'coaching',free:'free'}[q]; if(t){ S.tier=t; if(t!=='free'&&!S.since) S.since=todayIso(); save(); history.replaceState(null,'',location.pathname+location.hash); } }catch(e){} })();
 setTimeout(()=>{ try{ if(S.onboarded&&!S.sampleOff&&!realData()) S.hhSample=true; if(S.hhSample&&!S.sampleSeed){ seedSample(); render(); } }catch(e){ console.error(e); } },0);
 
 
@@ -2960,7 +2964,7 @@ document.addEventListener('submit',e=>{
 /* Plans. Prices show on the web only; inside the Android app the plan names show without prices. */
 const PLANS={
  free:{name:'Tablenomics app',kind:'You do it',price:'Free',fee:0,
-  inc:['Connect your stores','Your food spending by store and category','Holidays, parties and one-time buys set apart','How your food spending compares with USDA food plans for a household like yours']},
+  inc:['Connect your stores','Your food spending by store and category','Holidays, parties and one-time buys set apart','How your food spending compares with a typical family your size']},
  savings:{name:'Coaching plan',kind:'We do the weekly work · paid up front',price:'$10 a month, or $100 a year (2 months free)',fee:10,tag:'Recommended',
   inc:['Everything in the free app','This week’s sales from your stores, picked for what you actually buy','Purchase check: the products you buy checked against allergies, foods to avoid, food rules, and diabetes, cholesterol, blood pressure and kidney needs','Meals built from what you buy, in your food culture','A target of $10 a week saved, plus what you save from the store ads','Your receipts prove what you saved and fill in stores without an account','A savings tracker toward your goal','At home: manage your pantry, what to use first, and food waste','A monthly review of your savings after the fee, with a running total']},
  coaching:{name:'Health coaching',kind:'With a registered dietitian',price:'Coming soon',fee:10,
@@ -3007,7 +3011,7 @@ function hbars(list,total){ const mx=list.length?Math.max(...list.map(x=>x[1])):
 function benchGauge(g,who){ const lv=['thrifty','low','moderate','liberal'].map(k=>hhCost(k));
   const pct=v=>{ const P=[0,...lv], X=[0,20,40,60,80]; if(v>=P[4]) return Math.min(100,80+20*(v-P[4])/(P[4]*.25)); for(let i=1;i<5;i++) if(v<=P[i]) return X[i-1]+(X[i]-X[i-1])*(v-P[i-1])/(P[i]-P[i-1]); return 0; };
   const zones=['#e3efe7','#b9dcc5','#8cc6a2','#f6d9b8','#f0b98c'].map((c,i)=>`<i style="left:${i*20}%;width:20%;background:${c}"></i>`).join('');
-  return `<div><small class="bk">USDA food plans for ${who}</small><div class="big" style="font-size:26px">${$0(lv[0])} – ${$0(lv[2])}<span class="small" style="font-family:var(--f-body);font-weight:400"> /month, thrifty to moderate</span></div></div>
+  return `<div><small class="bk">What a typical family spends: ${who}</small><div class="big" style="font-size:26px">${$0(lv[0])} – ${$0(lv[2])}<span class="small" style="font-family:var(--f-body);font-weight:400"> /month, thrifty to moderate</span></div></div>
     <div class="gauge">${zones}${g!=null?`<b style="left:${pct(g)}%"><span>You ${$0(g)}</span></b>`:''}</div>
     <div class="glab">${['Lean','Smart','Average','Generous','High'].map((t,i)=>`<span style="left:${i*20+10}%">${t}</span>`).join('')}</div>`; }
 function dashCard(){
@@ -3072,7 +3076,7 @@ function reviewRecs(ym){ const m=monthSpend(ym), recs=[];
   if(top&&m.everyday>0&&top[1]/m.everyday>.5) recs.push(`${esc(top[0])} was ${Math.round(top[1]/m.everyday*100)}% of your everyday spending. Compare its prices in Sales before your next big trip.`);
   if(m.gap>25) recs.push(`${$0(m.gap)} of your card total isn’t backed by a receipt. Loading receipts turns that into categories and verified savings.`);
   if(m.evTot>0) recs.push(`Events cost ${$0(m.evTot)} this month. Buy non-perishables for the next one when they’re on sale in the weeks before.`);
-  const lean=hhCost('low'); if(m.everyday>hhCost('moderate')) recs.push(`Everyday groceries ran above the USDA moderate plan for your household. Your Snapshot target is the number to aim for.`); else if(m.everyday>0&&m.everyday<=lean) recs.push('Everyday groceries were at or below the USDA low-cost plan for your household. Keep it up.');
+  const lean=hhCost('low'); if(m.everyday>hhCost('moderate')) recs.push(`Everyday groceries ran above what a typical family your size spends. Your Snapshot target is the number to aim for.`); else if(m.everyday>0&&m.everyday<=lean) recs.push('Everyday groceries were at or below a thrifty budget for a family your size. Keep it up.');
   const sv=monthSavings(ym); if(!sv.ver) recs.push('No receipts verified this month. One receipt a week is enough to show what you saved.');
   return recs.slice(0,3); }
 function reviewCard(){ const cur=ymOf(new Date()), ym=REVM||cur, m=monthNet(ym), rt=runningTotal(), ck=Object.values(S.checks).filter(c=>ymOfIso(c.created_at)===ym), done=ck.filter(c=>c.status==='checked'), onTime=done.filter(c=>c.checked_at&&(new Date(c.checked_at)-new Date(c.created_at))<=48*3600e3).length;
@@ -3144,6 +3148,13 @@ function salesRecs(x){ const recs=[], seen=new Set();
   S.mine.forEach(m=>{ Object.keys(all).forEach(k=>{ const hit=dealRows(k,m.name.toLowerCase().replace(/s\b/g,''))[0]; if(!hit) return; const key=k+'|'+hit[0]; if(seen.has(key)) return; seen.add(key);
     const brand=m.brand&&words(m.brand).every(w=>words(hit[0]).includes(w));
     recs.push({why:m.type==='staple'?(brand?'★ Your brand · stock up':'Usual item · stock up'):(brand?'★ Your brand':'On your list'),name:hit[0],store:DEAL_NAMES[k],deal:hit[1],save:0,score:(brand?3:1)+(m.type==='staple'&&m.status!=='have'?1:0)}); }); });
+  /* what the household actually buys, from store exports and receipts */
+  try{ const M=hm3(); if(M&&hasData(M)){ const it={}; M.lines.forEach(l=>{ if(/\(from receipt\)$/.test(l.item)) return; const o=it[l.item]=it[l.item]||{v:0,t:new Set()}; o.v+=l.amt; o.t.add(l.t.rid); });
+    const stem=w=>w.replace(/(es|s)$/,''), STOP=/^(pk|ct|oz|lb|lbs|ea|the|and|of|with|fresh|\d.*)$/;
+    Object.entries(it).sort((a,b)=>b[1].v-a[1].v).slice(0,30).forEach(([name,o])=>{ const qw=name.toLowerCase().split(/[^a-z0-9]+/).filter(w=>w&&!STOP.test(w)).map(stem); if(!qw.length) return;
+      let best=null; Object.keys(all).forEach(k=>{ dealRows(k,qw.join(' ')).concat(dealRows(k,qw[qw.length-1])).forEach(h=>{ const dw=String(h[0]).toLowerCase().split(/[^a-z0-9]+/).map(stem); if(qw.every(w=>dw.includes(w))&&(!best||String(h[0]).length<String(best.h[0]).length)) best={k,h}; }); });
+      if(!best) return; const key=best.k+'|'+best.h[0]; if(seen.has(key)) return; seen.add(key);
+      recs.push({why:`You buy this · ${o.t.size} trip${o.t.size===1?'':'s'}`,name:best.h[0],store:DEAL_NAMES[best.k],deal:best.h[1],save:0,score:1.5+Math.min(1,o.t.size/10)}); }); } }catch(e){}
   return recs.sort((a,b)=>b.score-a.score); }
 function salesCard(x){ const all=TN.DEALS||{}, keys=Object.keys(all), total=keys.reduce((s,k)=>s+all[k].items.length,0); if(!total) return '';
   const recs=salesRecs(x).slice(0,6);
@@ -3426,7 +3437,7 @@ document.addEventListener('submit',e=>{
 
 /* Summary tab teaser */
 function hhTeaser(){ const keepP=HHP, keepS=HHSTORE; HHP='3m'; HHSTORE=''; const M=hhModel(); HHP=keepP; HHSTORE=keepS;
-  if(!M.all.length&&!Object.keys(M.src.card).length) return `<section class="card"><h2>Household view</h2><p class="small" style="margin:0">All your stores in one place: store exports, receipts and card totals. See where the money goes, events set apart, and how you compare with USDA food plans.</p><div class="row2"><button class="btn pri" data-aview="household">Open Household</button><button class="btn sec" data-hh="sample">See sample data</button></div></section>`;
+  if(!M.all.length&&!Object.keys(M.src.card).length) return `<section class="card"><h2>Household view</h2><p class="small" style="margin:0">All your stores in one place: store exports, receipts and card totals. See where the money goes, events set apart, and how you compare with a typical family your size.</p><div class="row2"><button class="btn pri" data-aview="household">Open Household</button><button class="btn sec" data-hh="sample">See sample data</button></div></section>`;
   const st={}; M.trips.forEach(t=>st[t.store]=(st[t.store]||0)+t.tot); const top=Object.entries(st).sort((a,b)=>b[1]-a[1])[0];
   return `<section class="card"><div class="ctl" style="margin:0"><h2 style="margin:0">Household view</h2>${S.hhSample?'<span class="chip">Sample</span>':''}</div>
     <div class="stat3" style="grid-template-columns:repeat(2,minmax(0,1fr));text-align:left"><div><small>Paid, last 3 months</small><b>${$0(M.paid)}</b><span class="small" style="display:block">${M.trips.length} trips</span></div><div><small>Top store</small><b style="font-size:20px">${top?esc(top[0]):'—'}</b><span class="small" style="display:block">${top?$0(top[1]):''}</span></div></div>
