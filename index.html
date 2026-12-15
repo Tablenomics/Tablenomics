@@ -289,6 +289,7 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .hero .nchip{background:rgba(255,255,255,.2);color:var(--accent-ink)}
 .nchip.over{background:var(--bad-bg);color:var(--bad)}
 .nchip.low{background:#fbe6d2;color:#9a4a10}
+.pill.over{background:var(--bad-bg);color:var(--bad)}.tnote{font-size:14px;background:var(--soft);border-radius:12px;padding:8px 10px;line-height:1.4}.tnote.ahead{background:#e8eefb}.tnote.over{background:var(--bad-bg)}
 .ateq{background:var(--bg);border-radius:16px;padding:12px;display:flex;flex-direction:column;gap:8px}.ateq.done{background:var(--soft)}.atechips{display:flex;flex-wrap:wrap;gap:6px}.atechips .tog{padding:6px 12px;font-size:14px}
 .atephoto{align-self:flex-start;display:inline-flex;gap:6px;align-items:center;cursor:pointer}.atephoto svg{width:18px;height:18px}.atepic{width:100%;max-height:220px;object-fit:cover;border-radius:12px}
 .gdrow{display:grid;grid-template-columns:90px 1fr auto;gap:10px;align-items:center}.gdrow b{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.gdbar{height:10px;border-radius:99px;background:var(--line);overflow:hidden}.gdbar i{display:block;height:100%}
@@ -582,7 +583,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines','cookOwn','haveNow','ate']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines','cookOwn','haveNow','ate','cookTime']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -1152,6 +1153,7 @@ function planFor(store){
   const off=rot.length>7?(Math.floor(dayDate(0).getTime()/6048e5)*7)%rot.length:0;  // more than 7: take turns week to week
   const fixed=rot.length>7?[...rot.slice(off),...rot.slice(0,off)].slice(0,7):rot;
   const seq=[...fixed,...pool.filter(r=>!fixed.includes(r))];
+  const byTime=placeByTime(seq); if(byTime) return byTime;
   return DAYS.map((d,i)=>seq.length?seq[i%seq.length]:null);
 }
 /* ================= Fiber, protein and fish: the good stuff =================
@@ -1244,6 +1246,62 @@ document.addEventListener('change',async e=>{ const el=e.target;
     try{ const ph=await shrinkPhoto(f); S.ate[k]=S.ate[k]||{}; S.ate[k].photo=ph; prunePhotos(); const y=window.scrollY; render(); window.scrollTo(0,y); toast('Photo saved on this phone'); }catch(err){ toast('That photo couldn’t be read'); } return; }
   if(el.dataset&&el.dataset.ateout!==undefined){ const k=iso(+el.dataset.ateout), v=parseFloat(String(el.value).replace(/[$,]/g,'')); if(S.ate[k]) S.ate[k].out=isFinite(v)?+v.toFixed(2):null; const y=window.scrollY; render(); window.scrollTo(0,y); }
 });
+/* ================= Time to cook: a limit for each day, with shortcuts that make longer dinners fit ================= */
+if(!S.cookTime||typeof S.cookTime!=='object') S.cookTime={};
+const TIME_OPTS=[[20,'20 min'],[30,'30 min'],[45,'45 min'],[60,'1 hour'],[0,'No limit']];
+const WEEKNIGHTS=['Mon','Tue','Wed','Thu','Fri'], WEEKEND=['Sat','Sun'];
+/* Shortcuts: how a longer dinner fits a shorter night. ahead = what to do earlier (soak, batch-cook). */
+const QUICK={
+ prHabichuelas:{mins:25,tip:'Cook the beans ahead: a Sunday batch, or 35 minutes in a pressure cooker with no soaking. On the night it’s 25 minutes.',ahead:'Soak the beans the night before, or batch-cook them on the weekend.'},
+ prPolloGuisado:{mins:30,tip:'Cut the chicken into 1-inch pieces and the potatoes small. It’s done in 30.'},
+ prArrozPollo:{mins:35,tip:'Use 90-second brown rice pouches and stir them in at the end.'},
+ prSancocho:{mins:40,tip:'Pressure cooker: about 40 minutes start to finish.'},
+ prLentejas:{mins:25,tip:'Use red lentils. They cook in 15 minutes.'},
+ cvCachupa:{mins:40,tip:'Cook the hominy and beans ahead (weekend batch or pressure cooker). On the night it’s 40 minutes.',ahead:'Soak the hominy and beans the night before, or batch-cook them on the weekend.'},
+ cvCaldoPeixe:{mins:30,tip:'Cut the potatoes and plantain small. The fish takes 8 minutes.'},
+ cvJagacida:{mins:30,tip:'Use beans cooked ahead and 90-second brown rice.',ahead:'Soak the beans the night before, or batch-cook them on the weekend.'},
+ ptCaldoVerde:{mins:30,tip:'Cut the potatoes small and roast the chicken while the soup simmers.'},
+ ptFrango:{mins:35,tip:'Use thin chicken cutlets and small potato wedges.'},
+ ptArrozMarisco:{mins:25,tip:'Use 90-second brown rice. The shrimp cooks in 4 minutes.'},
+ prSalmon:{mins:20,tip:'Use 90-second brown rice and steam-in-bag broccoli. The salmon takes 8 minutes.'},
+ ptPeixe:{mins:20,tip:'Microwave the potatoes for 8 minutes instead of boiling them.'},
+ prBistec:{mins:20,tip:'Marinate the steak in the morning and use 90-second brown rice. The steak sears in 2 minutes.'},
+ prPicadillo:{mins:20,tip:'Use frozen diced potatoes or dice them very small, and 90-second brown rice.'},
+ salmon:{mins:20,tip:'Cut the sweet potatoes small so everything roasts together.'},
+ chickenRoast:{mins:25,tip:'Use thin chicken cutlets.'},
+ groundBeef:{mins:20,tip:'Chili comes together in 20 if you skip the long simmer.'},
+ stew:{mins:20,tip:'Cut the sweet potatoes small.'},
+ beanBowl:{mins:20,tip:'Use 90-second brown rice and microwave the sweet potatoes.'}};
+const AHEAD_ONLY={prHabichuelas:1,cvCachupa:1,cvJagacida:1};
+const dayLimit=i=>{ const v=S.cookTime[DAYS[i]]; return v?+v:0; };
+/* how long this dinner takes on this day: its normal time, or with a shortcut if that's what fits */
+function cookFit(r,i){ if(!r) return null; const L=dayLimit(i), q=QUICK[r.id];
+  if(!L||r.mins<=L) return {mins:r.mins,quick:false,fits:true,ahead:q&&q.ahead};
+  if(q&&q.mins<=L) return {mins:q.mins,quick:true,fits:true,tip:q.tip,ahead:q.ahead};
+  return {mins:q?q.mins:r.mins,quick:!!q,fits:false,tip:q&&q.tip}; }
+/* place dinners on days: keep the preference order, but only put a dinner on a day it fits */
+function placeByTime(seq){ if(!Object.values(S.cookTime).some(Boolean)) return null; const used=new Set();
+  return DAYS.map((d,i)=>{ const fit=r=>cookFit(r,i).fits;
+    let r=seq.find(x=>!used.has(x.id)&&fit(x))||seq.find(fit)||[...seq].sort((a,b)=>cookFit(a,i).mins-cookFit(b,i).mins)[0]||null;
+    if(r) used.add(r.id); return r; }); }
+function timePill(r,i){ const f=cookFit(r,i); if(!f) return '';
+  return `<span class="pill${f.fits?'':' over'}">${f.mins} min${f.quick?' with a shortcut':''}${dayLimit(i)?` · your limit ${dayLimit(i)}`:''}</span>`; }
+function timeNote(r,i){ const f=cookFit(r,i); if(!f) return ''; const out=[];
+  if(f.quick&&f.tip) out.push(`<div class="tnote"><b>Shortcut:</b> ${f.tip}</div>`);
+  if(f.ahead&&(!f.quick||AHEAD_ONLY[r.id])) out.push(`<div class="tnote ahead"><b>Plan ahead:</b> ${f.ahead}</div>`);
+  if(!f.fits) out.push(`<div class="tnote over"><b>Over your ${dayLimit(i)}-minute limit.</b> Tap Change for a quicker dinner.</div>`);
+  return out.join(''); }
+function timeCard(){ const v=d=>S.cookTime[d]||0, same=arr=>arr.every(d=>v(d)===v(arr[0]))?v(arr[0]):null;
+  const sel=(id,cur,lab)=>`<label class="ctl" style="margin:0"><span class="lbl">${lab}</span><select id="${id}" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)">${cur===null?'<option value="mixed" selected>Varies by day</option>':''}${TIME_OPTS.map(([m,l])=>`<option value="${m}"${cur===m?' selected':''}>${l}</option>`).join('')}</select></label>`;
+  return `<div class="lbl" style="margin-top:6px">Time to cook dinner<small style="display:block;margin-top:2px">We pick dinners that fit, using shortcuts like 90-second rice or beans cooked ahead.</small></div>
+    ${sel('ctWeek',same(WEEKNIGHTS),'Weeknights (Mon–Fri)')}${sel('ctWeekend',same(WEEKEND),'Weekends')}
+    <details class="more"><summary>Set each day</summary><div class="in" style="display:flex;flex-direction:column;gap:8px">${DAYS.map(d=>`<label class="ctl" style="margin:0"><span class="lbl">${FULL[d]}</span><select data-ctday="${d}" style="font:inherit;font-size:16px;padding:6px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink)">${TIME_OPTS.map(([m,l])=>`<option value="${m}"${v(d)===m?' selected':''}>${l}</option>`).join('')}</select></label>`).join('')}</div></details>`; }
+document.addEventListener('change',e=>{ const el=e.target; let set=null;
+  if(el.id==='ctWeek'&&el.value!=='mixed') set=[WEEKNIGHTS,+el.value];
+  if(el.id==='ctWeekend'&&el.value!=='mixed') set=[WEEKEND,+el.value];
+  if(el.dataset&&el.dataset.ctday) set=[[el.dataset.ctday],+el.value];
+  if(!set) return; set[0].forEach(d=>S.cookTime[d]=set[1]); buildPlan(); const y=window.scrollY; render(); window.scrollTo(0,y);
+  const over=S.plan.filter((r,i)=>r&&!cookFit(r,i).fits).length; toast(over?`Saved. ${over} night${over===1?'':'s'} still run over: tap Change for a quicker dinner`:'Saved. Your dinners now fit your time'); });
 function nutChips(r,m){ const L=limits(m), keys=Object.keys(L); let out='';
   if(keys.length){ const n=plateNut(r,m); out+=keys.map(k=>`<span class="nchip${n[k]>L[k]?' over':''}">${NLAB[k][0]} ≈ ${n[k].toLocaleString()} / ${L[k].toLocaleString()} ${NLAB[k][1]}</span>`).join(''); }
   if((m.conds||[]).includes('gout') && r.items.some(([id])=>PURINE.includes(id))) out+='<span class="nchip over">High in purines</span>';
@@ -1758,7 +1816,7 @@ function vWeek(){
   ${r?`<section class="card">
     <div class="eyebrow">${i===todayIdx&&sameWeek?'Tonight':FULL[DAYS[i]]}</div>
     <h2 style="font-size:24px">${r.name}</h2>
-    <div class="meta"><span class="pill">${r.mins} min</span><span class="pill">${h.base} at dinner${h.extra?` + ${h.extra} lunch`:''}</span><span class="pill">about ${money(servingCost(r))} a plate</span>${i<3?`<span class="pill">${r.stretch}</span>`:''}</div>
+    <div class="meta">${timePill(r,i)}<span class="pill">${h.base} at dinner${h.extra?` + ${h.extra} lunch`:''}</span><span class="pill">about ${money(servingCost(r))} a plate</span>${i<3?`<span class="pill">${r.stretch}</span>`:''}</div>${timeNote(r,i)}
     ${lf?`<div class="small"><b style="color:var(--warm)">Lunch:</b> leftover ${lf.name.toLowerCase()}</div>`:''}
     ${platesBox(r,i)}
     <div class="row2"><button class="btn pri" data-recipe="${i}">${ICON.book}Recipe</button><button class="btn sec" data-swap="${i}">${ICON.shuffle}Change</button></div>
@@ -1886,6 +1944,7 @@ function vMe(){ const x=snapshot();
   <section class="card" id="cultureCard"><h2>How we plan your meals</h2>
     <label class="sw" for="o-cookown">Build meals from what we already buy<input type="checkbox" id="o-cookown" data-opt="cookown" ${S.cookOwn?'checked':''}></label>
     <p class="small" style="margin:0">${S.cookOwn?'Plan suggests meals from your own groceries and this week’s sales, checked against everyone’s health needs.':'Turn this on and Plan suggests meals made from the groceries you already buy.'}</p>
+    ${timeCard()}
     <div class="lbl" style="margin-top:6px">Your food culture<small style="display:block;margin-top:2px">The cooking you grew up with or love. These meals come first.</small></div>
     <div class="opts" style="margin:0">${CUISINES.map(c=>`<button class="tog" data-cu="${esc(c)}" aria-pressed="${S.cuisines.includes(c)}" style="padding:6px 12px;font-size:14px">${c}</button>`).join('')}</div></section>
   <section class="card"><h2>Foods to avoid</h2><p class="small">Dinners with these come off your plan. Try "shellfish", "pork" or "dairy".</p>
@@ -1943,7 +2002,7 @@ function progress(m){
 /* ---------- Recipe sheet ---------- */
 function openRecipe(i){
   const r=S.plan[i]; if(!r) return; const h=HOW[r.id]||{pantry:'',steps:[]}; const n=heads(i).base+heads(i).extra;
-  $('sheet').innerHTML=`<div class="grab"></div><div class="eyebrow">${FULL[DAYS[i]]} · ${r.mins} min · ${n} servings</div><h2 id="sheetTitle">${r.name}</h2>
+  $('sheet').innerHTML=`<div class="grab"></div><div class="eyebrow">${FULL[DAYS[i]]} · ${cookFit(r,i).mins} min${cookFit(r,i).quick?' with a shortcut':''} · ${n} servings</div><h2 id="sheetTitle">${r.name}</h2>${timeNote(r,i)}
     ${Object.keys(householdAllergies()).length||Object.keys(customAllergies()).length?`<p class="small" style="margin:8px 0 0"><b style="color:var(--ink)">Allergy check:</b> no ${[...Object.keys(householdAllergies()).map(a=>ALLERGENS[a].toLowerCase()),...Object.keys(customAllergies())].join(', ')} in this recipe's ingredients. Check each package label too.</p>`:''}
     <h4>Plates</h4><div class="card" style="box-shadow:none;padding:0">${platesBox(r,i)}</div>
     <h4>You need</h4><ul>${ingr(r,i).map(t=>`<li>${t}</li>`).join('')}<li>From your pantry: ${h.pantry}</li></ul>
@@ -1964,7 +2023,7 @@ function render(){
   if(!WELCOME_DONE){ document.querySelector('nav.tabs').hidden=true; $('fab').hidden=true; $('wkChip').hidden=true; $('view').innerHTML=`<div class="view">${vWelcome()}</div>`; return; }
   $('wkChip').textContent=`${fmt(dayDate(0))} – ${fmt(dayDate(6))}`;
   const x=snapshot();
-  const left=x.rows.length-x.inCart; const b=$('shopBadge'); b.hidden=!left; b.textContent=left;
+  const left=loopStep()==='list'?x.rows.length-x.inCart:0; const b=$('shopBadge'); b.hidden=!left; b.textContent=left; b.title=left?left+' items left on your shopping list':''; b.setAttribute('aria-label',left?left+' items left on your shopping list':'');
   document.querySelectorAll('nav.tabs [data-tab]').forEach(t=>{ if(t.dataset.tab===TAB) t.setAttribute('aria-current','page'); else t.removeAttribute('aria-current'); });
   const html={plan:vPlan,meals:vMeals,pantry:vPantry,analytics:vAnalytics,me:vMeNew}[TAB](x);
   $('view').innerHTML=`<div class="view">${html}</div>`;
@@ -2025,7 +2084,7 @@ function budgetCard(x){ const st=loopStep(), exp=expSave(x), ver=S.verified[week
     <div class="bar"><i style="width:${Math.min(100,(closed?ver:exp)/S.saveTarget*100)}%"></i></div>
     <div class="small" style="display:flex;justify-content:space-between"><span>${closed?money(ver)+' verified by receipt':money(exp)+' expected from sales and store'}</span><span>Target $${S.saveTarget}</span></div>${priceDisc()}</section>`; }
 function servingCost(r){ return r.items.reduce((a,[id,q])=>{ const p=itemAt(S.store,id); if(!p||p.noPrice||!p.price) return a; return a+q*(p.unit==='lb'&&!p.size?p.price:p.price/(p.size||1)); },0); }
-const LENS={meals:'Plan your demand: buy only what you’ll cook.',sales:'Compare suppliers: the same dinners can cost more at one store than another.',list:'Your purchase list: everything you need, nothing extra.',receipt:'Verify what you paid against the ad, and turn expected savings into real ones.',close:'Put verified savings to work, so every grocery dollar earns its keep.',review:'Review the results: see what worked and what to change next week.'};
+const LENS={meals:'Plan your demand: dinners built from what you already buy, so you buy only what you’ll cook.',sales:'Compare suppliers: the same dinners can cost more at one store than another.',list:'Your purchase list: everything you need, nothing extra.',receipt:'Verify what you paid against the ad, and turn expected savings into real ones.',close:'Put verified savings to work, so every grocery dollar earns its keep.',review:'Review the results: see what worked and what to change next week.'};
 const lens=k=>`<p class="lens">${LENS[k]}</p>`;
 function doneRow(txt,key){ const lab=(LOOP.find(s=>s[0]===key)||[])[1]||''; return `<button class="tile" data-loop="${key}" style="padding:12px 16px"><div class="ic" style="background:var(--accent);color:var(--accent-ink)">${ICON.check}</div><div style="flex:1;min-width:0"><b>${lab?`<span style="color:var(--accent)">${lab}:</span> `:''}${txt}</b></div><span class="small" style="color:var(--accent);font-weight:700">Change</span></button>`; }
 function saleOpts(){ const sums=myStores().map(k=>{ const rows=list(k,S.plan); return {k,rows,total:rows.reduce((a,r)=>a+r.cost,0),mins:STORES[k].mins,deals:rows.filter(r=>r.p.deal).length}; });
@@ -2036,11 +2095,10 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
   // 1 Meals
   if(st==='start') out.push(`<section class="nudge" style="background:#24466f"><div class="k">This week</div><h2>Build this week's list?</h2><p style="margin:0;opacity:.92">We'll plan ${nD} dinners from your profile and usual meals, then check this week's sales.</p><div class="row2"><button class="btn w" data-loop="meals">Build my week</button></div></section>`);
   else if(st==='meals') out.push(`<section class="card"><div class="stepk">Step 1 of 6 · Meals</div><h2 style="margin:0">Approve this week's dinners</h2>${lens('meals')}<p class="small" style="margin:0">Swap any dinner you don't want.${(n=>n<nD?` Only ${n} dinners fit your food standards this week, so one repeats. Loosen a standard in Profile for more choices.`:'')(R.filter(okHere).length)}</p>
-    <div class="week">${S.plan.map((p,i)=>`<div class="wrow" style="cursor:default"><span class="d">${DAYS[i]}<small>${fmt(dayDate(i))}</small></span><span class="t" style="flex:1">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}${p?`<small style="display:block;color:var(--muted);font-weight:400">about ${money(servingCost(p))} a plate</small>`:''}</span><button class="addbtn" data-swap="${i}">Swap</button></div>`).join('')}</div>
+    <div class="week">${S.plan.map((p,i)=>`<div class="wrow" style="cursor:default"><span class="d">${DAYS[i]}<small>${fmt(dayDate(i))}</small></span><span class="t" style="flex:1">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}${p?`<small style="display:block;color:var(--muted);font-weight:400">about ${money(servingCost(p))} a plate${p.mins?(f=>` · about ${f.mins} min${f.quick?' with a shortcut':''}${f.fits?'':` <b style="color:var(--bad)">over your ${dayLimit(i)} min</b>`}`)(cookFit(p,i)):''}</small>`:''}</span><button class="addbtn" data-swap="${i}">Swap</button></div>`).join('')}</div>
     <div class="row2"><button class="btn sec" id="regen">${ICON.shuffle}New ideas</button><button class="btn pri" data-loop="sales">${ICON.check}Approve meals</button></div>${healthDisc()}</section>`);
   else out.push(doneRow(`${nD} dinners planned`,'meals'));
   // 2 Sales
-  if(S.cookOwn&&(st==='start'||st==='meals')) out.push(cuCard());
   if(cur>=1){ if(st==='sales'){ const o=saleOpts();
       out.push(`<section class="card"><div class="stepk">Step 2 of 6 · Sales</div><h2 style="margin:0">Pick where to buy</h2>${lens('sales')}<p class="small" style="margin:0">We checked this week's sales at ${o.sums.length} store${o.sums.length===1?'':'s'} for your dinners. Order online for pickup or delivery, or shop in person.</p>
       ${o.opts.map(({m,w})=>`<button class="pick" data-pick="${m}" aria-pressed="${S.mode===m}"><span class="t">${MODE_LAB[m]}</span><span class="s"><span>${STORES[w.k].name}</span><span>${money(w.total)}</span></span><span class="small">${w.deals?w.deals+' on sale this week':'No sales on your items, regular prices'} · about ${w.mins} min away</span></button>`).join('')}
@@ -2076,7 +2134,6 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
     <button class="tile" data-why="plan"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>Store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>
     </div></details>`);
   out.splice(out.length-1,0,salesCard(x));
-  if(S.cookOwn&&!(st==='start'||st==='meals')) out.splice(out.length-2,0,cuCard());
   return out.join('\n'); }
 function vMeals(x){ return vWeek(); }
 function vPantry(){ const ym=weekKey().slice(0,7), w=S.waste[ym]||0;
@@ -3084,7 +3141,7 @@ document.addEventListener('click',e=>{
   if(d.recipe!==undefined){ openRecipe(+d.recipe); return; }
   if(t.id==='closeSheet'){ closeSheet(); return; }
   if(d.cook!==undefined){ const k=iso(+d.cook); if(S.cooked[k]) delete S.cooked[k]; else { S.cooked[k]=1; const n=cookedCount(); toast(n===1?'First home-cooked dinner this week!':`Nice! ${n} home-cooked dinners this week`); } render(); const b=document.querySelector(`[data-cook="${d.cook}"]`); b&&b.classList.add('pop'); return; }
-  if(d.swap!==undefined){ const i=+d.swap, cuFit=r=>S.cuisines&&S.cuisines.length&&r.cu&&r.cu.some(c=>S.cuisines.includes(c))?0:1, all=R.filter(okHere).map((r,k)=>[r,k]).sort((x,y)=>cuFit(x[0])-cuFit(y[0])||x[1]-y[1]).map(x=>x[0]), used=S.plan.filter((p,k)=>p&&k!==i).map(p=>p.id), pool=all.filter(r=>!used.includes(r.id)||r===S.plan[i]); const src=pool.length>1?pool:all; if(!src.length) return; S.plan[i]=src[(src.indexOf(S.plan[i])+1)%src.length]; render(); return; }
+  if(d.swap!==undefined){ const i=+d.swap, cuFit=r=>S.cuisines&&S.cuisines.length&&r.cu&&r.cu.some(c=>S.cuisines.includes(c))?0:1, all=R.filter(okHere).map((r,k)=>[r,k]).sort((x,y)=>cuFit(x[0])-cuFit(y[0])||x[1]-y[1]).map(x=>x[0]), allT=(a=>{ const f=a.filter(r=>cookFit(r,i).fits); return f.length?f:a; })(all), used=S.plan.filter((p,k)=>p&&k!==i).map(p=>p.id), pool=allT.filter(r=>!used.includes(r.id)||r===S.plan[i]); const src=pool.length>1?pool:allT; if(!src.length) return; S.plan[i]=src[(src.indexOf(S.plan[i])+1)%src.length]; render(); { const f=cookFit(S.plan[i],i); if(dayLimit(i)) toast(f.fits?`${S.plan[i].name}: ${f.mins} min${f.quick?' with a shortcut':''}`:'Nothing else fits that time'); } return; }
   if(t.id==='regen'){ S.seed=Math.floor(Math.random()*9999)+1; buildPlan(); render(); toast('Here are some new dinners'); return; }
   if(d.mode){ S.mode=d.mode; applyMode(); render(); toast('Shopping at '+STORES[S.store].name); return; }
   if(d.store){ S.store=d.store; S.mode='custom'; S.split=null; buildPlan(); render(); toast('Shopping at '+STORES[S.store].name); return; }
