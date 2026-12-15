@@ -487,6 +487,21 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 <script>
 const TN=window.TN_PRICES;
 const P = TN.P;
+/* Latin pantry: whole foods for the Puerto Rican and Dominican dinners. Prices are estimates until the weekly price check covers them. */
+const EST_NOTE='Estimated price. Not in the weekly price check yet.';
+[{id:'pinkBeans',name:'Goya Dry Pink Beans, 1 lb',price:1.99,unit:'ea',cat:'Canned & Beans'},
+ {id:'lentils',name:'Goya Dry Lentils, 1 lb',price:1.99,unit:'ea',cat:'Canned & Beans'},
+ {id:'potatoes',name:'Russet potatoes',price:0.89,unit:'lb',cat:'Produce'},
+ {id:'greenPepper',name:'Green bell peppers',price:0.99,unit:'ea',cat:'Produce'},
+ {id:'plantain',name:'Green plantains',price:0.79,unit:'ea',cat:'Produce'},
+ {id:'yuca',name:'Yuca (cassava)',price:1.99,unit:'lb',cat:'Produce'},
+ {id:'calabaza',name:'Calabaza (West Indian pumpkin)',price:1.49,unit:'lb',cat:'Produce'},
+ {id:'carrots',name:'Carrots, 2 lb bag',price:1.99,unit:'ea',cat:'Produce'},
+ {id:'cilantro',name:'Cilantro, bunch',price:0.99,unit:'ea',cat:'Produce'},
+ {id:'limes',name:'Limes',price:0.39,unit:'ea',cat:'Produce'},
+ {id:'bistec',name:'Thin-sliced top round (bistec)',price:6.99,unit:'lb',cat:'Meat'},
+ {id:'groundTurkey',name:'93% Lean Ground Turkey',price:5.49,unit:'lb',cat:'Meat'}
+].forEach(x=>{ if(!P.some(p=>p.id===x.id)) P.push({...x,src:'staple',whole:true,est:true,latin:true,note:EST_NOTE}); });
 const byId = Object.fromEntries(P.map(p=>[p.id,p]));
 const SRC = {ad:'Weekly ad',lock:'Deal Lock',coupon:'Coupon',staple:'Everyday'};
 
@@ -528,6 +543,14 @@ const R = [
  {id:'chickpeaBowl',name:'Chickpea, avocado & tomato salad bowls',mins:10,stretch:'Halve: 1 can chickpeas',items:[['garb',.5],['avocado',.5],['salad',.3],['campari',.25],['lemons',.25]]},
  {id:'chickenRoast',name:'Lemon-garlic chicken, roasted sweet potatoes & broccoli',mins:30,stretch:'Halve: freeze the extra breasts',items:[['chicken',.4],['sweetPot',.35],['broccoli',.3],['lemons',.25]]},
  {id:'groundBeef',name:'Beef & bean chili',mins:30,stretch:'Halve: freeze half',items:[['groundBeef',.3],['blackNSA',.4],['fireTom',.5],['onions',.08]]},
+ {id:'prHabichuelas',name:'Habichuelas guisadas con calabaza y arroz',cu:['Puerto Rican','Dominican'],mins:45,stretch:'Halve: half the bag of beans',items:[['pinkBeans',.15],['calabaza',.2],['greenPepper',.25],['campari',.15],['onions',.05],['cilantro',.25],['brownRice',.04]]},
+ {id:'prPolloGuisado',name:'Pollo guisado con papas y zanahorias',cu:['Dominican','Puerto Rican'],mins:45,stretch:'Halve: freeze the extra breasts',items:[['chicken',.35],['potatoes',.3],['carrots',.1],['greenPepper',.25],['campari',.15],['onions',.05],['cilantro',.25],['brownRice',.05]]},
+ {id:'prArrozPollo',name:'Arroz con pollo (brown rice)',cu:['Puerto Rican','Dominican','Cuban','Colombian'],mins:55,stretch:'Halve: freezes well',items:[['chicken',.3],['brownRice',.07],['greenPepper',.3],['carrots',.05],['campari',.15],['onions',.05],['cilantro',.25]]},
+ {id:'prPicadillo',name:'Picadillo de pavo con papas',cu:['Cuban','Puerto Rican','Dominican'],mins:30,stretch:'Halve: freeze half',items:[['groundTurkey',.3],['potatoes',.2],['greenPepper',.3],['campari',.2],['onions',.05],['brownRice',.05]]},
+ {id:'prSalmon',name:'Salmón al ajillo con brócoli y arroz',cu:['Puerto Rican','Dominican','Cuban','Colombian'],mins:25,stretch:'Halve: 1 lb salmon feeds 2',items:[['salmon',.35],['limes',.5],['broccoli',.3],['brownRice',.05]]},
+ {id:'prBistec',name:'Bistec encebollado con ensalada y aguacate',cu:['Puerto Rican','Dominican','Cuban'],mins:30,stretch:'Halve: freeze half the steak',items:[['bistec',.3],['onions',.1],['salad',.25],['avocado',.25],['limes',.25],['brownRice',.05]]},
+ {id:'prSancocho',name:'Sancocho de pollo',cu:['Dominican','Puerto Rican','Colombian'],mins:75,stretch:'Halve: freezes well',items:[['chicken',.3],['yuca',.2],['plantain',.25],['calabaza',.15],['carrots',.05],['onions',.05],['cilantro',.25]]},
+ {id:'prLentejas',name:'Lentejas guisadas',cu:['Colombian','Dominican','Venezuelan','Puerto Rican'],mins:40,stretch:'Halve: freezes well',items:[['lentils',.15],['potatoes',.15],['carrots',.08],['campari',.15],['greenPepper',.2],['onions',.05],['cilantro',.25]]},
 ];
 
 const DAYS=['Fri','Sat','Sun','Mon','Tue','Wed','Thu'];
@@ -616,7 +639,8 @@ function splitPlan(){
 /* ---------- Portions: everyone eats the same dinner, sized per person ---------- */
 const GROUP={chicken:'protein',salmon:'protein',shrimpRaw:'protein',porkLoin:'protein',groundBeef:'protein',eggs:'protein',tuna:'protein',
  wgPasta:'starch',brownRice:'starch',sweetPot:'starch',garb:'beans',cannellini:'beans',blackNSA:'beans',
- broccoli:'veg',steamBroc:'veg',collards:'veg',salad:'veg',campari:'veg',fireTom:'veg',avocado:'fat'};
+ broccoli:'veg',steamBroc:'veg',collards:'veg',salad:'veg',campari:'veg',fireTom:'veg',avocado:'fat',
+ pinkBeans:'beans',lentils:'beans',potatoes:'starch',plantain:'starch',yuca:'starch',calabaza:'veg',greenPepper:'veg',carrots:'veg',bistec:'protein',groundTurkey:'protein'};
 const FACT={maintain:{protein:1,starch:1,beans:1,veg:1,fat:1},
             lose:{protein:.85,starch:.6,beans:.85,veg:1.4,fat:.5},
             teen:{protein:1.15,starch:1.2,beans:1.1,veg:1,fat:1}};
@@ -624,7 +648,8 @@ const kind=m=>m.age==='teen'?'teen':m.goal;
 const fx=(m,id)=>{ let f=FACT[kind(m)][GROUP[id]]??1; if((m.conds||[]).includes('diabetes')&&GROUP[id]==='starch') f=Math.min(f,.75); return f; }; // diabetes trims starches a little
 // approximate calories per store unit (USDA-style averages; estimates only)
 const KCAL={chicken:545,salmon:944,shrimpRaw:385,porkLoin:650,groundBeef:1150,eggs:864,tuna:110,wgPasta:1440,brownRice:3200,sweetPot:390,
- garb:420,cannellini:350,blackNSA:385,broccoli:154,steamBroc:105,collards:145,salad:25,campari:61,fireTom:88,avocado:240,onions:545,lemons:17};
+ garb:420,cannellini:350,blackNSA:385,broccoli:154,steamBroc:105,collards:145,salad:25,campari:61,fireTom:88,avocado:240,onions:545,lemons:17,
+ pinkBeans:1560,lentils:1600,potatoes:350,plantain:220,yuca:725,calabaza:120,greenPepper:30,carrots:370,cilantro:5,limes:20,bistec:700,groundTurkey:680};
 const diners=i=>S.members.filter(m=>i<3?m.we:m.wk);
 const lunchers=i=>PACK.includes(DAYS[i])?S.members.filter(m=>m.lunch&&m.wk):[];
 function heads(i){ return {base:diners(i).length, extra:lunchers(i).length}; }
@@ -637,7 +662,7 @@ function plateText(r,m){
     if(g==='protein'){ if(id==='eggs') parts.push(`${Math.max(1,Math.round(q*f*12))} eggs`);
       else if(id==='tuna') parts.push(`${nice(Math.round(q*f*4)/4)} can tuna`);
       else parts.push(`${Math.round(q*f*16)} oz ${short(p.name).toLowerCase().replace(/^(extra jumbo raw |fresh |half )/,'').replace(/ fillets| loin/,'')}`); }
-    else if(g==='starch'||g==='beans'){ const w=f<.8?'small':f>1.1?'large':'regular'; const nm={wgPasta:'pasta',brownRice:'rice',sweetPot:'sweet potato',garb:'chickpeas',cannellini:'beans',blackNSA:'beans'}[id]; if(!parts.some(x=>x.endsWith(nm))) parts.push(`${w} ${nm}`); }
+    else if(g==='starch'||g==='beans'){ const w=f<.8?'small':f>1.1?'large':'regular'; const nm={wgPasta:'pasta',brownRice:'rice',sweetPot:'sweet potato',garb:'chickpeas',cannellini:'beans',blackNSA:'beans',pinkBeans:'beans',lentils:'lentils',potatoes:'potatoes',plantain:'plantain',yuca:'yuca'}[id]; if(!parts.some(x=>x.endsWith(nm))) parts.push(`${w} ${nm}`); }
     else if(g==='fat') parts.push(f<1?'¼ avocado':'½ avocado'); });
   if(r.items.some(([id])=>GROUP[id]==='veg'&&fxr(m,id,r)>1.1)) parts.push('extra veggies');
   return parts.join(' · ');
@@ -902,17 +927,25 @@ const HOW={
  chickpeaBowl:{pantry:'olive oil, cumin, salt, pepper',steps:['Rinse the chickpeas. Halve the tomatoes and slice the avocado.','Toss greens, chickpeas and tomatoes with oil, lemon juice, a pinch of cumin, salt and pepper.','Top with avocado. No cooking needed.']},
  chickenRoast:{pantry:'olive oil, garlic powder, dried oregano, salt, pepper',steps:['Heat the oven to 425°F and line a sheet pan.','Cube the sweet potatoes, toss with 1 Tbsp oil, salt and pepper, and roast 10 minutes.','Pat the chicken dry. If the breasts are thick, slice them in half the long way so they cook evenly. Rub with oil, garlic powder, oregano, salt and pepper.','Add the chicken and broccoli to the pan and roast 18–20 minutes, until the chicken reaches 165°F inside.','Squeeze lemon over everything. Pack the lunch portion before serving.']},
  groundBeef:{pantry:'olive oil, chili powder, cumin, salt',steps:['Brown the beef with chopped onion in a pot, about 6 minutes. Pour off the fat.','Stir in 1 Tbsp chili powder and 1 tsp cumin.','Add beans and tomatoes. Simmer 15 minutes.']},
+ prHabichuelas:{pantry:'olive oil, 4 garlic cloves, oregano, cumin, a little salt',steps:['Soak the beans overnight (or quick-soak: boil 2 minutes, rest 1 hour). Simmer in fresh water about 1 hour until tender. Save the cooking liquid.','Make a fresh sofrito: blend the green pepper, onion, cilantro, garlic and a tomato into a coarse paste.','Cook 4 Tbsp sofrito in 1 Tbsp oil for 3 minutes. Add the rest of the tomatoes, diced.','Add beans, 2 cups of their liquid and the calabaza in small cubes. Season with oregano and cumin. Simmer 20 minutes until thick.','Serve over brown rice. Freeze leftover sofrito in an ice cube tray.']},
+ prPolloGuisado:{pantry:'olive oil, 4 garlic cloves, oregano, adobo or salt, 1 lime',steps:['Cut chicken into pieces. Season with lime juice, garlic, oregano and a light pinch of adobo. Rest 15 minutes.','Brown the chicken in 1 Tbsp oil. Add chopped onion, pepper and tomato with half the cilantro. Cook 3 minutes.','Add potatoes and carrots in chunks and 1 cup water. Cover and simmer 25 minutes.','Uncover and cook 5 minutes to thicken. Top with the rest of the cilantro. Serve with brown rice.']},
+ prArrozPollo:{pantry:'olive oil, 4 garlic cloves, cumin, oregano, a pinch of turmeric or annatto for color',steps:['Make a fresh sofrito: blend green pepper, onion, cilantro, garlic and a tomato.','Brown chicken pieces in 1 Tbsp oil. Add 4 Tbsp sofrito, turmeric or annatto, cumin and oregano.','Stir in brown rice, diced carrots and 2½ cups water per cup of rice.','Cover tightly and simmer 45 minutes, until the rice is tender. Rest 5 minutes and fluff.']},
+ prPicadillo:{pantry:'olive oil, 3 garlic cloves, cumin, oregano, salt; olives or raisins if you like',steps:['Brown the turkey in 1 tsp oil, breaking it up.','Add chopped onion, pepper and garlic. Cook 5 minutes.','Add diced tomatoes, small potato cubes, cumin, oregano and ½ cup water. Simmer 15 minutes until the potatoes are soft.','Add a few olives or raisins if you like. Serve with brown rice.']},
+ prSalmon:{pantry:'olive oil, 6 garlic cloves, salt, pepper, parsley or cilantro',steps:['Season salmon with lime juice, salt and pepper.','Warm 2 Tbsp oil with sliced garlic over low heat until golden.','Turn the heat up, add the salmon and cook 4 minutes a side. Spoon the garlic oil over it.','Steam the broccoli and serve with brown rice and lime wedges.']},
+ prBistec:{pantry:'olive oil, 4 garlic cloves, oregano, white vinegar, adobo or salt',steps:['Marinate the steak 20 minutes (or overnight) in vinegar, garlic, oregano and a light pinch of adobo.','Sear the steak quickly in a hot pan with 1 tsp oil, 1 minute a side. Set aside.','Cook sliced onions in the same pan with the marinade and ¼ cup water until soft, 8 minutes. Return the steak.','Serve with salad, avocado, lime and a small scoop of brown rice.']},
+ prSancocho:{pantry:'olive oil, 4 garlic cloves, oregano, cumin, salt',steps:['Season chicken with garlic, oregano and lime. Brown it in a large pot with 1 tsp oil.','Add 8 cups water, onion and half the cilantro. Simmer 25 minutes.','Add yuca, green plantain, calabaza and carrots in chunks. Simmer 30 minutes more, until tender.','Season to taste and finish with the rest of the cilantro.']},
+ prLentejas:{pantry:'olive oil, 3 garlic cloves, cumin, oregano, salt',steps:['Rinse the lentils. No soaking needed.','Cook onion, pepper, garlic and half the cilantro in 1 Tbsp oil for 4 minutes. Add diced tomatoes.','Add lentils, potatoes, carrots, cumin and 5 cups water. Simmer 30 minutes until thick.','Finish with cilantro. A full meal on its own, or with a little brown rice.']},
 };
 // turn package amounts into kitchen amounts
 const KIT={eggs:[12,'eggs'],wgPasta:[16,'oz whole-grain rotini'],onions:[6,'onion'],lemons:[1,'lemon'],avocado:[1,'avocado'],
  salad:[1,'container salad greens'],collards:[1,'bag collard greens'],campari:[12,'oz Campari tomatoes'],steamBroc:[1,'bag Steamfresh broccoli'],
- brownRice:[4.5,'cups cooked brown rice'],tuna:[1,'can tuna'],garb:[1,'can chickpeas'],cannellini:[1,'can cannellini beans'],blackNSA:[1,'can black beans'],fireTom:[1,'can diced tomatoes']};
+ brownRice:[4.5,'cups cooked brown rice'],pinkBeans:[1,'bag (1 lb) dry pink beans'],lentils:[1,'bag (1 lb) lentils'],greenPepper:[1,'green pepper'],plantain:[1,'green plantain'],carrots:[2,'lb carrots'],cilantro:[1,'bunch cilantro'],limes:[1,'lime'],tuna:[1,'can tuna'],garb:[1,'can chickpeas'],cannellini:[1,'can cannellini beans'],blackNSA:[1,'can black beans'],fireTom:[1,'can diced tomatoes']};
 function nice(x){ const w=Math.floor(x), f=x-w; const fr=f<.13?'':f<.38?'¼':f<.63?'½':f<.88?'¾':''; const whole=f>=.88?w+1:w; return (whole?whole:'')+(fr?(whole?' ':'')+fr:'')||'¼'; }
 function ingr(r,i){ return ingr0(r,i).map((t,k)=>{ const pref=prefForProduct(byId[r.items[k][0]]); return pref&&pref.brand?`${t} <span class="yb">${esc(pref.brand)}</span>`:t; }); }
 function ingr0(r,i){ return r.items.map(([id,q])=>{ const p=byId[id], amt=q*mult(i,id,r);
   if(p.unit==='lb') return `${nice(Math.round(amt*4)/4||.25)} lb ${short(p.name).toLowerCase().replace(/^(extra jumbo raw |fresh |half )/,'')}`;
   const k=KIT[id]; if(!k) return `${nice(amt)} ${short(p.name)}`;
-  const v=amt*k[0]; const unitWord=(id==='eggs'||id==='onions'||id==='lemons'||id==='avocado')?Math.max(1,Math.round(v)):nice(Math.round(v*4)/4);
+  const v=amt*k[0]; const unitWord=(id==='eggs'||id==='onions'||id==='lemons'||id==='avocado'||id==='greenPepper'||id==='plantain'||id==='limes'||id==='cilantro')?Math.max(1,Math.round(v)):nice(Math.round(v*4)/4);
   return `${unitWord} ${k[1]}${(typeof unitWord==='number'&&unitWord>1&&!/s$/.test(k[1]))?'s':''}`; }); }
 function recipeBox(r,i,open){ const h=HOW[r.id]; if(!h) return ''; const n=heads(i).base+heads(i).extra;
   return `<details class="rec"${open?' open':''}><summary>How to make it (${n} servings)</summary><div class="in">
@@ -992,7 +1025,10 @@ const NUT={
  garb:{na:420,carb:70,sat:.7,k:800,p:380}, cannellini:{na:350,carb:70,sat:.3,k:1200,p:350}, blackNSA:{na:140,carb:70,sat:.3,k:1600,p:500},
  broccoli:{na:150,carb:30,sat:0,k:1430,p:300}, steamBroc:{na:70,carb:14,sat:0,k:900,p:200}, collards:{na:90,carb:25,sat:0,k:970,p:115},
  salad:{na:60,carb:5,sat:0,k:400,p:60}, campari:{na:17,carb:13,sat:0,k:800,p:80}, fireTom:{na:630,carb:21,sat:0,k:700,p:70},
- avocado:{na:10,carb:13,sat:3,k:730,p:80}, onions:{na:55,carb:127,sat:0,k:2000,p:400}, lemons:{na:1,carb:5,sat:0,k:80,p:10}};
+ avocado:{na:10,carb:13,sat:3,k:730,p:80}, onions:{na:55,carb:127,sat:0,k:2000,p:400}, lemons:{na:1,carb:5,sat:0,k:80,p:10},
+ pinkBeans:{na:45,carb:270,sat:1,k:6000,p:1800}, lentils:{na:27,carb:272,sat:.7,k:3080,p:1280}, potatoes:{na:27,carb:80,sat:0,k:1900,p:260}, plantain:{na:7,carb:57,sat:.3,k:900,p:60},
+ yuca:{na:64,carb:173,sat:.3,k:1230,p:123}, calabaza:{na:5,carb:30,sat:.2,k:1540,p:200}, greenPepper:{na:4,carb:7,sat:0,k:260,p:30}, carrots:{na:630,carb:87,sat:.3,k:2900,p:320},
+ cilantro:{na:20,carb:3,sat:0,k:400,p:40}, limes:{na:1,carb:7,sat:0,k:68,p:12}, bistec:{na:250,carb:0,sat:9,k:1600,p:900}, groundTurkey:{na:300,carb:0,sat:9,k:1300,p:900}};
 const PANTRY={na:150,carb:0,sat:1,k:0,p:0}; // a light pinch of salt and some olive oil per plate
 const NLAB={na:['Sodium','mg'],carb:['Carbs','g'],sat:['Saturated fat','g'],k:['Potassium','mg'],p:['Phosphorus','mg']};
 const COND={
@@ -1007,7 +1043,7 @@ const COND={
  gout:{label:'Gout',short:'Gout',bench:[],note:'Shellfish and red meat are high in purines. We pick them less often and mark them so you can choose.'},
  celiac:{label:'Celiac disease',short:'Gluten-free',bench:[],note:'Dinners with wheat pasta are left out. Always choose products labeled gluten-free.'}};
 const GLUTEN=['wgPasta','muffins','dkb','whitePasta','buitoni'];
-const PURINE=['shrimpRaw','shrimpCooked','groundBeef','chuck','tuna'];
+const PURINE=['shrimpRaw','shrimpCooked','groundBeef','chuck','tuna','bistec'];
 function plateNutF(r,m,adj){ const t={na:0,carb:0,sat:0,k:0,p:0};
   r.items.forEach(([id,q])=>{ const n=NUT[id]; if(!n) return; const f=fx(m,id)*((adj&&adj.mult[id])||1); for(const k in t) t[k]+=q*f*n[k]; });
   t.na+=adj&&adj.noSalt?0:PANTRY.na; t.sat+=adj&&adj.lessOil?PANTRY.sat/2:PANTRY.sat;
@@ -1015,7 +1051,7 @@ function plateNutF(r,m,adj){ const t={na:0,carb:0,sat:0,k:0,p:0};
 /* Keep the family dinner, adjust one person's plate: trim the foods driving a nutrient over, add vegetables */
 const RED={carb:['starch','beans'], na:['__salt','fireTom','beans','protein','starch'], sat:['__oil','protein','fat'], k:['starch','beans','fat','protein'], p:['protein','beans','starch']};
 const FLOOR={starch:.25,beans:.5,protein:.6,fat:0};
-const FOOD={chicken:'chicken',wgPasta:'pasta',brownRice:'rice',sweetPot:'sweet potato',garb:'chickpeas',cannellini:'beans',blackNSA:'beans',fireTom:'tomatoes',eggs:'eggs',salmon:'salmon',shrimpRaw:'shrimp',porkLoin:'pork',groundBeef:'beef',tuna:'tuna',avocado:'avocado'};
+const FOOD={chicken:'chicken',wgPasta:'pasta',brownRice:'rice',sweetPot:'sweet potato',garb:'chickpeas',cannellini:'beans',blackNSA:'beans',fireTom:'tomatoes',eggs:'eggs',salmon:'salmon',shrimpRaw:'shrimp',porkLoin:'pork',groundBeef:'beef',tuna:'tuna',avocado:'avocado',pinkBeans:'beans',lentils:'lentils',potatoes:'potatoes',plantain:'plantain',yuca:'yuca',bistec:'steak',groundTurkey:'turkey'};
 const cutLabel=(id,t)=>`${t<=.3?'just a little':t<=.6?'half the':'less'} ${FOOD[id]||short(byId[id].name).toLowerCase()}`;
 const _adj=new Map();
 function adjust(r,m){
@@ -1081,7 +1117,7 @@ function planFor(store){
   let seed=S.seed; const r1=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
   const okAt=rec=>!avoided(rec)&&rec.items.every(([id])=>usable(itemAt(store,id)))&&!allergyBlock(rec,store)&&!healthBlock(rec);
   const gout=hasCond('gout');
-  const pool=R.filter(okAt).map(rec=>({rec,s:rec.items.reduce((s,[id,q])=>s+unitPrice(itemAt(store,id))*q,0)-(rec.items.some(([id])=>byId[id].prefer)?.4:0)-(liked(rec)?3:0)+(gout&&rec.items.some(([id])=>PURINE.includes(id))?4:0)+r1()*1.5})).sort((a,b)=>a.s-b.s).map(x=>x.rec);
+  const pool=R.filter(okAt).map(rec=>({rec,s:rec.items.reduce((s,[id,q])=>s+unitPrice(itemAt(store,id))*q,0)-(rec.items.some(([id])=>byId[id].prefer)?.4:0)-(liked(rec)?3:0)-(S.cuisines&&S.cuisines.length&&rec.cu&&rec.cu.some(c=>S.cuisines.includes(c))?3:0)+(gout&&rec.items.some(([id])=>PURINE.includes(id))?4:0)+r1()*1.5})).sort((a,b)=>a.s-b.s).map(x=>x.rec);
   const rot=(S.rot||[]).map(id=>pool.find(r=>r.id===id)).filter(Boolean);
   const off=rot.length>7?(Math.floor(dayDate(0).getTime()/6048e5)*7)%rot.length:0;  // more than 7: take turns week to week
   const fixed=rot.length>7?[...rot.slice(off),...rot.slice(0,off)].slice(0,7):rot;
