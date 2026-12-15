@@ -445,6 +445,8 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .proftiles button{font:inherit;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:72px;box-shadow:var(--shadow)}
 .proftiles button b{font-size:17px}.proftiles button span{font-size:13px;color:var(--muted);line-height:1.3}
 .proftiles button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}.proftiles button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+.tk{border-left:4px solid var(--accent);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:4px;align-items:flex-start}.tk.health{border-color:#d9822b}.tk.savings{border-color:#3b6fb6}
+.tk p{margin:0;line-height:1.4}.tk p b{font-family:var(--f-display);font-size:22px;margin-right:2px}.tkk{font-size:12px;font-weight:800;color:var(--muted)}
 /* plans, dashboard, monthly review */
 #snapForm input,#snapForm textarea,#buyForm input{width:100%;box-sizing:border-box;min-width:0}
 #snapForm label,#buyForm label{min-width:0}
@@ -1134,7 +1136,7 @@ function welcomeSavings(){ let M=null, keep=null;
   const incAll=Object.values(S.verified||{}).reduce((t,v)=>t+(+v||0),0), incD=S.since?new Date(S.since):null;
   const inc=`<div><small style="display:block;font-size:13px;color:var(--muted)">Savings since inception</small><b style="font-family:var(--f-display);font-size:28px;color:var(--accent)">${money(incAll)}</b><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">${incD&&!isNaN(incD)?'Since '+incD.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', confirmed by your receipts':'Counting starts with your first receipt'}</span></div>`;
   try{ keep=[HHP,HHSTORE]; HHP='3m'; HHSTORE=''; M=hhModel(); }catch(e){ M=null; } finally{ if(keep){ HHP=keep[0]; HHSTORE=keep[1]; } }
-  if(!M||(!M.trips.length&&!M.gap)) return `${inc}<p class="small" style="margin:0">Your spending over the last 3 months, the stores you used and your top items show here once you import a store export, load a receipt or add a card total in <b>Analytics → Household</b>.</p>`;
+  if(!M||(!M.trips.length&&!M.gap)) return `${inc}<p class="small" style="margin:0">Your spending over the last 3 months, the stores you used and your top items show here once you import a store export, load a receipt or add a card total in <b>Analytics → Money</b>.</p>`;
   const range=`${monName(M.months[0],'short')}–${monName(M.months[M.months.length-1],'short')}`;
   const st={}; M.trips.forEach(t=>{ st[t.store]=(st[t.store]||0)+t.tot; }); const stores=Object.entries(st).sort((a,b)=>b[1]-a[1]);
   const it={}; M.lines.filter(x=>!/\(from receipt\)$/.test(x.item)).forEach(x=>{ const o=it[x.item]=it[x.item]||{v:0,t:new Set()}; o.v+=x.amt; o.t.add(x.t.rid); }); const top=Object.entries(it).sort((a,b)=>b[1].v-a[1].v).slice(0,3);
@@ -1950,16 +1952,104 @@ function moneyGoesCard(x){ const cats={}; x.rows.forEach(r=>{ if(r.p.noPrice) re
   const tot=Object.values(cats).reduce((a,b)=>a+b,0)||1, list=Object.entries(cats).sort((a,b)=>b[1]-a[1]).slice(0,6), mx=list.length?list[0][1]:1;
   return `<section class="card"><h2>Where your money goes</h2><p class="small" style="margin:0">This week's list by category. Receipts add your real spending.</p>
     ${list.map(([c,v])=>`<div style="display:flex;align-items:center;gap:10px;font-size:15px"><span style="width:120px">${esc(c)}</span><span style="flex:1;height:10px;border-radius:99px;background:var(--line);overflow:hidden"><i style="display:block;height:100%;width:${v/mx*100}%;background:var(--accent)"></i></span><b style="width:44px;text-align:right">${Math.round(v/tot*100)}%</b></div>`).join('')}</section>`; }
-function vAnalytics(x){ const sw=`<div class="seg" role="group" aria-label="Analytics view" style="margin:0;grid-template-columns:repeat(2,minmax(0,1fr))"><button data-aview="summary" aria-pressed="${AVIEW==='summary'}">Summary</button><button data-aview="household" aria-pressed="${AVIEW==='household'}">Household</button></div>`;
-  if(AVIEW==='household') return sw+householdView();
-  return `${sw}<div><p class="sub">Spending, savings and progress</p><h1>Your analytics</h1></div>
-  ${S.tier!=='none'||Object.keys(S.verified).length?reviewCard():''}
-  ${hhTeaser()}
-  ${savingsCard(x)}
-  ${valueCard(x)}
-  ${S.tier==='none'&&!Object.keys(S.verified).length?reviewCard():''}
-  ${healthCard()}
-  <details class="more"><summary>Insights: sale days, tips, why this plan</summary><div class="in">${vInsights(x)}</div></details>`; }
+/* ================= Analytics, simplified: Overview · Money · Food & health ================= */
+const FOOD_GROUPS=[['Fruits and vegetables',c=>c==='Produce'],['Protein and dairy',c=>/^(Meat and seafood|Meat|Seafood|Dairy and eggs|Dairy|Protein)$/.test(c)],['Grains',c=>/^(Bread and grains|Grains|Bakery)$/.test(c)],['Snacks, sweets and drinks',c=>/^(Snacks and sweets|Beverages|Snacks|Sweets)$/.test(c)],['Everything else',()=>true]];
+const PROCESSED=/bacon|hot dog|deli|salami|pepperoni|bologna|sausage|\bham\b|jerky/i;
+function foodMix(M){ const g={}; FOOD_GROUPS.forEach(([n])=>g[n]=0); let tot=0;
+  M.food.forEach(x=>{ const grp=FOOD_GROUPS.find(([,f])=>f(x.cat))[0]; g[grp]+=x.amt; tot+=x.amt; });
+  const proc=M.food.filter(x=>PROCESSED.test(x.item)).reduce((a,x)=>a+x.amt,0);
+  return {g,tot,proc}; }
+function anModel(){ const keep=[HHP,HHSTORE]; HHP='3m'; HHSTORE=''; let M=null; try{ M=hhModel(); }finally{ HHP=keep[0]; HHSTORE=keep[1]; } return M; }
+function hasData(M){ return M&&(M.trips.length||M.gap>0); }
+function nMonths(M){ return Math.max(1,M.months.filter(ym=>M.trips.some(t=>t.ym===ym)).length); }
+function benchLevel(M){ const d=new Date(), cur=ymOf(d), frac=d.getDate()/new Date(d.getFullYear(),d.getMonth()+1,0).getDate();
+  const ms=M.months.filter(ym=>M.trips.some(t=>t.ym===ym)||M.src.card[ym]!=null); const f=ms.reduce((a,ym)=>a+(ym===cur?frac:1),0)||1;
+  const lv=[['thrifty',hhCost('thrifty')],['low-cost',hhCost('low')],['moderate',hhCost('moderate')],['liberal',hhCost('liberal')]].map(([k,v])=>[k,v*f]); const you=M.foodAtHome;
+  if(you<lv[0][1]) return {label:'Below thrifty',pos:0}; if(you>=lv[3][1]) return {label:'Above liberal',pos:4};
+  const i=lv.findIndex((x,k)=>you>=x[1]&&you<lv[k+1][1]); return {label:`${lv[i][0][0].toUpperCase()+lv[i][0].slice(1)} to ${lv[i+1][0]}`,pos:i+1}; }
+
+/* Takeaways: what the numbers mean and one thing to try. Money and health, most useful first. */
+function takeaways(M){ const out=[], n=nMonths(M), mo=v=>$0(v/n)+' a month';
+  if(hasData(M)){ const F=foodMix(M), share=k=>F.tot?F.g[k]/F.tot:0;
+    // health
+    const fv=share('Fruits and vegetables'), sw=share('Snacks, sweets and drinks');
+    if(F.tot>0&&sw>=.12) out.push({k:'Health',big:pct0(sw),t:`of your food money went to snacks, sweets and drinks: about ${mo(F.g['Snacks, sweets and drinks'])}.`,tip:'Swapping half of it for fruit or nuts on sale keeps the budget and cuts added sugar.',btn:['See what’s on sale','data-go="shop"'],score:3+sw*10});
+    if(F.tot>0&&fv<.25) out.push({k:'Health',big:pct0(fv),t:`of your food money went to fruits and vegetables.`,tip:'Adding one produce item that’s on sale each week is the cheapest way to raise it.',btn:['See what’s on sale','data-go="shop"'],score:3+(.25-fv)*10});
+    else if(F.tot>0) out.push({k:'Health',big:pct0(fv),t:`of your food money went to fruits and vegetables. That’s a strong share.`,tip:'Buying them on sale and using them first keeps that share from turning into waste.',btn:null,score:1});
+    if(F.proc>=10) out.push({k:'Health',big:$0(F.proc),t:`on processed meats like bacon, sausage and deli meat in 3 months.`,tip:S.rules&&S.rules.pm?'Your food rules skip these at dinner, so these are likely breakfast and lunch buys.':'You can set a food rule to leave these out of your dinners.',btn:['Food rules','data-go="me" data-prof="household"'],score:2});
+    // money
+    const st={}; M.trips.forEach(t=>st[t.store]=(st[t.store]||0)+t.tot); const top=Object.entries(st).sort((a,b)=>b[1]-a[1])[0];
+    if(top&&M.paidTrips&&top[1]/M.paidTrips>=.4) out.push({k:'Money',big:pct0(top[1]/M.paidTrips),t:`of what you spent went to ${esc(top[0])}.`,tip:'Your biggest store is where comparing prices pays off most. Check Sales before each trip there.',btn:['Compare this week','data-go="shop"'],score:2.5});
+    if(M.nonfood>0&&M.shelf&&M.nonfood/M.shelf>=.12) out.push({k:'Money',big:$0(M.nonfood),t:`of your grocery spending wasn’t food (${pct0(M.nonfood/M.shelf)}): household, personal care and other items.`,tip:'Track these on their own so your food budget shows what you really eat.',btn:null,score:2+M.nonfood/M.shelf*5});
+    if(M.gap>25) out.push({k:'Money',big:$0(M.gap),t:`of card spending has no receipt behind it.`,tip:'Loading those receipts shows what it bought and turns it into savings you can verify.',btn:['Load a receipt','data-rec="open"'],score:2.2});
+    const ev=M.trips.filter(t=>t.event).reduce((a,t)=>a+t.tot,0);
+    if(ev>0) out.push({k:'Money',big:$0(ev),t:`went to holidays and parties.`,tip:'Buy non-perishables for the next one when they go on sale in the weeks before.',btn:null,score:1.5});
+  }
+  const ver=Object.values(S.verified||{}).reduce((a,v)=>a+(+v||0),0);
+  out.push(ver>0?{k:'Savings',big:money(ver),t:`saved since you started, confirmed by your receipts.`,tip:S.goalName?`Move it to ${esc(S.goalName)} so it doesn’t get spent.`:'Name a savings goal so it goes somewhere on purpose.',btn:['Savings goal','data-goaledit="1"'],score:2.4}
+    :{k:'Savings',big:'$0',t:'verified so far. Savings count once a receipt confirms them.',tip:'Load your next receipt after you shop.',btn:['Load a receipt','data-rec="open"'],score:1.8});
+  const money2=out.filter(x=>x.k!=='Health').sort((a,b)=>b.score-a.score).slice(0,2), health=out.filter(x=>x.k==='Health').sort((a,b)=>b.score-a.score).slice(0,2);
+  return [...money2,...health]; }
+function takeawaysCard(M){ const T=takeaways(M);
+  return `<section class="card" id="takeaways"><h2>What your numbers say</h2>
+    ${T.map(x=>`<div class="tk ${x.k.toLowerCase()}"><span class="tkk">${x.k}</span><p><b>${x.big}</b> ${x.t}</p><p class="small" style="margin:0">${x.tip}</p>${x.btn?`<button class="addbtn" ${x.btn[1]}>${x.btn[0]}</button>`:''}</div>`).join('')}
+    ${hasData(M)?`<p class="small" style="margin:0">From your last 3 months${S.hhSample?' (sample data)':''}.</p>`:''}</section>`; }
+
+function overviewView(x){ const M=anModel(), ok=hasData(M), F=ok?foodMix(M):null, ver=Object.values(S.verified||{}).reduce((a,v)=>a+(+v||0),0);
+  const tiles=`<div class="hhtiles">
+    <div><small>Spent, last 3 months</small><b>${ok?$0(M.paid):'—'}</b><span>${ok?`${M.trips.length} trips`:'Add spending in Money'}</span></div>
+    <div><small>Savings since inception</small><b style="color:var(--accent)">${money(ver)}</b><span>confirmed by receipts</span></div>
+    <div><small>Food vs. USDA plans</small><b style="font-size:20px">${ok?benchLevel(M).label:'—'}</b><span>for a household like yours</span></div>
+    <div><small>Fruits and vegetables</small><b>${ok&&F.tot?pct0(F.g['Fruits and vegetables']/F.tot):'—'}</b><span>of food spending</span></div></div>`;
+  const empty=ok?'':`<section class="card"><h2>Start with your spending</h2><p class="small" style="margin:0">Import a store export, load a receipt or add your card total, and this page turns it into plain takeaways about money and food.</p>
+    <div class="row2"><button class="btn pri" data-aview="money">Add spending</button><button class="btn sec" data-hh="sample">See sample data</button></div></section>`;
+  const sample=S.hhSample?`<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>Sample data.</b> A made-up household.</span><button class="addbtn" data-hh="sampleoff">Clear</button></div>`:'';
+  return `${sample}${tiles}${empty}${takeawaysCard(M)}
+  ${S.tier!=='none'||Object.keys(S.verified).length?reviewCard():''}`; }
+
+function moneyView(x){ const M=hhModel();
+  const ok=hasData(M);
+  const ctl=`<div class="hhctl"><select id="hhPeriod" aria-label="Period">${[['year','This year'],['3m','Last 3 months'],['12m','Last 12 months'],['all','All data']].map(([k,l])=>`<option value="${k}"${HHP===k?' selected':''}>${l}</option>`).join('')}</select>
+    <select id="hhStore" aria-label="Store"><option value="">All stores</option>${M.stores.map(s=>`<option${HHSTORE===s?' selected':''}>${esc(s)}</option>`).join('')}</select></div>`;
+  const sample=S.hhSample?`<div class="banner" style="display:flex;justify-content:space-between;align-items:center;gap:10px"><span><b>Sample data.</b> A made-up household.</span><button class="addbtn" data-hh="sampleoff">Clear</button></div>`:'';
+  const add=`<section class="card"><h2>Add spending</h2><p class="small" style="margin:0">Store exports, receipts and card totals. It all stays on this device.</p>
+    <div class="row2"><button class="btn pri" data-hh="import">Import a store export</button><button class="btn sec" data-rec="open">Load a receipt</button></div>
+    <div class="row2"><button class="btn sec" data-addbuy="1">Add a purchase</button><button class="btn sec" data-spend="${LAST_YM}">Add a card total</button></div>
+    ${!S.hhSample&&S.hhLines.length?`<button class="btn sec" data-hh="clearimports" style="color:var(--bad)">Remove imported store exports</button>`:''}${S.hhSample||ok?'':'<button class="btn sec" data-hh="sample">See it with sample data</button>'}</section>`;
+  const sav=savingsCard(x);
+  if(!ok) return `${sav}${S.tier!=='none'||Object.keys(S.verified).length?'':reviewCard()}${add}`;
+  // where the money goes: by store and by category
+  const T=M.trips, byStore={}; T.forEach(t=>byStore[t.store]=(byStore[t.store]||0)+t.tot); if(!HHSTORE&&M.gap>0) byStore['Card, no receipt']=M.gap;
+  const storeRows=Object.entries(byStore).sort((a,b)=>b[1]-a[1]).map(([s,v])=>({l:s,v,c:s==='Card, no receipt'?'#9aa59f':M.color(s)}));
+  const cats={}; M.lines.forEach(l=>{ cats[l.cat]=cats[l.cat]||{}; cats[l.cat][l.t.store]=(cats[l.cat][l.t.store]||0)+l.amt; });
+  const catRows=Object.entries(cats).map(([c,o])=>({l:c,v:Object.values(o).reduce((a,b)=>a+b,0),parts:Object.entries(o).map(([s,v])=>({n:s,v,c:M.color(s)}))})).sort((a,b)=>b.v-a.v);
+  const detail=householdView().replace(/^[\s\S]*?<section class="card" id="hhLede">/,'<section class="card" id="hhLede">').replace(/<section class="card"><h2>Add more<\/h2>[\s\S]*$/,'').replace(/<section class="card[^"]*"><h2>(How your food spending compares|Your insights|Paid by month|Where the money goes)<\/h2>[\s\S]*?<\/section>/g,'');
+  return `${sample}${ctl}
+  <section class="card"><h2>Where the money goes</h2>
+    <div class="bgrp" style="margin-top:0">By store</div>${hhBars(storeRows,r=>$0(r.v)+' · '+pct0(r.v/M.paid))}
+    <div class="bgrp">By category</div>${catRows.length?hhBars(catRows.slice(0,8),r=>$0(r.v)+' · '+pct0(r.v/M.shelf)):'<p class="small" style="margin:0">Categories come from itemized exports and receipts.</p>'}
+    ${catRows.length>8?`<p class="small" style="margin:0">${catRows.length-8} smaller categories are in the full detail below.</p>`:''}</section>
+  <section class="card"><h2>Paid by month</h2>${hhMonthly(M)}</section>
+  ${sav}
+  ${S.tier!=='none'||Object.keys(S.verified).length?'':reviewCard()}
+  <details class="more"><summary>Full spending detail: trips, events, items, stores</summary><div class="in">${detail}</div></details>
+  ${add}`; }
+
+function healthView(x){ const M=anModel(), ok=hasData(M), F=ok?foodMix(M):null;
+  const mix=ok&&F.tot?`<section class="card"><h2>What your food money buys</h2><p class="small" style="margin:0">Last 3 months of itemized food${S.hhSample?' (sample data)':''}. Prices, not portions, so a share here isn’t the same as a share of your plate.</p>
+    ${hhBars(FOOD_GROUPS.map(([n])=>({l:n,v:F.g[n],c:n==='Fruits and vegetables'?'var(--accent)':n.startsWith('Snacks')?'#d9822b':'#8fa79a'})).filter(r=>r.v>0),r=>pct0(r.v/F.tot)+' · '+$0(r.v/nMonths(M))+'/mo')}
+    ${F.proc>0?`<p class="small" style="margin:0">Processed meats (bacon, sausage, deli): <b>${$0(F.proc)}</b> in 3 months.</p>`:''}</section>`
+    :`<section class="card"><h2>What your food money buys</h2><p class="small" style="margin:0">Once you add itemized store exports or receipts in Money, you’ll see how much goes to fruits and vegetables, protein, grains and snacks.</p>${S.hhSample?'':'<button class="btn sec" data-hh="sample">See sample data</button>'}</section>`;
+  const bench=ok?`<section class="card bench"><h2>Food cost vs. USDA plans</h2>${(()=>{ const keep=[HHP,HHSTORE]; HHP='3m'; HHSTORE=''; try{ return hhBench(M); }finally{ HHP=keep[0]; HHSTORE=keep[1]; } })()}</section>`:'';
+  return `${mix}${bench}${healthCard()}${valueCard(x)}
+  <details class="more"><summary>Sale days, tips and why this plan</summary><div class="in">${vInsights(x)}</div></details>`; }
+
+function vAnalytics(x){ if(AVIEW==='household'||AVIEW==='detail') AVIEW='money'; if(!['overview','money','health'].includes(AVIEW)) AVIEW='overview';
+  const sw=`<div class="seg" role="group" aria-label="Analytics view" style="margin:0;grid-template-columns:repeat(3,minmax(0,1fr))">${[['overview','Overview'],['money','Money'],['health','Food & health']].map(([k,l])=>`<button data-aview="${k}" aria-pressed="${AVIEW===k}">${l}</button>`).join('')}</div>`;
+  const sub={overview:'What your numbers say',money:'Spending and savings',health:'What your food money buys'}[AVIEW];
+  return `<div><p class="sub">${sub}</p><h1>Your analytics</h1></div>${sw}
+  ${AVIEW==='overview'?overviewView(x):AVIEW==='money'?moneyView(x):healthView(x)}`; }
+
 /* ----- receipt (demo reading) ----- */
 const READ=['Reading the lines','Verifying prices against this week’s ad','Verifying your savings','Saving prices to your history','Updating your pantry'];
 function recCompute(){ const x=snapshot(); const typed=parseFloat(REC.total); const priced=x.rows.filter(r=>!r.p.noPrice);
@@ -2328,7 +2418,7 @@ document.addEventListener('change',e=>{ if(e.target.id==='sinceIn'){ S.since=e.t
    Everything here stays on this device. Imported store exports (hhLines) and trip tags (hhTags) are never sent to an account. */
 if(!Array.isArray(S.hhLines)) S.hhLines=[];
 if(!S.hhTags||typeof S.hhTags!=='object') S.hhTags={};
-let AVIEW='summary', HHP='year', HHSTORE='', HH_IMPORT=null;
+let AVIEW='overview', HHP='year', HHSTORE='', HH_IMPORT=null;
 const HH_COLORS=['#1c6a42','#d9822b','#3b6fb6','#8a5cb8','#c44d58','#4b9e9b','#9a8a3a'];
 const NONFOOD=c=>/^Not food/.test(c);
 /* Category from the item name, when the export doesn't give one */
@@ -2449,7 +2539,7 @@ function hhBench(M){ const dm=M.months.filter(ym=>M.trips.some(t=>t.ym===ym)||M.
   let where; if(you<lv[0].v) where=`below the thrifty level`; else if(you>=lv[3].v) where='above the liberal level'; else { const i=lv.findIndex((x,k)=>you>=x.v&&you<lv[k+1].v); where=`between ${names[lv[i].k]} and ${names[lv[i+1].k]}`; }
   const lo=Math.min(lv[0].v*.7,you*.9), hi=Math.max(lv[3].v*1.25,you*1.1), X=v=>(v-lo)/(hi-lo)*100;
   const A=S.members.filter(m=>m.age==='adult').length, K=S.members.length-A;
-  return `<p class="hhbig2">In ${hhPeriodLab().toLowerCase()} you spent about <b>${$0(you)}</b> on food at home, which is <b>${where}</b>.</p>
+  return `<p class="hhbig2">${({year:'This year','3m':'In the last 3 months','12m':'In the last 12 months',all:'Since you started'})[HHP]} you spent about <b>${$0(you)}</b> on food at home, which is <b>${where}</b>.</p>
   <div class="hhg"><div class="hhgb">${[lo,...lv.map(x=>x.v),hi].slice(0,-1).map((a,i,arr)=>{ const b=i<4?lv[i].v:hi; return `<i style="left:${X(a)}%;width:${X(b)-X(a)}%;opacity:${.15+i*.17}"></i>`; }).join('')}</div>
     ${lv.map((x,i)=>`<span class="hhgt${i%2?' lo':''}" style="left:${X(x.v)}%"><s></s>${names[x.k]}<br>${$0(x.v)}</span>`).join('')}<span class="hhgy" style="left:${Math.max(4,Math.min(96,X(you)))}%">You ${$0(you)}</span></div>
   <p class="small" style="margin:0">USDA food plans for ${A} adult${A===1?'':'s'}${K?` and ${K} kid${K===1?'':'s'}`:''} (from Profile), added up over the ${n} month${n===1?'':'s'} with spending data, with this month counted to today. Your number is itemized food plus spending with no item detail. ${M.cardMonths<n&&!S.hhSample&&!HHSTORE?`Only ${M.cardMonths} of ${n} months have a card total, so your number may be low.`:''}</p>`; }
@@ -2535,7 +2625,7 @@ function doImport(map,storeName){ const I=HH_IMPORT, rows=I.rows.slice(1), g=(r,
 /* ---------- Events ---------- */
 document.addEventListener('click',e=>{ const t=e.target.closest('button,a,[data-aview]'); if(!t||!S.onboarded) return; const d=t.dataset, keep=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); };
   if(d.aview){ AVIEW=d.aview; window.scrollTo(0,0); render(); return; }
-  if(d.hh==='sample'){ S.hhSample=true; AVIEW='household'; HHSTORE=''; window.scrollTo(0,0); render(); toast('Showing a made-up household'); return; }
+  if(d.hh==='sample'){ S.hhSample=true; if(AVIEW==='summary') AVIEW='overview'; HHSTORE=''; window.scrollTo(0,0); render(); toast('Showing a made-up household'); return; }
   if(d.hh==='sampleoff'){ S.hhSample=false; HHSTORE=''; keep(); toast('Sample data cleared'); return; }
   if(d.hh==='import'){ HH_IMPORT=null; openSheet(importSheet()); return; }
   if(d.hh==='clearimports'){ S.hhLines=[]; keep(); toast('Imported store exports removed from this device'); return; }
