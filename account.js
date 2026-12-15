@@ -84,7 +84,7 @@
     let path=null;
     if(file){ const blob=await shrink(file); if(blob){ path=user.id+'/'+b.id+'.jpg'; const up=await sb.storage.from('receipts').upload(path,blob,{contentType:'image/jpeg',upsert:true}); if(up.error) path=null; } }
     const {error}=await sb.from('receipts').insert({ledger_id:b.id,store:b.store,total:b.amt,purchased_on:b.d,photo_path:path});
-    if(!error&&(S.tier==='savings'||S.tier==='coaching')){ S.checks[b.id]={status:'waiting',found:0,created_at:new Date().toISOString()}; redraw(); toast('Sent to us. Checked within 48 hours.'); }
+    if(!error){ redraw(); toast('Receipt saved to your account'); }
     push(false);
   };
   A.removeBuy=async function(id){

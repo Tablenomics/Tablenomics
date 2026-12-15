@@ -2677,7 +2677,6 @@ function weekSavings(wk){ setBaseline(); const v=S.vparts[wk]||null, ym=wk.slice
   const less=v&&+S.baseWeek>0?Math.max(0,S.baseWeek-v.spent-ads-store):0;
   const parts=[['Spending less than usual',less,v?(+S.baseWeek>0?`vs. your usual ${$0(S.baseWeek)} a week`:'Needs your usual weekly spending'):'Counts once this week’s receipt is in'],
     ['Less food thrown out',waste,S.baseWaste>0?`vs. ${money(S.baseWaste)} a week before`:'Counts once you’ve logged waste for a while'],
-    ['Price errors on receipts',errors,'Found when we check your receipts'],
     ['Cheaper store choices',store,v?'Buying where it costs less':'Counts once this week’s receipt is in']];
   const ours=parts.reduce((a,p)=>a+p[1],0);
   return {parts,ours,ads,total:ours+ads,verified:!!v}; }
@@ -2779,7 +2778,6 @@ function seedSample(){ if(S.sampleSeed) return; const R={verified:[],vparts:[],e
     if(S.verified[wk]==null){ S.verified[wk]=+(ADS[i]+STO[i]).toFixed(2); R.verified.push(wk); }
     if(!S.vparts[wk]){ S.vparts[wk]={ads:ADS[i],store:STO[i],spent:+(base-LESS[i]-ADS[i]-STO[i]).toFixed(2)}; R.vparts.push(wk); }
     if(S.expHist&&S.expHist[wk]==null){ S.expHist[wk]=+(ADS[i]+STO[i]+0.8).toFixed(2); R.expHist.push(wk); }
-    if(ERR[i]>0){ const id='smp'+n, at=new Date(ds[2]+'T12:00:00').toISOString(); if(!S.checks[id]){ S.checks[id]={status:'checked',found:ERR[i],created_at:at,checked_at:at}; R.checks.push(id); } }
     if(!S.eng[wk]){ S.eng[wk]={days:[ds[0],ds[2],ds[5]].slice(0,n===6?1:3),meals:1,shop:n===6?0:1,receipt:1,logs:NLOG[i],plan:0,views:{review:1}}; R.eng.push(wk); }
     for(let k=0;k<NLOG[i];k++){ const d=ds[k]; if(!S.ate[d]){ S.ate[d]={s:ATE[(k+i)%7]}; R.ate.push(d); } } }
   { const wk=weekKey(), ds=weekDates(wk);  /* this week so far: receipt in, a few dinners logged */
@@ -2933,7 +2931,7 @@ const PLANS={
  free:{name:'Tablenomics app',kind:'You do it',price:'Free',fee:0,
   inc:['Connect your stores','Your food spending by store and category','Holidays, parties and one-time buys set apart','How your food spending compares with USDA food plans for a household like yours','Your pantry and at-home list']},
  savings:{name:'Coaching plan',kind:'We do the weekly work · paid up front',price:'$10 a month, or $100 a year (2 months free)',fee:10,tag:'Recommended',
-  inc:['Everything in the free app','This week’s sales from your stores, picked for what you actually buy','Purchase check: the products you buy checked against allergies, foods to avoid, food rules, and diabetes, cholesterol, blood pressure and kidney needs','Meals built from what you buy, in your food culture','A target of $10 a week saved, plus what you save from the store ads','Receipts verified and a savings tracker toward your goal','A monthly review of your savings after the fee, with a running total']},
+  inc:['Everything in the free app','This week’s sales from your stores, picked for what you actually buy','Purchase check: the products you buy checked against allergies, foods to avoid, food rules, and diabetes, cholesterol, blood pressure and kidney needs','Meals built from what you buy, in your food culture','A target of $10 a week saved, plus what you save from the store ads','Your receipts prove what you saved and fill in stores without an account','A savings tracker toward your goal','A monthly review of your savings after the fee, with a running total']},
  coaching:{name:'Health coaching',kind:'With a registered dietitian',price:'Coming soon',fee:10,
   inc:['Set your health needs with a registered dietitian','Meals built for those needs','Log what you ate in one tap','See your health progress over time']}};
 const TIER_FEE={free:0,savings:10,coaching:10};
@@ -2959,7 +2957,7 @@ if(S.billing!=='year') S.billing='month';
 const tierFee=()=>!TIER_FEE[S.tier]?0:S.billing==='year'?YEAR_PRICE/12:TIER_FEE[S.tier];
 const hasSavings=()=>S.tier==='savings'||S.tier==='coaching';
 const paidTier=hasSavings;
-const isCoached=hasSavings;
+const isCoached=()=>false; /* no manual receipt checks: receipts prove savings and fill in stores without an account */
 const ACCT=()=>window.TNA||{state:'off'};
 
 /* Spending for a month: purchases you logged, plus the card total for anything not logged */
@@ -3029,7 +3027,7 @@ function addBuy(rec){ const e={id:uid('b'),d:rec.d,store:rec.store,amt:+(+rec.am
 /* Monthly review: verified savings, minus the fee, and a running total since you started */
 let REVM=null;
 function monthSavings(ym){ const ver=Object.entries(S.verified).filter(([k])=>k.slice(0,7)===ym).reduce((a,[,v])=>a+(+v||0),0);
-  const found=Object.entries(S.checks).filter(([,c])=>c.status==='checked'&&ymOfIso(c.checked_at||c.created_at)===ym).reduce((a,[,c])=>a+(+c.found||0),0);
+  const found=0;
   let less=0; Object.keys(S.vparts||{}).filter(k=>k.slice(0,7)===ym).forEach(k=>{ less+=weekSavings(k).parts[0][1]; });
   const waste=+S.baseWaste>0&&S.waste[ym]!=null?Math.max(0,S.baseWaste*4.345-(+S.waste[ym]||0)):0;
   return {ver,found,less,waste,total:ver+found+less+waste}; }
@@ -3051,7 +3049,6 @@ function reviewCard(){ const cur=ymOf(new Date()), ym=REVM||cur, m=monthNet(ym),
   const rows=[['Verified savings from receipts (store ads and cheaper stores)',money(m.ver)]];
   if(m.less) rows.push(['Spending less than usual',money(m.less)]);
   if(m.waste) rows.push(['Less food thrown out',money(m.waste)]);
-  if(isCoached()||m.found) rows.push(['Price errors and missed deals found on your receipts',money(m.found)]);
   if(m.fee) rows.push([feeLab,'−'+money(m.fee)]);
   
   const recs=reviewRecs(ym);

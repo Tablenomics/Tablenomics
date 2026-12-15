@@ -16,12 +16,7 @@ Accounts stay off until `config.js` is filled in. Until then the app works as be
 ## Your weekly work (in the Supabase dashboard)
 
 - **Set a client's plan.** Go to Table Editor > `households`, find the client's row, and set `tier` to `free`, `savings` or `coaching`. Set `since` to the date billing started. The app then shows the plan as "Set by Tablenomics", and the monthly review uses the fee ($10 a month, or $100 a year shown as $8.33 a month). Billing is set in the app (`billing`: `month` or `year`). The `snapshot` column is no longer used (the paid Snapshot was retired on Dec 15, 2026).
-- **Check receipts within 48 hours.** Go to Table Editor > `receipts` and filter for `status = waiting`. The photo is in Storage > `receipts` > the client's folder, at the path in `photo_path`. When you're done:
-  - set `status` to `checked`
-  - set `found` to the dollars of price errors and missed deals
-  - add a short `coach_note` if you like
-
-  The check time is recorded automatically, and `found` counts toward the client's monthly review.
+- **Receipts.** There's no receipt checking to do. Receipts a client saves are kept in Storage > `receipts` as their own record: they prove the savings shown in the app and fill in stores that have no account. The `status`, `found` and `coach_note` columns are no longer used (receipt checks were dropped on Dec 15, 2026).
 
 Find a client's email with this query in SQL Editor:
 
