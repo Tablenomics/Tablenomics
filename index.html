@@ -452,6 +452,8 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .pcg .addbtn{align-self:flex-start}
 .walert{background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}.wah{display:flex;justify-content:space-between;align-items:center;gap:8px}.wah b{font-size:17px}
 .war{border-left:4px solid #d9822b;padding:2px 0 2px 10px;display:flex;flex-direction:column;gap:2px}.war.bad{border-left-color:var(--bad)}.war b{font-size:16px}.wtag{font-size:12px;font-weight:800;color:var(--muted)}.war.bad .wtag{color:var(--bad)}
+.cum{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}.cuh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.cuh b{font-size:18px}
+.cubar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.cubar i{display:block;height:100%;background:var(--accent)}.cutw{font-size:14px;background:var(--soft);border-radius:12px;padding:8px 10px;line-height:1.4}
 /* plans, dashboard, monthly review */
 #snapForm input,#snapForm textarea,#buyForm input{width:100%;box-sizing:border-box;min-width:0}
 #snapForm label,#buyForm label{min-width:0}
@@ -542,7 +544,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -1131,8 +1133,8 @@ function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&
     ${onb?welcomeAlerts():''}
     <div><p class="sub" style="color:var(--accent);font-weight:700">${onb?'Welcome back':'Let\u2019s get started'}</p><h1>Where are you this week?</h1><p class="small" style="margin:6px 0 0">Pick one. You can change it anytime.</p></div>
     <div class="wgrid">
-      <button data-welcome="setup">${SVG.home}<b>Profile</b><span>${onb?'Household, stores, budget and preferences':'Set up your household and stores'}</span></button>
-      <button data-welcome="plan">${here('plan')}${SVG.cal}<b>Meals</b><span>Pick this week\u2019s dinners, then compare sales</span></button>
+      <button data-welcome="setup">${SVG.home}<b>Profile</b><span>${onb?'Set up or edit household, stores, budget and preferences':'Set up your household and stores'}</span></button>
+      <button data-welcome="plan">${here('plan')}${SVG.cal}<b>Meals</b><span>Pick this week\u2019s meals, then compare sales</span></button>
       <button data-welcome="shop">${here('shop')}${SVG.cart}<b>List</b><span>Add items, then send it to the store or take it shopping</span></button>
       <button data-welcome="rec" class="fast">${here('rec')||'<i>Fastest start</i>'}${SVG.rec}<b>Receipt</b><span>Check what you paid and what you saved</span></button>
     </div>
@@ -1144,14 +1146,17 @@ function welcomeAlerts(){ let R=null; const keep=[HHP,HHSTORE];
   const top=R.flagged.map(o=>{ const f=[...o.flags].sort((a,b)=>rank(b.g)-rank(a.g)||b.sev-a.sev)[0]; return {o,f,r:rank(f.g)}; }).sort((a,b)=>b.r-a.r||b.f.sev-a.f.sev||b.o.v-a.o.v).filter((x,i,arr)=>arr.findIndex(y=>y.f.g===x.f.g)===i).slice(0,2);
   return `<section class="walert" aria-label="Purchase alerts"><div class="wah"><b>Heads up on what you bought</b>${S.hhSample?'<span class="chip">Sample</span>':''}</div>
     ${top.map(({o,f})=>`<div class="war ${f.g==='allergy'?'bad':'warm'}"><span class="wtag">${CHECK_HEAD[f.g]}${f.for?` · for ${f.for.join(' and ')}`:''}</span><b>${esc(o.item)}</b><span class="small">${f.why}${f.swap?` Try: ${f.swap}.`:''} ${$0(o.v)} in 3 months.</span></div>`).join('')}
-    <button class="btn sec" data-walert="1">Review all ${R.flagged.length} flagged product${R.flagged.length===1?'':'s'}</button></section>`; }
+    <div class="row2"><button class="btn sec" data-walert="1">Review all ${R.flagged.length} flagged product${R.flagged.length===1?'':'s'}</button><button class="btn sec" data-whealth="1">Review your health info</button></div></section>`; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-walert]'); if(!b) return; WELCOME_DONE=true; AVIEW='health'; go('analytics'); });
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-whealth]'); if(!b) return; WELCOME_DONE=true; PROF='household'; go('me'); window.scrollTo(0,0); });
+function savGoalBar(ver){ const t=+S.goalTarget||0, p=t>0?Math.min(100,ver/t*100):0;
+  return `<div class="bar" style="margin-top:8px" role="img" aria-label="${Math.round(p)}% of your savings goal"><i style="width:${p}%"></i></div><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3;margin-top:4px">${t>0?`${Math.round(p)}% of your ${$0(t)} goal${S.goalName?' for '+esc(S.goalName):''}${p>=100?'. Goal reached!':''}`:'No savings goal set yet'}</span>${t>0?'':'<button class="addbtn" data-goaledit="1" style="margin-top:6px">Set a savings goal</button>'}`; }
 function econGraphic(){ return `<div class="econ" role="img" aria-label="Your weekly buying cycle: Meals, plan demand. Sales, compare suppliers. List, purchase list. Receipt, verify. Close, keep the savings. Review, your analytics."><ol>${[['Meals','Plan demand'],['Sales','Compare suppliers'],['List','Purchase list'],['Receipt','Verify'],['Close','Keep the savings'],['Review','Your analytics']].map((x,i)=>`<li><i>${i+1}</i><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol></div>`; }
 function welcomeSavings(){ let M=null, keep=null;
   const incAll=Object.values(S.verified||{}).reduce((t,v)=>t+(+v||0),0), incD=S.since?new Date(S.since):null;
-  const inc=`<div><small style="display:block;font-size:13px;color:var(--muted)">Savings since inception</small><b style="font-family:var(--f-display);font-size:28px;color:var(--accent)">${money(incAll)}</b><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">${incD&&!isNaN(incD)?'Since '+incD.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', confirmed by your receipts':'Counting starts with your first receipt'}</span></div>`;
+  const inc=`<div><small style="display:block;font-size:13px;color:var(--muted)">Savings since inception</small><b style="font-family:var(--f-display);font-size:28px;color:var(--accent)">${money(incAll)}</b><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">${incD&&!isNaN(incD)?'Since '+incD.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', confirmed by your receipts':'Counting starts with your first receipt'}</span>${savGoalBar(incAll)}</div>`;
   try{ keep=[HHP,HHSTORE]; HHP='3m'; HHSTORE=''; M=hhModel(); }catch(e){ M=null; } finally{ if(keep){ HHP=keep[0]; HHSTORE=keep[1]; } }
-  if(!M||(!M.trips.length&&!M.gap)) return `${inc}<p class="small" style="margin:0">Your spending over the last 3 months, the stores you used and your top items show here once you import a store export, load a receipt or add a card total in <b>Analytics → Money</b>.</p>`;
+  if(!M||(!M.trips.length&&!M.gap)) return `${inc}<p class="small" style="margin:0">Your spending over the last 3 months, the stores you used and your top items show here once you import a store export, load a receipt or add a card total in <b>Analytics → Money</b>.</p><button class="btn sec" data-wanalytics="1">Open Analytics</button>`;
   const range=`${monName(M.months[0],'short')}–${monName(M.months[M.months.length-1],'short')}`;
   const st={}; M.trips.forEach(t=>{ st[t.store]=(st[t.store]||0)+t.tot; }); const stores=Object.entries(st).sort((a,b)=>b[1]-a[1]);
   const it={}; M.lines.filter(x=>!/\(from receipt\)$/.test(x.item)).forEach(x=>{ const o=it[x.item]=it[x.item]||{v:0,t:new Set()}; o.v+=x.amt; o.t.add(x.t.rid); }); const top=Object.entries(it).sort((a,b)=>b[1].v-a[1].v).slice(0,3);
@@ -1159,7 +1164,8 @@ function welcomeSavings(){ let M=null, keep=null;
   const head=t=>`<small style="display:block;font-size:13px;color:var(--muted);margin-bottom:4px">${t}</small>`;
   return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px"><div><small style="display:block;font-size:13px;color:var(--muted)">Spent in the last 3 months (${range})</small><b style="font-family:var(--f-display);font-size:28px;color:var(--accent)">${money(M.paid)}</b><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">${M.trips.length} trip${M.trips.length===1?'':'s'}${M.gap>0?`, including ${$0(M.gap)} of card spending without receipts`:''}</span></div>${inc}</div>
   <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px"><div>${head('Stores used')}${stores.map(([s,v])=>row(esc(s),$0(v))).join('')}</div>
-  <div>${head('Top 3 items')}${top.length?top.map(([k,o],i)=>row(`${i+1}. ${esc(k)}`,money(o.v),`${o.t.size} trip${o.t.size===1?'':'s'}`)).join(''):'<p class="small" style="margin:0">Import an itemized store export to see items.</p>'}</div></div>`; }
+  <div>${head('Top 3 items')}${top.length?top.map(([k,o],i)=>row(`${i+1}. ${esc(k)}`,money(o.v),`${o.t.size} trip${o.t.size===1?'':'s'}`)).join(''):'<p class="small" style="margin:0">Import an itemized store export to see items.</p>'}</div></div><button class="btn sec" data-wanalytics="1">See all your analytics</button>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-wanalytics]'); if(!b) return; WELCOME_DONE=true; go('analytics'); });
 function welcomeSavingsOld(){ const V=S.verified||{}, wk=weekKey(), sum=a=>a.reduce((t,v)=>t+(+v||0),0);
   const all=sum(Object.values(V)), mon=sum(Object.entries(V).filter(([k])=>k.slice(0,7)===wk.slice(0,7)).map(e=>e[1])); let exp=0; try{ exp=expSave(snapshot()); }catch(e){}
   return `<div class="stat3" style="text-align:left"><div><small>Savings since inception</small><b style="color:var(--accent)">${money(all)}</b></div><div><small>Saved in ${new Date().toLocaleDateString('en-US',{month:'long'})}</small><b>${money(mon)}</b><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">Confirmed by your receipts</span></div><div><small>Expected this week</small><b>${money(exp)}</b><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">of your ${money(+S.saveTarget||0)} weekly savings goal</span><div class="bar" style="margin:4px 0" role="img" aria-label="${Math.round(S.saveTarget?Math.min(100,exp/S.saveTarget*100):0)}% of your weekly savings goal"><i style="width:${S.saveTarget?Math.min(100,exp/S.saveTarget*100):0}%"></i></div><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">Estimate from sale prices in this week’s plan</span></div></div><p class="small" style="margin:0">${(()=>{ const d=S.since?new Date(S.since):null; return d&&!isNaN(d)?'Counting since '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'. ':'Counting starts with your first receipt. '; })()}An expected saving becomes real once your receipt confirms it.</p>`; }
@@ -1602,6 +1608,7 @@ function vWeek(){
     <button class="btn ${cooked?'done':'sec'}" data-cook="${i}">${ICON.check}${cooked?'Cooked!':'Mark as cooked'}</button>
     ${starBtn(r)}
   </section>`:'<div class="card"><h2>Nothing fits this day</h2><p class="sub">Remove a food you avoid in Profile.</p></div>'}
+  ${cuCard()}
   <section class="card"><h2>All 7 dinners</h2><div class="week">${S.plan.map((p,k)=>`<button class="wrow${k===todayIdx&&sameWeek?' today':''}" data-day="${k}"><span class="d">${DAYS[k]}<small>${fmt(dayDate(k))}</small></span><span class="t">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}</span><span class="ck">${S.cooked[iso(k)]?ICON.check.replace('<svg','<svg width="22" height="22"'):''}</span></button>`).join('')}</div>
   <button class="btn sec" id="regen">${ICON.shuffle}Show me different dinners</button>${healthDisc()}</section>`;
 }
@@ -1719,6 +1726,8 @@ function vMe(){ const x=snapshot();
     ${S.members.map(memberHtml).join('')}
     ${healthDisc()}
     <button class="btn sec" id="addMem">Add a person</button></section>
+  <section class="card" id="cultureCard"><h2>Your food culture</h2><p class="small" style="margin:0">Pick the cooking you grew up with or love. "Cook from what you buy" in Meals suggests these first.</p>
+    <div class="chips" style="margin:0">${CUISINES.map(c=>`<button class="tog" data-cu="${esc(c)}" aria-pressed="${S.cuisines.includes(c)}" style="padding:6px 12px;font-size:14px">${c}</button>`).join('')}</div></section>
   <section class="card"><h2>Foods to avoid</h2><p class="small">Dinners with these come off your plan. Try "shellfish", "pork" or "dairy".</p>
     <div class="chips">${S.avoid.map((w,i)=>`<button data-rm="avoid" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')||'<span class="small">Nothing yet.</span>'}</div>
     <form class="add" data-add="avoid"><input placeholder="Add a food to avoid" aria-label="Food to avoid"><button>Add</button></form></section>
@@ -1970,7 +1979,7 @@ function moneyGoesCard(x){ const cats={}; x.rows.forEach(r=>{ if(r.p.noPrice) re
 /* ================= Purchase check: products bought vs. allergies, foods to avoid, food rules, diabetes and cholesterol =================
    Runs on this device from product names. A flag is a prompt to read the label, not a diagnosis. */
 const ALLERGEN_WORDS={milk:/\bmilk|cheese|cheddar|mozzarella|yogurt|butter\b|cream\b|creamer|whey|casein/,egg:/\beggs?\b|mayo/,fish:/salmon|tuna|cod\b|tilapia|haddock|\bfish|anchov|sardine/,shellfish:/shrimp|crab|lobster|clam|scallop|mussel|oyster/,
-  treenut:/almond|walnut|pecan|cashew|pistachio|hazelnut|macadamia/,peanut:/peanut/,wheat:/bread|pasta|rotini|spaghetti|flour|bagel|tortilla(?!.*corn)|cracker|cereal|wheat|bun\b|roll\b|cookie|cake|donut|pizza|waffle/,soy:/\bsoy|tofu|edamame/,sesame:/sesame|tahini/};
+  treenut:/almond|walnut|pecan|cashew|pistachio|hazelnut|macadamia/,peanut:/peanut/,wheat:/bread|pasta|rotini|spaghetti|flour|bagel|(?<!corn )tortilla|cracker|cereal|wheat|bun\b|roll\b|cookie|cake|donut|pizza|waffle/,soy:/\bsoy|tofu|edamame/,sesame:/sesame|tahini/};
 /* Each check: who it's for, what to look for in the product name, why, and a swap */
 const HEALTH_CHECKS=[
  {c:'diabetes',sev:2,re:/\b(cola|soda|pop\b|lemonade|sweet tea|iced tea|fruit punch|sports drink|gatorade|energy drink|juice)/,why:'Sugary drink. Liquid sugar raises blood sugar fast.',swap:'Seltzer, unsweetened tea or water with fruit'},
@@ -2029,6 +2038,115 @@ function purchaseTakeaway(M){ if(!hasData(M)) return []; const R=purchaseCheck(M
   return [{k:'Health',big:String(R.flagged.length),t:`product${R.flagged.length===1?'':'s'} you bought don\u2019t match your food rules.`,tip:'See which ones and decide whether to keep buying them.',btn:['Review products','data-aview="health"'],score:4}]; }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-pcg]'); if(!b) return; PC_OPEN[b.dataset.pcg]=!PC_OPEN[b.dataset.pcg]; const y=window.scrollY; render(); window.scrollTo(0,y); });
 
+/* ================= Cook from what you buy: meals from the household's own purchases, in their food culture =================
+   Recipes match ingredients by name against what the household buys (store exports, receipts, pantry) and this week's sales.
+   Each one is checked against allergies, foods to avoid and health focus, with a practical tweak for each condition. */
+const CUISINES=['Puerto Rican','Dominican','Cuban','Mexican','Colombian','Central American','Venezuelan','Peruvian','Italian','American','Asian'];
+if(!Array.isArray(S.cuisines)) S.cuisines=[];
+const CUI=(n,re,r,q)=>({n,re,r,q:q||n.toLowerCase()});
+/* r: p protein, s starch, v vegetable, f flavor (not counted toward what you have) */
+const CU_R=[
+ {id:'arrozpollo',name:'Arroz con pollo',cu:['Puerto Rican','Dominican','Colombian','Cuban'],mins:50,ing:[CUI('Chicken thighs',/chicken/,'p','chicken'),CUI('Rice',/\brice\b/,'s','rice'),CUI('Sofrito',/sofrito|recaito/,'f'),CUI('Green peas',/\bpeas\b|gandules/,'v','peas'),CUI('Bell pepper',/pepper/,'v','pepper'),CUI('Onion',/onion/,'v','onion'),CUI('Tomato sauce',/tomato sauce|pasta sauce/,'f','tomato sauce'),CUI('Sazón or adobo',/saz[oó]n|adobo/,'f')],
+  steps:['Season the chicken with adobo and brown it in a little oil.','Cook sofrito, onion and pepper for 3 minutes, then add tomato sauce.','Stir in rice and water, put the chicken on top, cover and simmer 25 minutes.','Add the peas for the last 5 minutes.'],
+  t:{diabetes:'Use brown rice or half rice, half cauliflower rice, and fill half the plate with salad.',chol:'Use skinless chicken and olive oil.'}},
+ {id:'habichuelas',name:'Habichuelas guisadas con arroz',cu:['Puerto Rican','Dominican'],mins:35,ing:[CUI('Pink or red beans',/pink bean|red bean|kidney bean|pinto|habichuela/,'p','beans'),CUI('Rice',/\brice\b/,'s','rice'),CUI('Sofrito',/sofrito|recaito/,'f'),CUI('Calabaza or potato',/calabaza|squash|potato/,'v','squash'),CUI('Tomato sauce',/tomato sauce|pasta sauce/,'f','tomato sauce'),CUI('Onion',/onion/,'v','onion'),CUI('Sazón',/saz[oó]n/,'f')],
+  steps:['Cook sofrito and onion in a little oil for 3 minutes.','Add beans with their liquid, tomato sauce, sazón and diced calabaza.','Simmer 20 minutes until thick. Serve over rice.'],
+  t:{diabetes:'Make the beans the star: a big scoop of beans, a small scoop of rice.',chol:'A strong fit: beans lower cholesterol. Skip the ham hock.'}},
+ {id:'picadillo',name:'Picadillo',cu:['Cuban','Puerto Rican','Mexican'],mins:30,ing:[CUI('Lean ground beef or turkey',/ground (beef|turkey)/,'p','ground beef'),CUI('Potatoes',/potato/,'s','potato'),CUI('Tomato sauce',/tomato sauce|pasta sauce/,'f','tomato sauce'),CUI('Bell pepper',/pepper/,'v','pepper'),CUI('Onion',/onion/,'v','onion'),CUI('Olives',/olive(?! oil)|aceitunas/,'f','olives'),CUI('Rice',/\brice\b/,'s','rice')],
+  steps:['Brown the meat, then pour off the fat.','Add onion, pepper and garlic and cook 5 minutes.','Add tomato sauce, diced potatoes and olives. Simmer 15 minutes.','Serve with rice and a salad.'],
+  t:{diabetes:'Swap the potatoes for zucchini or more peppers.',chol:'Use 93% lean beef or ground turkey.'}},
+ {id:'polloguisado',name:'Pollo guisado',cu:['Dominican','Puerto Rican'],mins:45,ing:[CUI('Chicken',/chicken/,'p','chicken'),CUI('Potatoes',/potato/,'s','potato'),CUI('Carrots',/carrot/,'v','carrot'),CUI('Sofrito',/sofrito|recaito/,'f'),CUI('Tomato sauce',/tomato sauce|pasta sauce/,'f','tomato sauce'),CUI('Onion',/onion/,'v','onion'),CUI('Rice',/\brice\b/,'s','rice')],
+  steps:['Season chicken with adobo, garlic and lime. Brown it.','Add sofrito, onion and tomato sauce, then potatoes, carrots and a cup of water.','Cover and simmer 30 minutes. Serve with rice.'],
+  t:{diabetes:'Fewer potatoes, more carrots and green beans; small scoop of rice.',chol:'Take the skin off before cooking.'}},
+ {id:'sancocho',name:'Sancocho',cu:['Dominican','Colombian','Puerto Rican'],mins:75,ing:[CUI('Chicken or beef',/chicken|beef/,'p','chicken'),CUI('Yuca',/yuca|cassava/,'s','yuca'),CUI('Green plantain',/plantain|pl[aá]tano/,'s','plantain'),CUI('Corn',/corn(?! tortilla)/,'s','corn'),CUI('Potatoes',/potato/,'s','potato'),CUI('Cilantro or culantro',/cilantro|culantro/,'f'),CUI('Onion',/onion/,'v','onion')],
+  steps:['Simmer the meat with onion, garlic and cilantro for 30 minutes.','Add yuca, plantain, corn and potato in chunks.','Simmer 30 minutes more, until everything is tender.'],
+  t:{diabetes:'It’s starch-heavy: pick two of the starches, not all four, and add calabaza.',chol:'Use skinless chicken instead of beef.'}},
+ {id:'bistec',name:'Bistec encebollado',cu:['Puerto Rican','Dominican','Cuban'],mins:30,ing:[CUI('Thin beef steak',/(?<!ham )steak|bistec|sirloin|top round|bottom round/,'p','steak'),CUI('Onions',/onion/,'v','onion'),CUI('Vinegar',/vinegar/,'f','vinegar'),CUI('Rice',/\brice\b/,'s','rice'),CUI('Avocado or salad',/avocado|lettuce|salad/,'v','avocado')],
+  steps:['Marinate the steak in vinegar, adobo, garlic and oregano for 20 minutes.','Sear the steak quickly, then cook the onions in the same pan until soft.','Serve with rice, avocado and salad.'],
+  t:{diabetes:'Half the plate salad and avocado, small scoop of rice.',chol:'Use top round or sirloin, trimmed, and a smaller portion.'}},
+ {id:'ropavieja',name:'Ropa vieja',cu:['Cuban'],mins:90,ing:[CUI('Flank steak',/flank|chuck|beef/,'p','beef'),CUI('Bell peppers',/pepper/,'v','pepper'),CUI('Onion',/onion/,'v','onion'),CUI('Tomato sauce',/tomato sauce|pasta sauce/,'f','tomato sauce'),CUI('Black beans',/black bean/,'p','black beans'),CUI('Rice',/\brice\b/,'s','rice')],
+  steps:['Simmer the beef until it shreds, about an hour.','Cook peppers, onion and garlic, add tomato sauce and the shredded beef.','Simmer 15 minutes. Serve with black beans and rice.'],
+  t:{diabetes:'More black beans, less rice.',chol:'Use flank steak and trim the fat.'}},
+ {id:'tacospollo',name:'Tacos de pollo',cu:['Mexican','Central American'],mins:25,ing:[CUI('Chicken',/chicken/,'p','chicken'),CUI('Corn tortillas',/tortilla/,'s','tortillas'),CUI('Onion',/onion/,'v','onion'),CUI('Cilantro',/cilantro/,'f'),CUI('Limes',/lime/,'f','lime'),CUI('Cabbage or lettuce',/cabbage|lettuce|slaw/,'v','cabbage'),CUI('Salsa',/salsa/,'f','salsa'),CUI('Avocado',/avocado/,'v','avocado')],
+  steps:['Season chicken with cumin, chili powder, garlic and lime. Cook and slice it.','Warm corn tortillas in a dry pan.','Top with chicken, onion, cilantro, cabbage, avocado and salsa.'],
+  t:{diabetes:'Corn tortillas beat flour. Two tacos and a side of beans or salad.',chol:'Grilled chicken and avocado instead of cheese and sour cream.'}},
+ {id:'frijolesnegros',name:'Frijoles negros con arroz',cu:['Cuban','Venezuelan','Central American'],mins:30,ing:[CUI('Black beans',/black bean/,'p','black beans'),CUI('Rice',/\brice\b/,'s','rice'),CUI('Bell pepper',/pepper/,'v','pepper'),CUI('Onion',/onion/,'v','onion'),CUI('Garlic',/garlic/,'f','garlic'),CUI('Cumin',/cumin|comino/,'f')],
+  steps:['Cook onion, pepper and garlic in olive oil until soft.','Add black beans, cumin, oregano and a splash of vinegar.','Simmer 15 minutes and serve over rice.'],
+  t:{diabetes:'Beans first, small scoop of rice.',chol:'A strong fit as is.'}},
+ {id:'salmonajillo',name:'Salmón al ajillo',cu:['Puerto Rican','Cuban','Dominican','Colombian'],mins:25,ing:[CUI('Salmon or white fish',/salmon|tilapia|cod|fish/,'p','salmon'),CUI('Garlic',/garlic/,'f','garlic'),CUI('Limes',/lime|lemon/,'f','lime'),CUI('Rice',/\brice\b/,'s','rice'),CUI('Green beans or broccoli',/green bean|broccoli|spinach/,'v','broccoli')],
+  steps:['Season fish with lime, salt and pepper.','Cook garlic in olive oil until golden, then add the fish and cook 4 minutes a side.','Serve with rice and a green vegetable.'],
+  t:{diabetes:'A strong fit. Keep the rice to a small scoop.',chol:'A strong fit: salmon has heart-healthy fats.'}},
+ {id:'camarones',name:'Camarones guisados',cu:['Puerto Rican','Dominican','Cuban'],mins:25,ing:[CUI('Shrimp',/shrimp|camar[oó]n/,'p','shrimp'),CUI('Sofrito',/sofrito|recaito/,'f'),CUI('Tomato sauce',/tomato sauce|pasta sauce/,'f','tomato sauce'),CUI('Bell pepper',/pepper/,'v','pepper'),CUI('Rice',/\brice\b/,'s','rice')],
+  steps:['Cook sofrito and peppers for 3 minutes, add tomato sauce.','Add shrimp and cook 4 minutes, until pink.','Serve over rice.'],
+  t:{diabetes:'Small scoop of rice and a salad.',chol:'Shrimp is fine in moderation. Cook with olive oil.'}},
+ {id:'pozole',name:'Pozole verde de pollo',cu:['Mexican'],mins:50,ing:[CUI('Chicken',/chicken/,'p','chicken'),CUI('Hominy',/hominy|pozole/,'s','hominy'),CUI('Tomatillos or salsa verde',/tomatillo|salsa verde/,'f','salsa verde'),CUI('Cabbage',/cabbage/,'v','cabbage'),CUI('Radishes',/radish/,'v','radish'),CUI('Onion',/onion/,'v','onion')],
+  steps:['Simmer chicken with onion and garlic for 25 minutes, then shred it.','Add hominy and salsa verde to the broth. Simmer 15 minutes.','Top with cabbage, radish, onion and lime.'],
+  t:{diabetes:'Go lighter on hominy and heavier on cabbage and radish.',chol:'Use chicken breast and skim the broth.'}},
+ {id:'lentejas',name:'Lentejas guisadas',cu:['Colombian','Dominican','Venezuelan','Peruvian'],mins:40,ing:[CUI('Lentils',/lentil/,'p','lentils'),CUI('Potatoes',/potato/,'s','potato'),CUI('Tomatoes',/tomato/,'v','tomato'),CUI('Onion',/onion/,'v','onion'),CUI('Carrots',/carrot/,'v','carrot'),CUI('Rice',/\brice\b/,'s','rice')],
+  steps:['Cook onion, tomato and garlic for 5 minutes.','Add lentils, carrots, potatoes, cumin and water.','Simmer 30 minutes until thick. Serve with rice or on its own.'],
+  t:{diabetes:'Skip the rice: lentils and vegetables are a full meal.',chol:'A strong fit as is.'}},
+ {id:'mangu',name:'Mangú con huevos y cebolla',cu:['Dominican'],mins:25,ing:[CUI('Green plantains',/plantain|pl[aá]tano/,'s','plantain'),CUI('Eggs',/\beggs?\b/,'p','eggs'),CUI('Red onion',/onion/,'v','onion'),CUI('Vinegar',/vinegar/,'f','vinegar'),CUI('Avocado',/avocado/,'v','avocado')],
+  steps:['Boil peeled green plantains until soft, then mash with a little of the water and olive oil.','Cook sliced onion with vinegar until soft.','Serve with eggs and avocado.'],
+  t:{diabetes:'One plantain per two people, and add a salad.',chol:'Use olive oil instead of butter, and skip the salami and fried cheese.'}},
+ {id:'pernil',name:'Pork loin al estilo pernil',cu:['Puerto Rican','Dominican','Cuban'],mins:75,ing:[CUI('Pork loin',/pork/,'p','pork'),CUI('Garlic',/garlic/,'f','garlic'),CUI('Adobo and oregano',/adobo|oregano/,'f'),CUI('Rice',/\brice\b/,'s','rice'),CUI('Pigeon peas',/gandules|pigeon/,'p','gandules'),CUI('Salad',/lettuce|salad|tomato/,'v','lettuce')],
+  steps:['Rub the loin with mashed garlic, oregano, adobo, olive oil and vinegar. Rest 30 minutes or overnight.','Roast at 375°F until 145°F inside, about an hour.','Slice and serve with arroz con gandules and salad.'],
+  t:{diabetes:'Small scoop of rice and a big salad.',chol:'Pork loin is lean, unlike shoulder. Trim the fat.'}},
+ {id:'sheetpan',name:'Sheet-pan chicken and vegetables',cu:['American'],mins:35,ing:[CUI('Chicken',/chicken/,'p','chicken'),CUI('Broccoli',/broccoli/,'v','broccoli'),CUI('Sweet potatoes',/sweet potato/,'s','sweet potato'),CUI('Onion',/onion/,'v','onion')],steps:['Toss everything with olive oil and spices.','Roast at 425°F for 25 minutes.'],t:{}},
+ {id:'spag',name:'Spaghetti with meat sauce',cu:['Italian','American'],mins:30,ing:[CUI('Ground beef or turkey',/ground (beef|turkey)/,'p','ground beef'),CUI('Pasta',/pasta|spaghetti|rotini/,'s','pasta'),CUI('Pasta sauce',/pasta sauce|marinara|tomato sauce/,'f','pasta sauce'),CUI('Onion',/onion/,'v','onion')],steps:['Brown the meat with onion, add sauce and simmer 10 minutes.','Serve over pasta.'],t:{diabetes:'Whole-grain pasta, a smaller portion and a big salad.',chol:'Use ground turkey or 93% lean beef.'}},
+ {id:'stirfry',name:'Chicken and vegetable stir-fry',cu:['Asian'],mins:25,ing:[CUI('Chicken',/chicken/,'p','chicken'),CUI('Broccoli',/broccoli/,'v','broccoli'),CUI('Bell pepper',/pepper/,'v','pepper'),CUI('Rice',/\brice\b/,'s','rice'),CUI('Soy sauce',/soy sauce/,'f')],steps:['Stir-fry chicken, then vegetables, in a hot pan.','Add soy sauce and serve over rice.'],t:{diabetes:'Brown rice, small scoop.',bp:'Use low-sodium soy sauce.'}}];
+const CU_DEFAULT_T={diabetes:'Fill half the plate with vegetables and keep rice, plantain or tortillas to a quarter.',chol:'Use olive oil, lean or skinless meat, and skip fried sides.',bp:'Use low-sodium sazón and adobo, or make your own with garlic, oregano, cumin and annatto. The usual packets are high in sodium.',ckd:'Ask your care team which starches and beans fit your potassium and phosphorus limits.'};
+function cuBought(){ const keep=[HHP,HHSTORE]; let names=[]; try{ HHP='all'; HHSTORE=''; const M=hhModel(); names=M.lines.filter(l=>!/\(from receipt\)$/.test(l.item)).map(l=>l.item.toLowerCase()); }catch(e){} finally{ HHP=keep[0]; HHSTORE=keep[1]; }
+  (S.mine||[]).forEach(m=>names.push((m.name+' '+(m.brand||'')).toLowerCase()));
+  const counts={}; names.forEach(n=>counts[n]=(counts[n]||0)+1); return counts; }
+function cuSale(ing){ const all=TN.DEALS||{}; for(const k of Object.keys(all)){ const h=dealRows(k,ing.q).find(r=>{ const n=r[0].toLowerCase(); return ing.re.test(n)&&!PROCESSED.test(n)&&!/baked bean|frozen|chips|soup/.test(n); }); if(h) return {store:DEAL_NAMES[k],name:h[0],price:h[1]}; } return null; }
+function cuMeals(){ const bought=cuBought(), names=Object.keys(bought), who=checkPeople(), want=S.cuisines.length?S.cuisines:null;
+  return CU_R.map(r=>{ const have=[], need=[], sale=[];
+    r.ing.forEach(g=>{ const hit=names.filter(n=>g.re.test(n)); const times=hit.reduce((a,n)=>a+bought[n],0); (hit.length?have:need).push({...g,times});
+      const s=cuSale(g); if(s&&g.r!=='f') sale.push({...g,s}); });
+    const core=r.ing.filter(g=>g.r!=='f'), hc=have.filter(g=>g.r!=='f').length;
+    // safety: allergies and foods to avoid block a meal; health focus adds a tweak
+    const blocks=[]; r.ing.forEach(g=>checkItem(g.n,who).filter(f=>f.g==='allergy'||f.g==='avoid').forEach(f=>blocks.push(`${g.n}: ${f.why}`)));
+    const tweaks=Object.keys(who.conds).filter(c=>CU_DEFAULT_T[c]||r.t[c]).map(c=>({c,for:who.conds[c],t:r.t[c]||CU_DEFAULT_T[c]}));
+    if(who.conds.bp&&r.ing.some(g=>/saz|adobo|soy/i.test(g.n))&&!tweaks.find(x=>x.c==='bp'&&/sodium/.test(x.t))) tweaks.push({c:'bp',for:who.conds.bp,t:CU_DEFAULT_T.bp});
+    const fit=!want||r.cu.some(c=>want.includes(c));
+    const RED=['bistec','ropavieja','picadillo','pernil'], STARCHY=['sancocho','mangu'];
+    const hfit=(who.conds.chol&&RED.includes(r.id)?-1.5:0)+(who.conds.diabetes&&STARCHY.includes(r.id)?-1.5:0)+((who.conds.chol||who.conds.diabetes)&&['habichuelas','frijolesnegros','lentejas','salmonajillo'].includes(r.id)?1:0);
+    const score=(fit?10:0)+hc/core.length*6+have.reduce((a,g)=>a+Math.min(g.times,6),0)/10+sale.length*.8+hfit-(blocks.length?100:0);
+    return {r,have,need,sale,core,hc,blocks,tweaks,fit,score}; }).sort((a,b)=>b.score-a.score); }
+let CU_MORE=false, CU_CHIPS=false;
+function cuCard(){ const L=cuMeals(), ok=L.filter(m=>!m.blocks.length&&m.fit), show=(ok.length?ok:L.filter(m=>!m.blocks.length)).slice(0,CU_MORE?8:3), blocked=L.filter(m=>m.blocks.length&&m.fit);
+  const anyBought=Object.keys(cuBought()).length;
+  const chips=`<div class="chips" style="margin:0">${CUISINES.map(c=>`<button class="tog" data-cu="${esc(c)}" aria-pressed="${S.cuisines.includes(c)}" style="padding:6px 12px;font-size:14px">${c}</button>`).join('')}</div>`;
+  return `<section class="card" id="cuCard"><h2>Cook from what you buy</h2>
+    <p class="small" style="margin:0">Meals built from the groceries your household already buys${S.cuisines.length?`, in ${S.cuisines.join(', ')} cooking`:''}, with what’s on sale this week.${S.hhSample?' (Sample data.)':''}</p>
+    <details class="more" id="cuChips"${S.cuisines.length&&!CU_CHIPS?'':' open'}><summary>Your food culture${S.cuisines.length?`: ${S.cuisines.length} picked`:''}</summary><div class="in">${chips}<p class="small" style="margin:0">Pick the cooking you grew up with or love. Also in Profile → Household.</p></div></details>
+    ${anyBought?'':'<p class="small" style="margin:0">Import a store export in Analytics → Money, or add your usual items in Pantry, and these get matched to what you really buy.</p>'}
+    ${show.map(m=>`<div class="cum"><div class="cuh"><b>${esc(m.r.name)}</b><span class="small">${m.r.cu.slice(0,2).join(' · ')} · ${m.r.mins} min</span></div>
+      <div class="cubar" aria-label="You buy ${m.hc} of ${m.core.length} main ingredients"><i style="width:${m.hc/m.core.length*100}%"></i></div>
+      <span class="small"><b style="color:var(--ink)">You buy ${m.hc} of ${m.core.length}</b> main ingredients${m.have.length?`: ${m.have.filter(g=>g.r!=='f').map(g=>g.n.toLowerCase()).join(', ')}`:''}.</span>
+      ${m.sale.length?`<span class="small"><b style="color:var(--accent)">On sale:</b> ${m.sale.slice(0,2).map(g=>`${esc(g.s.name)} ${esc(g.s.price)} at ${g.s.store}`).join(' · ')}</span>`:''}
+      ${m.need.filter(g=>g.r!=='f').length?`<span class="small"><b style="color:var(--ink)">To buy:</b> ${m.need.filter(g=>g.r!=='f').map(g=>g.n.toLowerCase()).join(', ')}</span>`:''}
+      ${m.tweaks.map(x=>`<span class="cutw"><b>${CHECK_HEAD[x.c]} · for ${x.for.join(' and ')}:</b> ${x.t}</span>`).join('')}
+      <div class="row2"><button class="btn sec" data-cur="${m.r.id}">Recipe</button><button class="btn pri" data-cuadd="${m.r.id}">Add to my list</button></div></div>`).join('')}
+    <button class="addbtn" data-cumore="1">${CU_MORE?'Show fewer':'Show more meals'}</button>
+    ${blocked.length?`<p class="small" style="margin:0">Left out for your household: ${blocked.slice(0,4).map(m=>esc(m.r.name)).join(', ')} (allergies or foods you avoid).</p>`:''}
+    ${healthDisc()}</section>`; }
+function cuRecipe(id){ const m=cuMeals().find(x=>x.r.id===id); if(!m) return; const r=m.r;
+  openSheet(`<div class="small">${r.cu.join(' · ')} · ${r.mins} min</div><h2 id="sheetTitle" style="margin:0">${esc(r.name)}</h2>
+    <div class="bgrp" style="margin-top:4px">Ingredients</div>
+    <ul style="margin:0;padding-left:20px">${r.ing.map(g=>{ const h=m.have.find(x=>x.n===g.n), s=m.sale.find(x=>x.n===g.n); return `<li>${esc(g.n)}${h?' <span class="small" style="color:var(--accent)">· you buy this</span>':''}${s?` <span class="small">· on sale ${esc(s.s.price)} at ${s.s.store}</span>`:''}</li>`; }).join('')}</ul>
+    <div class="bgrp">How to make it</div><ol style="margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px">${r.steps.map(x=>`<li>${x}</li>`).join('')}</ol>
+    ${m.tweaks.length?`<div class="bgrp">For your household</div>${m.tweaks.map(x=>`<p class="small" style="margin:0;color:var(--ink)"><b>${CHECK_HEAD[x.c]} (${x.for.join(' and ')}):</b> ${x.t}</p>`).join('')}`:''}
+    ${healthDisc()}<button class="btn pri" data-cuadd="${r.id}">Add what I need to my list</button><button class="btn sec" id="closeSheet">Close</button>`); }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-cu],[data-cur],[data-cuadd],[data-cumore]'); if(!b||!S.onboarded) return; const d=b.dataset, keep=()=>{ const y=window.scrollY; render(); window.scrollTo(0,y); };
+  if(d.cu){ if(b.closest('#cuChips')) CU_CHIPS=true; S.cuisines=S.cuisines.includes(d.cu)?S.cuisines.filter(c=>c!==d.cu):[...S.cuisines,d.cu]; keep(); return; }
+  if(d.cumore){ CU_MORE=!CU_MORE; keep(); return; }
+  if(d.cur){ cuRecipe(d.cur); return; }
+  if(d.cuadd){ const m=cuMeals().find(x=>x.r.id===d.cuadd); if(!m) return; const need=m.need.filter(g=>g.r!=='f').map(g=>g.n);
+    if(!need.length){ toast('You already buy everything for '+m.r.name); return; }
+    const res=addAlexa(need.join('\n')); if(!$('scrim').hidden) closeSheet(); keep(); toast(`${res.added.length} item${res.added.length===1?'':'s'} added to your list for ${m.r.name}`); return; }
+});
+
 /* ================= Analytics, simplified: Overview · Money · Food & health ================= */
 const FOOD_GROUPS=[['Fruits and vegetables',c=>c==='Produce'],['Protein and dairy',c=>/^(Meat and seafood|Meat|Seafood|Dairy and eggs|Dairy|Protein)$/.test(c)],['Grains',c=>/^(Bread and grains|Grains|Bakery)$/.test(c)],['Snacks, sweets and drinks',c=>/^(Snacks and sweets|Beverages|Snacks|Sweets)$/.test(c)],['Everything else',()=>true]];
 const PROCESSED=/bacon|hot dog|deli|salami|pepperoni|bologna|sausage|\bham\b|jerky/i;
@@ -2076,7 +2194,7 @@ function takeawaysCard(M){ const T=takeaways(M);
 function overviewView(x){ const M=anModel(), ok=hasData(M), F=ok?foodMix(M):null, ver=Object.values(S.verified||{}).reduce((a,v)=>a+(+v||0),0);
   const tiles=`<div class="hhtiles">
     <div><small>Spent, last 3 months</small><b>${ok?$0(M.paid):'—'}</b><span>${ok?`${M.trips.length} trips`:'Add spending in Money'}</span></div>
-    <div><small>Savings since inception</small><b style="color:var(--accent)">${money(ver)}</b><span>confirmed by receipts</span></div>
+    <div><small>Savings since inception</small><b style="color:var(--accent)">${money(ver)}</b><span>confirmed by receipts</span>${savGoalBar(ver)}</div>
     <div><small>Food vs. USDA plans</small><b style="font-size:20px">${ok?benchLevel(M).label:'—'}</b><span>for a household like yours</span></div>
     <div><small>Fruits and vegetables</small><b>${ok&&F.tot?pct0(F.g['Fruits and vegetables']/F.tot):'—'}</b><span>of food spending</span></div></div>`;
   const empty=ok?'':`<section class="card"><h2>Start with your spending</h2><p class="small" style="margin:0">Import a store export, load a receipt or add your card total, and this page turns it into plain takeaways about money and food.</p>
@@ -2521,7 +2639,7 @@ function hhSample(){
   let seed=42; const r=()=>{ seed=(seed*16807)%2147483647; return seed/2147483647; };
   const today=new Date(), start=new Date(today.getFullYear(),today.getMonth()-6,1);
   const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
-  const FOOD=[['Bananas',1.89],['Strawberries 1 lb',3.99],['Baby spinach',3.49],['Yellow onions 3 lb',3.29],['Chicken breast',9.48],['Ground beef 1 lb',5.99],['Salmon fillets',11.99],['Large eggs 12 ct',3.79],['Whole milk gal',3.89],['Greek yogurt',1.29],['Cheddar block',4.29],['Whole wheat bread',3.49],['Brown rice 2 lb',2.99],['Rotini pasta',1.79],['Black beans can',1.09],['Pasta sauce',2.99],['Ground coffee',8.99],['Coffee creamer',4.49],['Cola 12 pk',7.99],['Chocolate chip cookies',3.99],['Bacon 12 oz',6.49],['White bread',2.79],['Butter 1 lb',4.99],['Orange juice',4.29],['Tortilla chips',3.99],['Seltzer 12 pk',4.99],['Frozen pizza',6.49],['Apples 3 lb',4.99],['Avocados',1.25],['Broccoli crowns',2.49]];
+  const FOOD=[['Bananas',1.89],['Strawberries 1 lb',3.99],['Baby spinach',3.49],['Yellow onions 3 lb',3.29],['Chicken breast',9.48],['Ground beef 1 lb',5.99],['Salmon fillets',11.99],['Large eggs 12 ct',3.79],['Whole milk gal',3.89],['Greek yogurt',1.29],['Cheddar block',4.29],['Whole wheat bread',3.49],['Brown rice 2 lb',2.99],['Rotini pasta',1.79],['Black beans can',1.09],['Pasta sauce',2.99],['Ground coffee',8.99],['Coffee creamer',4.49],['Goya sazón',2.49],['Sofrito',2.99],['Green plantains',0.69],['Pink beans can',1.29],['Chicken thighs',6.49],['Yuca 2 lb',3.49],['Adobo',3.29],['Cola 12 pk',7.99],['Chocolate chip cookies',3.99],['Bacon 12 oz',6.49],['White bread',2.79],['Butter 1 lb',4.99],['Orange juice',4.29],['Tortilla chips',3.99],['Seltzer 12 pk',4.99],['Frozen pizza',6.49],['Apples 3 lb',4.99],['Avocados',1.25],['Broccoli crowns',2.49]];
   const HOME=[['Paper towels 6 pk',11.99],['Dish soap',3.49],['Laundry detergent',12.99],['Toothpaste',3.99],['Shampoo',6.99],['Trash bags',9.99],['Birthday card',4.99],['Socks 6 pk',12.00],['Dog food 15 lb',24.99]];
   const STORES_S=[['Stop & Shop','Greenville',7,.04,1.8],['ALDI','Johnston',10,0,1.1],['Target','Smithfield',14,.3,1],["BJ's",'Johnston',30,.2,1.6]];
   const L=[]; let n=0;
