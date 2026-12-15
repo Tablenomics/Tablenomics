@@ -13,10 +13,9 @@ Accounts stay off until `config.js` is filled in. Until then the app works as be
 5. **Set up sending email before real clients.** Supabase's built-in email only sends a few messages an hour and is meant for testing. Go to Authentication > Emails > SMTP Settings and connect a sender, such as your hello@tablenomics.app mailbox or a service like Resend.
 6. **Connect the app.** Go to Project Settings > API, copy the Project URL and the `anon` `public` key, and paste them into `config.js`. Never paste the `service_role` key anywhere in the app.
 
-## Your weekly coach work (in the Supabase dashboard)
+## Your weekly work (in the Supabase dashboard)
 
-- **Set a client's plan.** Go to Table Editor > `households`, find the client's row, and set `tier` to `snapshot`, `app`, `appyr` or `coached`. Set `since` to the date billing started. The app then shows the plan as "Set by your coach", and the monthly review uses that fee.
-- **Record Snapshot findings.** Put them in `snapshot` as JSON, for example `{"date":"2027-01-08","opps":640,"target":55,"notes":"Stop & Shop is 60% of spending\nParty costs ran $180"}`. `opps` is dollars a year, and `target` is dollars a month. If `opps` is under 300, the app shows the Snapshot as free under the guarantee.
+- **Set a client's plan.** Go to Table Editor > `households`, find the client's row, and set `tier` to `free`, `savings` or `coaching`. Set `since` to the date billing started. The app then shows the plan as "Set by Tablenomics", and the monthly review uses the $29 fee. The `snapshot` column is no longer used (the paid Snapshot was retired on Dec 15, 2026).
 - **Check receipts within 48 hours.** Go to Table Editor > `receipts` and filter for `status = waiting`. The photo is in Storage > `receipts` > the client's folder, at the path in `photo_path`. When you're done:
   - set `status` to `checked`
   - set `found` to the dollars of price errors and missed deals

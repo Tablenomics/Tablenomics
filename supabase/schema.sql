@@ -13,7 +13,7 @@
 create table if not exists public.households (
   user_id     uuid primary key default auth.uid() references auth.users(id) on delete cascade,
   data        jsonb not null default '{}'::jsonb,       -- what the app syncs (spending, stores, savings...)
-  tier        text check (tier in ('snapshot','app','appyr','coached')),  -- set by you
+  tier        text check (tier in ('free','savings','coaching')),  -- set by you
   snapshot    jsonb,                                    -- set by you: {"date":"2027-01-08","opps":640,"target":55,"notes":"..."}
   since       date,                                     -- set by you: when billing started
   coach_notes text,                                     -- private to you; the app doesn't read it

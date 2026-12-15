@@ -48,7 +48,7 @@
         SYNC_KEYS.forEach(k=>{ if(k==='ledger'||k==='ledgerDel'||D[k]===undefined) return;
           if(MAPS.includes(k)) S[k]=unchanged?{...(S[k]||{}),...D[k]}:{...D[k],...(S[k]||{})};
           else if(unchanged||S[k]==null) S[k]=D[k]; });
-        // Set by your coach on the server: these win.
+        // Set by Tablenomics on the server: these win.
         if(data.tier){ S.tier=data.tier; A.tierFromServer=true; } else A.tierFromServer=false;
         if(data.snapshot) S.snap=data.snapshot;
         if(data.since) S.since=data.since;
@@ -84,7 +84,7 @@
     let path=null;
     if(file){ const blob=await shrink(file); if(blob){ path=user.id+'/'+b.id+'.jpg'; const up=await sb.storage.from('receipts').upload(path,blob,{contentType:'image/jpeg',upsert:true}); if(up.error) path=null; } }
     const {error}=await sb.from('receipts').insert({ledger_id:b.id,store:b.store,total:b.amt,purchased_on:b.d,photo_path:path});
-    if(!error&&S.tier==='coached'){ S.checks[b.id]={status:'waiting',found:0,created_at:new Date().toISOString()}; redraw(); toast('Sent to your coach. Checked within 48 hours.'); }
+    if(!error&&(S.tier==='savings'||S.tier==='coaching')){ S.checks[b.id]={status:'waiting',found:0,created_at:new Date().toISOString()}; redraw(); toast('Sent to us. Checked within 48 hours.'); }
     push(false);
   };
   A.removeBuy=async function(id){
