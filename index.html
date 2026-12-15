@@ -582,7 +582,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines','cookOwn','haveNow','ate','cookTime','share','mseg']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines','cookOwn','haveNow','ate','cookTime','share','mseg','billing','vparts','baseWeek','baseWaste']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -2546,7 +2546,7 @@ const LOCK_COPY={
  meals:['Meals from what you buy','Dinners built from what your household already buys, sized for each person’s health needs, with the shopping list done.']};
 function lockCard(k){ const [h,t]=LOCK_COPY[k]||LOCK_COPY.week;
   return `<section class="card invite"><span class="chip good" style="align-self:flex-start">Savings plan</span><h2 style="margin:0">${h}</h2><p class="small" style="margin:0;color:inherit">${t}</p>
-    <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Savings plan':'Start the Savings plan · $29/mo'}</button></section>`; }
+    <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Savings plan':'Start the Savings plan · $10/mo'}</button></section>`; }
 function waitCard(){ return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><h2 style="margin:0">Health coaching</h2><span class="chip warm">Coming soon</span></div>
   <p class="small" style="margin:0">Work with a registered dietitian on meals that fit your family’s health, using the food you already buy. Your purchases, meals and savings carry over.</p>
   <a class="btn sec" href="${WAIT_MAIL}" style="text-decoration:none">Join the waitlist</a></section>`; }
@@ -2566,7 +2566,7 @@ function freeHome(x){ const M=hm3(), ok=M&&hasData(M);
   ${topCats.length?`<section class="card"><h2>Where it goes</h2><div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px">${topCats.map(([c,v])=>`<div style="background:var(--bg);border-radius:12px;padding:10px 12px"><small class="small" style="display:block">${esc(c)}</small><b style="font-family:var(--f-display);font-size:20px">${$0(v/wks)}</b><span class="small"> /wk</span></div>`).join('')}</div>
     <button class="btn sec" data-tabgo="analytics">See all your spending</button></section>`:''}
   <section class="card invite"><h2 style="margin:0">Want to spend less on this?</h2><p class="small" style="margin:0;color:inherit">Every Friday we pick the sales for what you buy, check your purchases against your family’s health needs, and track what you save.</p>
-    <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Savings plan':'Start the Savings plan · $29/mo'}</button></section>
+    <button class="btn pri" data-tier="savings">${IS_ANDROID_APP?'Start the Savings plan':'Start the Savings plan · $10/mo'}</button></section>
   ${waitCard()}`; }
 
 /* Savings plan home: this week, picked for you */
@@ -2574,7 +2574,7 @@ function pcTop(n){ const M=hm3(); if(!M||!hasData(M)) return null; let R=null; t
   const rank=g=>g==='allergy'?3:['diabetes','chol','bp','ckd'].includes(g)?2:1;
   const top=R.flagged.map(o=>{ const f=[...o.flags].sort((a,b)=>rank(b.g)-rank(a.g)||b.sev-a.sev)[0]; return {o,f,r:rank(f.g)}; }).sort((a,b)=>b.r-a.r||b.f.sev-a.f.sev||b.o.v-a.o.v).filter((x,i,arr)=>arr.findIndex(y=>y.f.g===x.f.g)===i).slice(0,n);
   return {R,top}; }
-function savingsHome(x){ const ver=Object.values(S.verified||{}).reduce((a,v)=>a+(+v||0),0), cur=ymOf(new Date()), m=monthNet(cur), rt=runningTotal();
+function savingsHome(x){ const cur=ymOf(new Date()), m=monthNet(cur), rt=runningTotal(), ver=Math.max(0,rt.kept||0);
   let recs=[]; try{ recs=salesRecs(x).slice(0,4); }catch(e){}
   const pc=pcTop(2), dinners=S.plan.filter(Boolean);
   const sales=`<section class="card"><h2>On sale, from what you buy</h2>${recs.length?recs.map(r=>`<div class="deal"><div><b>${esc(r.name)}</b><div class="small">${esc(r.why)} · ${esc(r.store)}</div></div><div class="p">${r.save>=0.5?'save '+money(r.save):esc(r.deal)}</div></div>`).join(''):'<p class="small" style="margin:0">New sales come in Friday. Save your usual items in Meals → At home and we’ll point out when they go on sale.</p>'}</section>`;
@@ -2584,8 +2584,8 @@ function savingsHome(x){ const ver=Object.values(S.verified||{}).reduce((a,v)=>a
     :pc?`<section class="card"><h2 style="margin:0">Purchase check</h2><p class="small" style="margin:0;color:var(--accent);font-weight:700">Everything you bought fits your household’s needs.</p></section>`
     :`<section class="card"><h2 style="margin:0">Purchase check</h2><p class="small" style="margin:0">Import a store export or load a receipt and we’ll check what you buy against your family’s health needs.</p><button class="btn sec" data-hh="sample">See it with sample data</button></section>`;
   return `<div style="display:flex;flex-direction:column;gap:6px">${planChip()}<h1>This week, picked for you</h1><p class="small" style="margin:0">${FULL.Fri} ${fmt(dayDate(0))} – ${FULL.Thu} ${fmt(dayDate(6))}</p></div>
-  <section class="card"><div style="display:flex;justify-content:space-between;gap:8px;font-size:15px"><b>${S.goalName?esc(S.goalName):'Your savings goal'}</b><span>${money(ver)} saved</span></div>${savGoalBar(ver)}<p class="small" style="margin:0">Verified on your receipts</p></section>
-  ${sales}${pcc}
+  <section class="card"><div style="display:flex;justify-content:space-between;gap:8px;font-size:15px"><b>${S.goalName?esc(S.goalName):'Your savings goal'}</b><span>${money(ver)} saved</span></div>${savGoalBar(ver)}<p class="small" style="margin:0">Everything your plan has saved since you started, before the fee</p></section>
+  ${weekSavingsCard(x)}${sales}${pcc}
   <section class="card"><h2>Dinners from what you buy</h2><p class="small" style="margin:0">${dinners.length?dinners.slice(0,3).map(r=>esc(r.name)).join(' · ')+(dinners.length>3?` · +${dinners.length-3} more`:''):'Pick this week’s dinners to get started.'}</p>
     <button class="btn pri" data-tabgo="plan">See the week and the list</button></section>
   <section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">Monthly review</h2><span class="small">${monName(cur)}</span></div>
@@ -2619,6 +2619,35 @@ document.addEventListener('click',e=>{ const t=e.target.closest('[data-mseg],[da
   if(d.share){ S.share[d.share]=!S.share[d.share]; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if(d.pcall){ AVIEW='health'; go('analytics'); return; }
   if(d.tabgo){ if(d.tabgo==='analytics') AVIEW='overview'; go(d.tabgo); return; } });
+
+
+/* $10 a week target: what Tablenomics saved this week, with store-ad savings on top */
+if(!S.vparts||typeof S.vparts!=='object') S.vparts={};
+function setBaseline(){
+  if(!(+S.baseWeek>0)){ const M=hm3(); if(M&&hasData(M)){ const wks=Math.max(1,M.months.length*4.345); S.baseWeek=+(M.paid/wks).toFixed(2); } else if(+S.budget>0) S.baseWeek=+S.budget; }
+  if(S.baseWaste==null){ const since=(S.since||todayIso()).slice(0,7), prior=Object.entries(S.waste||{}).filter(([m])=>m<since); S.baseWaste=prior.length?+(prior.reduce((a,[,v])=>a+(+v||0),0)/(prior.length*4.345)).toFixed(2):0; } }
+function weekSavings(wk){ setBaseline(); const v=S.vparts[wk]||null, ym=wk.slice(0,7);
+  const wkEnd=new Date(wk+'T00:00:00'); wkEnd.setDate(wkEnd.getDate()+7);
+  const inWk=d=>{ const t=new Date(d); return t>=new Date(wk+'T00:00:00')&&t<wkEnd; };
+  const errors=Object.values(S.checks||{}).filter(c=>c.status==='checked'&&inWk(c.checked_at||c.created_at)).reduce((a,c)=>a+(+c.found||0),0);
+  const wasteNow=(+S.waste[ym]||0)/4.345, waste=S.baseWaste>0?Math.max(0,S.baseWaste-wasteNow):0;
+  const ads=v?v.ads:0, store=v?v.store:0;
+  const less=v&&+S.baseWeek>0?Math.max(0,S.baseWeek-v.spent-ads-store):0;
+  const parts=[['Spending less than usual',less,v?(+S.baseWeek>0?`vs. your usual ${$0(S.baseWeek)} a week`:'Needs your usual weekly spending'):'Counts once this week’s receipt is in'],
+    ['Less food thrown out',waste,S.baseWaste>0?`vs. ${money(S.baseWaste)} a week before`:'Counts once you’ve logged waste for a while'],
+    ['Price errors on receipts',errors,'Found when we check your receipts'],
+    ['Cheaper store choices',store,v?'Buying where it costs less':'Counts once this week’s receipt is in']];
+  const ours=parts.reduce((a,p)=>a+p[1],0);
+  return {parts,ours,ads,total:ours+ads,verified:!!v}; }
+function weekSavingsCard(x){ const W=weekSavings(weekKey()), p=Math.min(100,W.ours/WEEK_TARGET*100), expAds=W.verified?W.ads:saleSavings(x);
+  return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">This week’s savings</h2><span class="small">Target ${money(WEEK_TARGET)}</span></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;font-size:15px"><b>Saved by your plan</b><b style="color:var(--accent)">${money(W.ours)} of ${money(WEEK_TARGET)}</b></div>
+    <div class="bar" role="img" aria-label="${Math.round(p)}% of the weekly target"><i style="width:${p}%"></i></div>
+    ${W.parts.map(([l,v,sub])=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px"><span>${l}<span class="small" style="display:block">${sub}</span></span><b style="white-space:nowrap">${money(v)}</b></div>`).join('')}
+    <div style="display:flex;justify-content:space-between;gap:8px;font-size:15px;border-top:1px solid var(--line);padding-top:8px"><span><b>Plus store-ad sales</b><span class="small" style="display:block">${W.verified?'Verified on your receipt':'Expected from this week’s list'}</span></span><b style="white-space:nowrap">${money(expAds)}</b></div>
+    <div style="display:flex;justify-content:space-between;gap:8px;font-size:17px"><b>Total this week</b><b style="color:var(--accent)">${money(W.ours+expAds)}</b></div>
+    ${W.verified?'':'<button class="btn sec" data-rec="open">Load this week’s receipt</button>'}</section>`; }
+document.addEventListener('click',e=>{ const t=e.target.closest('[data-billing]'); if(!t||!S.onboarded) return; S.billing=t.dataset.billing; const y=window.scrollY; render(); window.scrollTo(0,y); toast(S.billing==='year'?`$${YEAR_PRICE} a year, paid up front`:'$10 a month, paid up front'); });
 
 /* ----- receipt (demo reading) ----- */
 const READ=['Reading the lines','Verifying prices against this week’s ad','Verifying your savings','Saving prices to your history','Updating your pantry'];
@@ -2719,7 +2748,7 @@ document.addEventListener('click',e=>{
   if(d.rec==='open'){ e.preventDefault(); openReceipt(); return; }
   if(d.rec==='read'){ recRead(); return; }
   if(d.rec==='res'){ REC.stage='res'; openSheet(recHtml()); return; }
-  if(d.rec==='close'){ const r=REC.res||recCompute(); const wk=weekKey(); S.verified[wk]=+r.verified.toFixed(2);
+  if(d.rec==='close'){ const r=REC.res||recCompute(); const wk=weekKey(); S.verified[wk]=+r.verified.toFixed(2); { const sx=snapshot(); S.vparts[wk]={ads:+saleSavings(sx).toFixed(2),store:+(sx.saved||0).toFixed(2),spent:+(+r.spent||0).toFixed(2)}; }
     { const x=snapshot(), cats={}; x.rows.forEach(rw=>{ if(rw.p.noPrice||!rw.cost) return; const c=rw.p.bj?'Bulk':rw.p.cat||'Other'; cats[c]=(cats[c]||0)+rw.cost; }); const ct=Object.values(cats).reduce((a,b)=>a+b,0)||1;
       Object.keys(cats).forEach(c=>cats[c]=+(cats[c]/ct*r.spent).toFixed(2)); const stn=STORES[S.store].name;
       const b=addBuy({d:new Date().toISOString().slice(0,10),store:stn,amt:r.spent,src:S.sources[stn]==='account'?'account':'receipt',cats}); if(window.TNA&&TNA.sendReceipt) TNA.sendReceipt(b,REC.file||null); } const w=S.log[wk]; if(w){ w.shopped=true; w.actual=+r.spent.toFixed(2); }
@@ -2754,13 +2783,14 @@ document.addEventListener('submit',e=>{
 const PLANS={
  free:{name:'Tablenomics app',kind:'You do it',price:'Free',fee:0,
   inc:['Connect your stores','Your food spending by store and category','Holidays, parties and one-time buys set apart','How your food spending compares with USDA food plans for a household like yours','Your pantry and at-home list']},
- savings:{name:'Savings plan',kind:'We do the weekly work',price:'$29 a month',fee:29,tag:'Recommended',
-  inc:['Everything in the free app','This week’s sales from your stores, picked for what you actually buy','Purchase check: the products you buy checked against allergies, foods to avoid, food rules, and diabetes, cholesterol, blood pressure and kidney needs','Meals built from what you buy, in your food culture','Receipts verified and a savings tracker toward your goal','A monthly review of your savings after the fee, with a running total']},
- coaching:{name:'Health coaching',kind:'With a registered dietitian',price:'Coming soon',fee:29,
+ savings:{name:'Savings plan',kind:'We do the weekly work · paid up front',price:'$10 a month, or $100 a year (2 months free)',fee:10,tag:'Recommended',
+  inc:['Everything in the free app','This week’s sales from your stores, picked for what you actually buy','Purchase check: the products you buy checked against allergies, foods to avoid, food rules, and diabetes, cholesterol, blood pressure and kidney needs','Meals built from what you buy, in your food culture','A target of $10 a week saved, plus what you save from the store ads','Receipts verified and a savings tracker toward your goal','A monthly review of your savings after the fee, with a running total']},
+ coaching:{name:'Health coaching',kind:'With a registered dietitian',price:'Coming soon',fee:10,
   inc:['Set your health needs with a registered dietitian','Meals built for those needs','Log what you ate in one tap','See your health progress over time']}};
-const TIER_FEE={free:0,savings:29,coaching:29};
+const TIER_FEE={free:0,savings:10,coaching:10};
+const YEAR_PRICE=100, WEEK_TARGET=10;
 const TIER_LAB={free:'Free app',savings:'Savings plan',coaching:'Health coaching (preview)'};
-const GUARANTEE=`Every monthly review shows your savings after the fee. If the Savings plan isn’t paying for itself after 3 months, cancel anytime with no penalty.`;
+const GUARANTEE=`Our target is to save you at least $${WEEK_TARGET} a week, plus whatever you save from the store ads. It’s a target we track with you, not a promise. Every monthly review shows your savings after the fee. You pay up front, monthly or yearly. If the Savings plan isn’t paying for itself after 3 months, cancel anytime with no penalty.`;
 const WAIT_MAIL='mailto:hello@tablenomics.app?subject='+encodeURIComponent('Health coaching waitlist')+'&body='+encodeURIComponent('Hi! Please let me know when Health coaching opens.\n\nMy name:\nHealth needs in our household (optional):\n');
 const IS_ANDROID_APP=(()=>{ try{ if(document.referrer.startsWith('android-app://')||/[?&]android=1\b/.test(location.search)) sessionStorage.setItem('tn_android','1'); return sessionStorage.getItem('tn_android')==='1'; }catch(e){ return document.referrer.startsWith('android-app://'); } })();
 /* Where each store's data comes from */
@@ -2776,7 +2806,8 @@ myStores().forEach(k=>{ const n=STORES[k].name; if(!S.sources[n]) S.sources[n]='
 const srcStores=()=>Object.keys(S.sources);
 const uid=p=>p+Date.now().toString(36)+Math.floor(Math.random()*1e4).toString(36);
 const ymOfIso=d=>(d||'').slice(0,7);
-const tierFee=()=>TIER_FEE[S.tier]||0;
+if(S.billing!=='year') S.billing='month';
+const tierFee=()=>!TIER_FEE[S.tier]?0:S.billing==='year'?YEAR_PRICE/12:TIER_FEE[S.tier];
 const hasSavings=()=>S.tier==='savings'||S.tier==='coaching';
 const paidTier=hasSavings;
 const isCoached=hasSavings;
@@ -2850,7 +2881,9 @@ function addBuy(rec){ const e={id:uid('b'),d:rec.d,store:rec.store,amt:+(+rec.am
 let REVM=null;
 function monthSavings(ym){ const ver=Object.entries(S.verified).filter(([k])=>k.slice(0,7)===ym).reduce((a,[,v])=>a+(+v||0),0);
   const found=Object.entries(S.checks).filter(([,c])=>c.status==='checked'&&ymOfIso(c.checked_at||c.created_at)===ym).reduce((a,[,c])=>a+(+c.found||0),0);
-  return {ver,found,total:ver+found}; }
+  let less=0; Object.keys(S.vparts||{}).filter(k=>k.slice(0,7)===ym).forEach(k=>{ less+=weekSavings(k).parts[0][1]; });
+  const waste=+S.baseWaste>0&&S.waste[ym]!=null?Math.max(0,S.baseWaste*4.345-(+S.waste[ym]||0)):0;
+  return {ver,found,less,waste,total:ver+found+less+waste}; }
 function snapFee(){ return 0; }
 function snapFree(){ return false; }
 function monthNet(ym){ const s=monthSavings(ym), started=S.since&&S.since.slice(0,7)<=ym, fee=started?tierFee():0, one=(S.snap.date&&ymOfIso(S.snap.date)===ym)?snapFee():0; return {...s,fee,one,net:s.total-fee-one}; }
@@ -2865,8 +2898,10 @@ function reviewRecs(ym){ const m=monthSpend(ym), recs=[];
   const sv=monthSavings(ym); if(!sv.ver) recs.push('No receipts verified this month. One receipt a week is enough to show what you saved.');
   return recs.slice(0,3); }
 function reviewCard(){ const cur=ymOf(new Date()), ym=REVM||cur, m=monthNet(ym), rt=runningTotal(), ck=Object.values(S.checks).filter(c=>ymOfIso(c.created_at)===ym), done=ck.filter(c=>c.status==='checked'), onTime=done.filter(c=>c.checked_at&&(new Date(c.checked_at)-new Date(c.created_at))<=48*3600e3).length;
-  const feeLab='Savings plan fee';
-  const rows=[['Verified savings from receipts',money(m.ver)]];
+  const feeLab=S.billing==='year'?`Savings plan fee ($${YEAR_PRICE} a year, by month)`:'Savings plan fee';
+  const rows=[['Verified savings from receipts (store ads and cheaper stores)',money(m.ver)]];
+  if(m.less) rows.push(['Spending less than usual',money(m.less)]);
+  if(m.waste) rows.push(['Less food thrown out',money(m.waste)]);
   if(isCoached()||m.found) rows.push(['Price errors and missed deals found on your receipts',money(m.found)]);
   if(m.fee) rows.push([feeLab,'−'+money(m.fee)]);
   
@@ -2884,6 +2919,7 @@ function reviewCard(){ const cur=ymOf(new Date()), ym=REVM||cur, m=monthNet(ym),
 function planPick(){ const ac=ACCT(), locked=ac.state==='in'&&ac.tierFromServer;
   return `<div class="lbl">Your plan${locked?'<small>Set by Tablenomics</small>':'<small>Preview: switch plans to see each one. No payment is taken.</small>'}</div>
   ${locked?`<p style="margin:0;font-weight:700">${TIER_LAB[S.tier]}</p>`:`<div class="opts">${Object.entries(TIER_LAB).map(([k,l])=>`<button class="tog" data-tier="${k}" aria-pressed="${S.tier===k}">${l}</button>`).join('')}</div>`}
+  ${S.tier!=='free'&&!locked?`<div class="lbl" style="margin-top:4px">How you pay<small>Paid up front</small></div><div class="opts"><button class="tog" data-billing="month" aria-pressed="${S.billing!=='year'}">$10 a month</button><button class="tog" data-billing="year" aria-pressed="${S.billing==='year'}">$${YEAR_PRICE} a year (2 months free)</button></div>`:''}
   ${S.tier!=='free'&&!locked?`<label class="lbl" style="margin-top:4px">Started<input id="sinceIn" type="date" value="${esc(S.since||'')}" style="font:inherit;font-size:16px;padding:8px 10px;border-radius:12px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:fit-content"></label>`:''}`; }
 function snapBox(){ return ''; }
 function planBox(k){ const p=PLANS[k];
