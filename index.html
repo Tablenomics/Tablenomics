@@ -2510,6 +2510,22 @@ function topCard(M){ const L=M.lines.filter(x=>!/\(from receipt\)$/.test(x.item)
     <div class="bgrp">Top brands</div>${bRows.length?hhBars(bRows,f):'<p class="small" style="margin:0">No brand names found in your item names yet.</p>'}
     ${fresh||unk?`<p class="small" style="margin:0">${fresh?`Fresh food with no brand: ${$0(fresh)}. `:''}${unk?`Brand not on the receipt: ${$0(unk)}.`:''}</p>`:''}</section>`; }
 
+/* Paid by month, or by week while there's less than two months of spending */
+function paidCard(M){ const dm=M.months.filter(ym=>M.trips.some(t=>t.ym===ym)||(!HHSTORE&&M.src.card[ym]!=null));
+  if(dm.length>=2){ const tots=dm.map(ym=>({ym,v:M.trips.filter(t=>t.ym===ym).reduce((a,t)=>a+t.tot,0)+(HHSTORE?0:(M.gapBy[ym]||0))})), avg=tots.reduce((a,x)=>a+x.v,0)/tots.length, hi=tots.reduce((a,x)=>x.v>a.v?x:a);
+    return `<h2>Paid by month</h2><p class="small" style="margin:0">About <b>${$0(avg)}</b> a month over ${tots.length} months. Highest: ${monName(hi.ym)} at ${$0(hi.v)}.</p>${hhMonthly(M)}`; }
+  const T=M.trips; if(!T.length) return `<h2>Paid by month</h2>${hhMonthly(M)}`;
+  const pad=n=>String(n).padStart(2,'0'), key=x=>x.getFullYear()+'-'+pad(x.getMonth()+1)+'-'+pad(x.getDate());
+  const sun=s=>{ const x=new Date(s+'T12:00:00'); x.setDate(x.getDate()-x.getDay()); return x; };
+  const first=T.reduce((m,t)=>t.date<m?t.date:m,T[0].date), weeks=[]; for(let d=sun(first), end=sun(todayIso()); d<=end; d.setDate(d.getDate()+7)) weeks.push(key(d));
+  const W=weeks.slice(-8), stores=[...new Set(T.map(t=>t.store))];
+  const data=W.map(k=>{ const ts=T.filter(t=>key(sun(t.date))===k), parts=stores.map(s=>({n:s,c:M.color(s),v:ts.filter(t=>t.store===s).reduce((a,t)=>a+t.tot,0)})).filter(p=>p.v>0); return {k,parts,tot:parts.reduce((a,p)=>a+p.v,0),n:ts.length}; });
+  const mx=Math.max(1,...data.map(d=>d.tot)), tot=data.reduce((a,d)=>a+d.tot,0), big=data.reduce((a,d)=>d.tot>a.tot?d:a,data[0]);
+  const lab=k=>new Date(k+'T12:00:00').toLocaleDateString('en-US',{month:'short',day:'numeric'});
+  return `<h2>Paid by week</h2><p class="small" style="margin:0"><b>${$0(tot)}</b> over ${T.length} trip${T.length===1?'':'s'}, about <b>${$0(tot/data.length)}</b> a week. Biggest week: ${lab(big.k)} at ${$0(big.tot)}. Monthly bars start once you have two months of spending.</p>
+  <div class="hhcols" role="img" aria-label="Paid by week at each store">${data.map(d=>`<div class="hhcol" title="Week of ${lab(d.k)}: ${d.parts.map(p=>p.n+' '+money(p.v)).join(', ')||'nothing'}"><div class="hhstack"><div class="hhbar" style="height:${d.tot/mx*100}%">${d.parts.map(p=>`<i style="flex:${p.v};background:${p.c}"></i>`).join('')}</div></div><span>${lab(d.k)}</span></div>`).join('')}</div>
+  <div class="legend">${stores.map(s=>`<span><i style="background:${M.color(s)}"></i>${esc(s)}</span>`).join('')}</div>`; }
+
 function moneyView(x){ const M=hhModel();
   const ok=hasData(M);
   const ctl=`<div class="hhctl"><select id="hhPeriod" aria-label="Period">${[['year','This year'],['3m','Last 3 months'],['12m','Last 12 months'],['all','All data']].map(([k,l])=>`<option value="${k}"${HHP===k?' selected':''}>${l}</option>`).join('')}</select>
@@ -2532,7 +2548,7 @@ function moneyView(x){ const M=hhModel();
     <div class="bgrp" style="margin-top:0">By store</div>${hhBars(storeRows,r=>$0(r.v)+' · '+pct0(r.v/M.paid))}
     <div class="bgrp">By category</div>${catRows.length?hhBars(catRows.slice(0,8),r=>$0(r.v)+' · '+pct0(r.v/M.shelf)):'<p class="small" style="margin:0">Categories come from itemized exports and receipts.</p>'}
     ${catRows.length>8?`<p class="small" style="margin:0">${catRows.length-8} smaller categories are in the full detail below.</p>`:''}</section>
-  <section class="card"><h2>Paid by month</h2>${hhMonthly(M)}</section>
+  <section class="card">${paidCard(M)}</section>
   ${topCard(M)}
   ${sav}
   ${hasSavings()||Object.keys(S.verified).length?'':reviewCard()}
