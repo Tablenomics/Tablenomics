@@ -582,7 +582,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines','cookOwn','haveNow','ate','cookTime','share','mseg','billing','vparts','baseWeek','baseWaste']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines','cookOwn','haveNow','ate','cookTime','share','mseg','billing','vparts','baseWeek','baseWaste','eng','miles']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -1979,7 +1979,7 @@ function vMe(){ const x=snapshot();
   <button class="btn sec" data-redo="1">Answer the setup questions again</button>`;
   if(PROF==='stores') body=`${storesCard()}${sourcesCard()}`;
   if(PROF==='money') body=`<section class="card"><div class="ctl"><div class="lbl">Weekly budget</div><div class="stepper"><button data-k="budget" data-d="-10" aria-label="Lower budget">−</button><output>$${S.budget}</output><button data-k="budget" data-d="10" aria-label="Raise budget">+</button></div></div></section>${goalsCard()}`;
-  if(PROF==='plan') body=`${yourPlanCard()}${accountCard()}<p class="small" style="text-align:center">${ACCT().state==='in'?'Health, allergy and household details stay on this device. Your spending, receipts, stores and savings are saved to your account. Delete them anytime above.':'Everything you enter is saved on this device. If you sign in, your spending, receipts, stores and savings are saved to your account; health and allergy details never leave this device.'}</p>`;
+  if(PROF==='plan') body=`${yourPlanCard()}${hasSavings()?engCard():''}${accountCard()}<p class="small" style="text-align:center">${ACCT().state==='in'?'Health, allergy and household details stay on this device. Your spending, receipts, stores and savings are saved to your account. Delete them anytime above.':'Everything you enter is saved on this device. If you sign in, your spending, receipts, stores and savings are saved to your account; health and allergy details never leave this device.'}</p>`;
   return `<div><p class="sub">Your personal plan</p><h1>Profile</h1></div>${tiles}<p class="small" style="margin:-4px 0 0">${help}</p>${body}`;
 }
 document.addEventListener('click',e=>{ const b=e.target.closest('[data-prof]'); if(!b||!S.onboarded) return; PROF=b.dataset.prof; render(); });
@@ -2584,6 +2584,7 @@ function savingsHome(x){ const cur=ymOf(new Date()), m=monthNet(cur), rt=running
     :pc?`<section class="card"><h2 style="margin:0">Purchase check</h2><p class="small" style="margin:0;color:var(--accent);font-weight:700">Everything you bought fits your household’s needs.</p></section>`
     :`<section class="card"><h2 style="margin:0">Purchase check</h2><p class="small" style="margin:0">Import a store export or load a receipt and we’ll check what you buy against your family’s health needs.</p><button class="btn sec" data-hh="sample">See it with sample data</button></section>`;
   return `<div style="display:flex;flex-direction:column;gap:6px">${planChip()}<h1>This week, picked for you</h1><p class="small" style="margin:0">${FULL.Fri} ${fmt(dayDate(0))} – ${FULL.Thu} ${fmt(dayDate(6))}</p></div>
+  ${weekCheckCard()}
   <section class="card"><div style="display:flex;justify-content:space-between;gap:8px;font-size:15px"><b>${S.goalName?esc(S.goalName):'Your savings goal'}</b><span>${money(ver)} saved</span></div>${savGoalBar(ver)}<p class="small" style="margin:0">Everything your plan has saved since you started, before the fee</p></section>
   ${weekSavingsCard(x)}${sales}${pcc}
   <section class="card"><h2>Dinners from what you buy</h2><p class="small" style="margin:0">${dinners.length?dinners.slice(0,3).map(r=>esc(r.name)).join(' · ')+(dinners.length>3?` · +${dinners.length-3} more`:''):'Pick this week’s dinners to get started.'}</p>
@@ -2648,6 +2649,79 @@ function weekSavingsCard(x){ const W=weekSavings(weekKey()), p=Math.min(100,W.ou
     <div style="display:flex;justify-content:space-between;gap:8px;font-size:17px"><b>Total this week</b><b style="color:var(--accent)">${money(W.ours+expAds)}</b></div>
     ${W.verified?'':'<button class="btn sec" data-rec="open">Load this week’s receipt</button>'}</section>`; }
 document.addEventListener('click',e=>{ const t=e.target.closest('[data-billing]'); if(!t||!S.onboarded) return; S.billing=t.dataset.billing; const y=window.scrollY; render(); window.scrollTo(0,y); toast(S.billing==='year'?`$${YEAR_PRICE} a year, paid up front`:'$10 a month, paid up front'); });
+
+
+/* ================= Engagement (Dec 15): weekly checklist, streak, milestones, and engagement tracking ================= */
+/* Stored per week: active days, steps reached, views. Counts only, no food or health details, so it can sync. */
+if(!S.eng||typeof S.eng!=='object') S.eng={};
+if(!Array.isArray(S.miles)) S.miles=[];
+function engWk(wk){ wk=wk||weekKey(); const e=S.eng[wk]=S.eng[wk]||{days:[],meals:0,shop:0,receipt:0,logs:0,plan:0,views:{}}; return e; }
+function engDay(){ const e=engWk(), d=todayIso(); if(!e.days.includes(d)){ e.days.push(d); } }
+function engView(k){ const e=engWk(); e.views[k]=(e.views[k]||0)+1; }
+function weekDates(wk){ const out=[]; const d=new Date(wk+'T00:00:00'); for(let i=0;i<7;i++){ const x=new Date(d); x.setDate(d.getDate()+i); out.push(x.getFullYear()+'-'+String(x.getMonth()+1).padStart(2,'0')+'-'+String(x.getDate()).padStart(2,'0')); } return out; }
+function engLogs(wk){ const ds=weekDates(wk), A=S.ate||{}; let logged=0, asPlan=0; ds.forEach(d=>{ const a=A[d]; if(a&&a.s){ logged++; if(a.s==='plan') asPlan++; } }); return {logged,asPlan}; }
+/* The 4 weekly steps */
+function weekSteps(wk){ wk=wk||weekKey(); const e=S.eng[wk]||{}, cur=wk===weekKey(), st=cur?loopStep():'', L=engLogs(wk);
+  const idx=cur?LIDX[st]:-1;
+  const meals=!!e.meals||idx>=1, shop=!!e.shop||idx>=3, receipt=!!e.receipt||S.verified[wk]!=null||!!(S.vparts&&S.vparts[wk]), logs=L.logged>=3;
+  return [['Pick this week’s dinners',meals,'data-tabgo="plan"'],['Shop the list',shop,'data-tabgo="plan"'],['Load your receipt',receipt,'data-rec="open"'],[`Log 3 dinners (${Math.min(L.logged,3)} of 3)`,logs,'data-tabgo="meals"']]; }
+function stepsDone(wk){ return weekSteps(wk).filter(s=>s[1]).length; }
+/* A week counts toward the streak when at least 3 of the 4 steps are done */
+function engStreak(){ let n=0; const thisDone=stepsDone(weekKey())>=3; for(let i=thisDone?0:1;i<104;i++){ if(stepsDone(wkOf(i))>=3) n++; else break; } return n; }
+const MILES=[
+ ['receipt1','First receipt verified',()=>Object.keys(S.verified||{}).length>=1],
+ ['target1','First week at the $10 target',()=>Object.keys(S.vparts||{}).some(k=>weekSavings(k).ours>=WEEK_TARGET)],
+ ['streak4','4-week streak',()=>engStreak()>=4],
+ ['logs10','10 dinners logged',()=>Object.values(S.ate||{}).filter(a=>a&&a.s).length>=10],
+ ['saved100','$100 saved',()=>(runningTotal().kept||0)>=100]];
+function checkMiles(){ const got=[]; MILES.forEach(([k,l,f])=>{ let ok=false; try{ ok=f(); }catch(e){} if(ok&&!S.miles.includes(k)){ S.miles.push(k); got.push(l); } }); return got; }
+function weekCheckCard(){ const steps=weekSteps(), done=steps.filter(s=>s[1]).length, streak=engStreak(), fresh=checkMiles();
+  if(fresh.length) setTimeout(()=>toast('Milestone: '+fresh[0]),400);
+  return `<section class="card"><div style="display:flex;justify-content:space-between;align-items:baseline;gap:8px"><h2 style="margin:0">Your week</h2><span class="small"><b style="color:var(--ink)">${done} of 4</b> done${streak?` · <b style="color:var(--accent)">${streak}-week streak</b>`:''}</span></div>
+    <div class="bar" role="img" aria-label="${done} of 4 steps done"><i style="width:${done*25}%"></i></div>
+    ${steps.map(([l,ok,act])=>`<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:15px"><span style="display:flex;align-items:center;gap:8px"><span aria-hidden="true" style="width:22px;height:22px;border-radius:99px;display:inline-flex;align-items:center;justify-content:center;flex-shrink:0;${ok?'background:var(--accent);color:var(--accent-ink)':'border:2px solid var(--line)'}">${ok?ICON.check.replace('<svg','<svg width="14" height="14"'):''}</span><span${ok?' style="color:var(--muted)"':''}>${l}</span></span>${ok?'<span class="small">Done</span>':`<button class="addbtn" ${act}>Do it</button>`}</div>`).join('')}
+    <p class="small" style="margin:0">${done>=3?'This week counts toward your streak.':'Do 3 of the 4 and this week counts toward your streak.'} New sales come every Friday.</p>
+    ${S.miles.length?`<div class="bgrp">Milestones</div><div class="opts">${MILES.filter(m=>S.miles.includes(m[0])).map(m=>`<span class="chip good">${m[1]}</span>`).join('')}</div>`:''}</section>`; }
+
+/* Engagement numbers: for the client, the care team and the owner */
+function engStats(n){ n=n||8; const weeks=[...Array(n)].map((_,i)=>wkOf(n-1-i)), start=S.since?S.since.slice(0,10):null;
+  const rows=weeks.map(wk=>{ const e=S.eng[wk]||{}, L=engLogs(wk); if(S.eng[wk]) S.eng[wk].logs=L.logged; return {wk,days:(e.days||[]).length,steps:stepsDone(wk),logged:L.logged,asPlan:L.asPlan,receipt:S.verified[wk]!=null,views:e.views||{}}; });
+  const counted=start?rows.filter(r=>r.wk>=weekStartOf(start)):rows;
+  const act=counted.filter(r=>r.days>0||r.steps>0);
+  const logged=counted.reduce((a,r)=>a+r.logged,0), asPlan=counted.reduce((a,r)=>a+r.asPlan,0), poss=counted.length*7;
+  return {rows,counted:counted.length,activeWeeks:act.length,avgSteps:counted.length?counted.reduce((a,r)=>a+r.steps,0)/counted.length:0,
+    logged,asPlan,poss,receipts:counted.filter(r=>r.receipt).length,streak:engStreak(),days:counted.reduce((a,r)=>a+r.days,0),
+    sinceWeeks:start?Math.max(1,Math.round((new Date(weekKey())-new Date(weekStartOf(start)))/6048e5)+1):null}; }
+function weekStartOf(isoD){ const d=new Date(isoD+'T00:00:00'), back=(d.getDay()+2)%7; d.setDate(d.getDate()-back); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function engSummary(){ const E=engStats(8), pct=E.poss?Math.round(E.logged/E.poss*100):0;
+  return `Tablenomics engagement summary (${fmtD(todayIso())})
+Weeks counted: ${E.counted} (last 8 weeks${S.since?', since joining':''})
+Active weeks: ${E.activeWeeks} of ${E.counted}
+Weekly steps done: ${E.avgSteps.toFixed(1)} of 4 on average (pick dinners, shop the list, load the receipt, log dinners)
+Dinners logged: ${E.logged} of ${E.poss} (${pct}%), ${E.asPlan} eaten as planned
+Receipts loaded: ${E.receipts}
+Current streak: ${E.streak} week${E.streak===1?'':'s'}
+${E.sinceWeeks?`Member for ${E.sinceWeeks} week${E.sinceWeeks===1?'':'s'}`:''}`.trim(); }
+function engCard(){ const E=engStats(8), pct=E.poss?Math.round(E.logged/E.poss*100):0, mx=4;
+  return `<section class="card" id="engCard"><h2 style="margin:0">Your engagement</h2><p class="small" style="margin:0">How you’ve used your plan over the last 8 weeks. Counts only, no food or health details. You can share it with your care team.</p>
+    <div class="vs"><div><small>Active weeks</small><b>${E.activeWeeks} of ${E.counted}</b><span>${E.days} active days</span></div><div><small>Current streak</small><b>${E.streak} wk</b><span>3 of 4 steps a week</span></div></div>
+    <div class="vs"><div><small>Dinners logged</small><b>${pct}%</b><span>${E.logged} of ${E.poss}, ${E.asPlan} as planned</span></div><div><small>Receipts loaded</small><b>${E.receipts}</b><span>of ${E.counted} weeks</span></div></div>
+    <div class="bgrp">Weekly steps done</div>
+    <div style="display:grid;grid-template-columns:repeat(8,minmax(0,1fr));gap:6px;align-items:end;height:84px" role="img" aria-label="Weekly steps done, last 8 weeks: ${E.rows.map(r=>r.steps).join(', ')} of 4">${E.rows.map(r=>`<div style="display:flex;flex-direction:column;align-items:center;gap:4px;height:100%;justify-content:flex-end"><i style="display:block;width:100%;border-radius:6px 6px 2px 2px;height:${Math.max(4,r.steps/mx*60)}px;background:${r.steps>=3?'var(--accent)':'var(--line)'}"></i><span style="font-size:11px;color:var(--muted)">${monName(r.wk.slice(0,7),'short').slice(0,1)}${+r.wk.slice(8)}</span></div>`).join('')}</div>
+    <button class="btn sec" data-engcopy="1">Copy summary for your care team</button></section>`; }
+
+/* Hooks: record activity, steps and views */
+(function(){ const _set=setLoop; setLoop=function(st){ _set(st); const e=engWk(), i=LIDX[st]; if(i>=1) e.meals=1; if(i>=3) e.shop=1; if(i>=4) e.receipt=1; }; })();
+document.addEventListener('click',e=>{ const t=e.target.closest('button,a,label'); if(!t||!S.onboarded) return; const d=t.dataset; engDay();
+  if(d.rec==='close'){ engWk().receipt=1; }
+  if(d.pcall||(d.aview==='health')) engView('pc');
+  if(d.tabgo==='plan') engView('plan');
+  if(d.aview==='overview'||d.tabgo==='analytics') engView('review');
+  if(d.engcopy){ const txt=engSummary(); try{ navigator.clipboard.writeText(txt).then(()=>toast('Summary copied'),()=>toast('Couldn’t copy. Select the text instead.')); }catch(err){ toast('Couldn’t copy'); } }
+},true);
+document.addEventListener('visibilitychange',()=>{ if(document.visibilityState==='visible'&&S.onboarded){ engDay(); } });
+
+if(S.onboarded) engDay();
 
 /* ----- receipt (demo reading) ----- */
 const READ=['Reading the lines','Verifying prices against this week’s ad','Verifying your savings','Saving prices to your history','Updating your pantry'];

@@ -44,3 +44,19 @@ where r.status = 'waiting' order by r.created_at;
 | Stored in the account | Stays on the device only |
 |---|---|
 | Purchases, receipts and photos, stores and where their data comes from, savings, vault, goals, budget, monthly card totals, zip code, plan, number of adults and kids | Names and photos of household members, health focus, allergies, health numbers (weight, blood pressure, A1C), food standards, foods to avoid or like, pantry and usual items, imported store exports and event tags (the Household view) |
+
+## Engagement (for you, and for clinicians)
+
+Clients on the Savings plan sync a weekly engagement record (`data->'eng'`), with counts only: active days, which of the 4 weekly steps were done (pick dinners, shop the list, load the receipt, log 3 dinners), how many dinners were logged, and views. No food or health details. To see it for every client, run this in the SQL editor:
+
+```sql
+select h.user_id, h.tier, h.since, w.key as week,
+       jsonb_array_length(w.value->'days')            as active_days,
+       (w.value->>'meals')::int + (w.value->>'shop')::int + (w.value->>'receipt')::int
+         + case when (w.value->>'logs')::int >= 3 then 1 else 0 end as steps_done,
+       (w.value->>'logs')::int                         as dinners_logged
+from public.households h, jsonb_each(h.data->'eng') w
+order by h.user_id, week desc;
+```
+
+Clients can also copy a plain-text summary from Profile → Plan & account → "Copy summary for your care team".

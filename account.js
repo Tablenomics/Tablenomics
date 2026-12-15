@@ -9,7 +9,7 @@
   A.state='out';
 
   // Only these keys of the app's state are saved to the account.
-  const SYNC_KEYS=['ledger','ledgerDel','sources','verified','expHist','vault','vaultLog','goalName','goalTarget','goal','saveTarget','budget','stores','zip','spend','log','waste','tier','since','snap'];
+  const SYNC_KEYS=['ledger','ledgerDel','sources','verified','expHist','vault','vaultLog','goalName','goalTarget','goal','saveTarget','budget','stores','zip','spend','log','waste','tier','since','snap','billing','vparts','eng','miles'];
   const MAPS=['sources','verified','expHist','spend','log','waste'];
   let sb=null, user=null, pushT=null, busy=false;
   const redraw=()=>{ try{ const y=window.scrollY; render(); window.scrollTo(0,y); }catch(e){} };
