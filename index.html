@@ -454,6 +454,7 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .war{border-left:4px solid #d9822b;padding:2px 0 2px 10px;display:flex;flex-direction:column;gap:2px}.war.bad{border-left-color:var(--bad)}.war b{font-size:16px}.wtag{font-size:12px;font-weight:800;color:var(--muted)}.war.bad .wtag{color:var(--bad)}
 .cum{border-top:1px solid var(--line);padding-top:12px;display:flex;flex-direction:column;gap:6px}.cuh{display:flex;justify-content:space-between;gap:8px;align-items:baseline;flex-wrap:wrap}.cuh b{font-size:18px}
 .cubar{height:8px;border-radius:99px;background:var(--line);overflow:hidden}.cubar i{display:block;height:100%;background:var(--accent)}.cutw{font-size:14px;background:var(--soft);border-radius:12px;padding:8px 10px;line-height:1.4}
+.hn{font-size:13px;color:var(--muted);line-height:1.4;margin-top:3px}.hnt{font-weight:800;color:var(--ink)}.hn.ask{color:var(--ink)}.hn.ask .addbtn{padding:2px 10px;margin-left:4px;font-size:13px}.hn.warn{background:var(--bad-bg);color:var(--ink);border-radius:10px;padding:6px 8px}
 /* plans, dashboard, monthly review */
 #snapForm input,#snapForm textarea,#buyForm input{width:100%;box-sizing:border-box;min-width:0}
 #snapForm label,#buyForm label{min-width:0}
@@ -567,7 +568,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines','cookOwn']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines','cookOwn','haveNow']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -684,7 +685,7 @@ function line(p,q){
 function list(store,plan){
   store=store||S.store; const at=id=>itemAt(store,id);
   const base=['chobani','oats','berries','bananas'];
-  return Object.entries(needs(plan)).filter(([id])=>!base.includes(id)||usable(at(id))).map(([id,q])=>{ const L=line(at(id),q), pref=prefForProduct(L.p);
+  return Object.entries(needs(plan)).filter(([id])=>!base.includes(id)||usable(at(id))).filter(([id])=>!(S.haveNow&&S.haveNow.wk===weekKey()&&S.haveNow.have.includes(id))).map(([id,q])=>{ const L=line(at(id),q), pref=prefForProduct(L.p);
       if(pref){ const alt=matchProduct(mineLabel(pref),P); if(alt&&alt.id!==id){ const L2=line(at(alt.id),q); return {...L2,store,yours:pref,base:id}; }
         if(!alt&&pref.brand&&!words(pref.brand).every(x=>words(L.p.name).includes(x))) return {...L,p:{...L.p,name:mineLabel(pref)+(pref.size?', '+pref.size:''),est:true},store,yours:pref,base:id}; return {...L,store,yours:pref,base:id}; }
       return {...L,store,base:id}; })
@@ -1165,7 +1166,7 @@ let OB=obFresh();
 function obChips(list,key){ return list.length?`<div class="chips">${list.map((w,i)=>`<button data-obrm="${key}" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''; }
 function obStepper(key,label,sub,min,max,val){ return `<div class="ctl"><div class="lbl">${label}${sub?`<small>${sub}</small>`:''}</div><div class="stepper"><button data-obn="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Fewer ${label.toLowerCase()}">−</button><output>${val}</output><button data-obn="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`; }
 function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&&((k==='plan'&&['start','meals','sales'].includes(st))||(k==='shop'&&st==='list')||(k==='rec'&&['receipt','close','review'].includes(st)))?'<i class="here">You\u2019re here</i>':'';
-  return `<div class="welcome"><div style="border-left:4px solid var(--accent);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:14px"><div><div style="font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.2">Connecting Economics to Food Decisions</div><div class="small" style="margin-top:2px">Run your groceries using economic principles. Plan meals, shop the best prices, and keep what you save.</div></div>${welcomeSavings()}</div>
+  return `<div class="welcome"><div style="border-left:4px solid var(--accent);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:18px"><div style="padding-bottom:16px;border-bottom:1px solid var(--line)"><div style="font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.2">Connecting Economics to Food Decisions</div><div class="small" style="margin-top:2px">Run your groceries using economic principles. Connect your store accounts and receipts, see what you really buy and how it fits your health, then plan meals, shop the best prices and keep what you save.</div></div>${welcomeSavings()}</div>
     ${onb?welcomeAlerts():''}
     <div><p class="sub" style="color:var(--accent);font-weight:700">${onb?'Welcome back':'Let\u2019s get started'}</p><h1>Where are you this week?</h1><p class="small" style="margin:6px 0 0">Pick one. You can change it anytime.</p></div>
     <div class="wgrid">
@@ -1651,7 +1652,7 @@ function vWeek(){
 /* ---------- Shop ---------- */
 function shopItems(x){ let last=null;
   return x.rows.map(r=>{ const id=r.p.id, done=!!S.done[id]; const g=r.p.bj?BJ.full:r.extra?ALEXA_CAT:S.split?STORES[r.store].name:r.p.cat; const head=g!==last?`<div class="grp">${g}</div>`:''; last=g;
-    return head+`<div class="item${done?' done':''}"><input type="checkbox" id="c-${id}" data-done="${id}" ${done?'checked':''} aria-label="${esc(r.p.name)} is in my cart"><label for="c-${id}"><div class="nm">${short(r.p.name)}</div><div class="q">Buy ${r.qty} · ${r.p.noPrice?'price not loaded':money(r.cost)}${r.p.est?'<span class="est">est.</span>':''}${r.p.deal?' · sale '+r.p.deal:''}${r.extra?`<span class="atag">${r.p.src2==='mine'?'Usual item':r.p.src2==='bj'?'Bulk':'Alexa'}</span>`:''}${r.yours?'<span class="yb">Your brand</span>':''}</div>${r.extra&&!r.p.noPrice&&!r.p.bj?`<div class="q">You asked for ${esc(r.p.alexa)}</div>`:''}${allergyNote(r.p)}</label><span class="acts">${pcBtn(r)}<a href="${r.p.bj?BJ.find(r.p.name.replace(/,.*$/,'')):findUrl(r.p,r.store)}" target="_blank" rel="noopener">Find</a>${r.extra?`<button class="xrm" data-xrm="${id}" aria-label="Remove ${esc(r.p.alexa)}">✕</button>`:''}</span></div>`; }).join(''); }
+    return head+`<div class="item${done?' done':''}"><input type="checkbox" id="c-${id}" data-done="${id}" ${done?'checked':''} aria-label="${esc(r.p.name)} is in my cart"><label for="c-${id}"><div class="nm">${short(r.p.name)}</div><div class="q">Buy ${r.qty} · ${r.p.noPrice?'price not loaded':money(r.cost)}${r.p.est?'<span class="est">est.</span>':''}${r.p.deal?' · sale '+r.p.deal:''}${r.extra?`<span class="atag">${r.p.src2==='mine'?'Usual item':r.p.src2==='bj'?'Bulk':'Alexa'}</span>`:''}${r.yours?'<span class="yb">Your brand</span>':''}</div>${r.extra&&!r.p.noPrice&&!r.p.bj?`<div class="q">You asked for ${esc(r.p.alexa)}</div>`:''}${allergyNote(r.p)}${histNote(r)}</label><span class="acts">${pcBtn(r)}<a href="${r.p.bj?BJ.find(r.p.name.replace(/,.*$/,'')):findUrl(r.p,r.store)}" target="_blank" rel="noopener">Find</a>${r.extra?`<button class="xrm" data-xrm="${id}" aria-label="Remove ${esc(r.p.alexa)}">✕</button>`:''}</span></div>`; }).join('')+skippedNote(); }
 function vShop(x){
   const cur=x.cur, sums=x.sums, cheapest=[...sums].sort((a,b)=>a.total-b.total)[0], closest=[...sums].sort((a,b)=>a.mins-b.mins)[0];
   const why = S.mode==='price' ? 'Lowest total this week.' : S.mode==='time' ? 'Closest store, one stop.' : S.mode==='both' ? (cur.mins<=S.maxMin?`Lowest total within ${S.maxMin} minutes.`:'Nothing is that close, so this is the closest store.') : 'You picked this store.';
@@ -2186,6 +2187,50 @@ document.addEventListener('click',e=>{ const b=e.target.closest('[data-cu],[data
     if(!need.length){ toast('You already buy everything for '+m.r.name); return; }
     const res=addAlexa(need.join('\n')); if(!$('scrim').hidden) closeSheet(); keep(); toast(`${res.added.length} item${res.added.length===1?'':'s'} added to your list for ${m.r.name}`); return; }
 });
+
+/* ================= Shopping list from your purchase history =================
+   For each list item: the product you usually buy, what you usually pay vs. this week,
+   "you probably still have this" for shelf-stable items bought recently, and a health flag. All on this device. */
+const CONCEPT={chicken:/chicken/,salmon:/salmon/,shrimpRaw:/shrimp/,porkLoin:/pork/,groundBeef:/ground beef/,groundTurkey:/ground turkey/,bistec:/steak|bistec|top round/,
+ eggs:/\beggs?\b/,brownRice:/\brice\b/,jasmine:/\brice\b/,wgPasta:/pasta|rotini|spaghetti|penne/,whitePasta:/pasta|rotini|spaghetti|penne/,sweetPot:/sweet potato/,potatoes:/(?<!sweet )potato/,
+ broccoli:/broccoli/,steamBroc:/broccoli/,salad:/salad|lettuce|greens|spinach/,campari:/tomato(?!.*(sauce|paste|diced))/,fireTom:/diced tomato|crushed tomato/,avocado:/avocado/,onions:/onion/,
+ lemons:/lemon/,limes:/\blimes?\b/,garb:/chickpea|garbanzo/,cannellini:/cannellini|white bean/,blackNSA:/black bean/,pinkBeans:/pink bean|habichuela|red bean/,lentils:/lentil/,plantain:/plantain|pl[aá]tano/,
+ yuca:/yuca|cassava/,calabaza:/calabaza|squash/,greenPepper:/bell pepper|green pepper|\bpeppers?\b/,carrots:/carrot/,cilantro:/cilantro|culantro/,collards:/collard|kale/,tuna:/tuna/,chobani:/yogurt/,
+ oats:/\boats?\b|oatmeal/,bananas:/banana/,berries:/berr/,oliveOil:/olive oil/};
+const SHELF=['Pasta & Grains','Canned & Beans','Pantry'];
+if(!S.haveNow||S.haveNow.wk!==weekKey()) S.haveNow={wk:weekKey(),have:[],need:[]};
+let _histCache=null, _histKey='';
+function purchaseHistory(){ const src=S.hhSample?'sample':String(S.hhLines.length)+'|'+S.ledger.length; if(_histCache&&_histKey===src) return _histCache;
+  const keep=[HHP,HHSTORE]; let lines=[]; try{ HHP='all'; HHSTORE=''; lines=hhModel().lines.filter(l=>!/\(from receipt\)$/.test(l.item)&&!NONFOOD(l.cat)); }catch(e){} finally{ HHP=keep[0]; HHSTORE=keep[1]; }
+  const by={}; lines.forEach(l=>{ const k=l.item.trim(), o=by[k]=by[k]||{item:k,trips:new Set(),units:0,spent:0,last:'',stores:{}};
+    o.trips.add(l.t.rid); o.units+=+l.qty||1; o.spent+=+l.amt||0; if(l.t.date>o.last){ o.last=l.t.date; o.lastStore=l.t.store; }
+    const st=o.stores[l.t.store]=o.stores[l.t.store]||{u:0,v:0}; st.u+=+l.qty||1; st.v+=+l.amt||0; });
+  const items=Object.values(by).map(o=>{ const best=Object.entries(o.stores).map(([s,x])=>[s,x.v/x.u]).sort((a,b)=>a[1]-b[1])[0];
+    return {...o,n:o.trips.size,avg:o.spent/o.units,cheapStore:best&&best[0],cheapPrice:best&&best[1]}; });
+  _histKey=src; return _histCache=items; }
+function usualFor(id,name){ const re=CONCEPT[id]; const H=purchaseHistory(); if(!H.length) return null;
+  const hits=re?H.filter(h=>re.test(h.item.toLowerCase())):H.filter(h=>{ const w=words(short(name)); return w.length&&w.every(x=>words(h.item).includes(x)); });
+  return hits.sort((a,b)=>b.n-a.n||b.last.localeCompare(a.last))[0]||null; }
+function sizeOf(n){ const m=String(n).toLowerCase().match(/(\d+(?:\.\d+)?)\s*(lb|lbs|oz|ct|pk|gal)\b/); if(!m) return null; const v=+m[1]; return {lb:v*16,lbs:v*16,oz:v,ct:v,pk:v,gal:v*128}[m[2]]+m[2].replace(/s$/,'').replace('lb','oz'); }
+function sameProduct(hItem,pName){ const a=sizeOf(hItem), b=sizeOf(pName); if(a&&b) return a===b && words(hItem).filter(w=>!/^\d/.test(w)).every(w=>words(pName).includes(w)||/^(ct|gal)$/.test(w));
+  const core=words(hItem).filter(w=>!/^\d/.test(w)); return !a&&!b&&core.length>=2&&core.every(w=>words(pName).includes(w)); }
+function histNote(r){ if(r.extra||r.p.bj) return ''; const id=r.base||r.p.id, h=usualFor(id,r.p.name); if(!h) return '';
+  const unitSame=r.p.unit!=='lb', cur=r.p.price, out=[];
+  let price=`usually ${money(h.avg)}${sizeOf(h.item)?'':(r.p.unit==='lb'?' each time':'')}`;
+  if(unitSame&&cur&&!r.p.noPrice&&sameProduct(h.item,r.p.name)){ if(cur<h.avg-.1) price+=` · <b style="color:var(--accent)">${money(h.avg-cur)} less this week</b>`; else if(h.cheapStore&&h.cheapStore!==STORES[r.store||S.store].name&&h.cheapPrice<cur-.1) price+=` · ${money(h.cheapPrice)} at ${esc(h.cheapStore)}`; }
+  out.push(`<div class="hn"><span class="hnt">You usually buy</span> ${esc(h.item)} · ${h.n} trip${h.n===1?'':'s'} · ${price}</div>`);
+  const ago=daysAgo(h.last), shelf=SHELF.includes(byId[id]?.cat||r.p.cat);
+  if(shelf&&ago<=21&&!S.haveNow.need.includes(id)) out.push(`<div class="hn ask">Bought ${fmtD(h.last)}${h.lastStore?' at '+esc(h.lastStore):''}. Still have it? <button class="addbtn" data-hv="have" data-hid="${id}">Have it</button><button class="addbtn" data-hv="need" data-hid="${id}">Need it</button></div>`);
+  try{ const f=checkItem(h.item,checkPeople()).filter(x=>x.g!=='rules').sort((a,b)=>b.sev-a.sev)[0];
+    if(f) out.push(`<div class="hn warn"><b>${CHECK_HEAD[f.g]}${f.for?' · for '+f.for.join(' and '):''}:</b> ${f.why}${f.swap?` Try: ${f.swap}.`:''}</div>`); }catch(e){}
+  return out.join(''); }
+function skippedNote(){ const ids=S.haveNow.have; if(!ids.length) return '';
+  return `<div class="hn" style="padding:10px 0 0">Left off because you have them: ${ids.map(id=>`${esc(short(byId[id]?byId[id].name:id))} <button class="addbtn" data-hv="undo" data-hid="${id}" style="padding:2px 8px">Add back</button>`).join(' ')}</div>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-hv]'); if(!b||!S.onboarded) return; e.preventDefault(); const id=b.dataset.hid, v=b.dataset.hv, H=S.haveNow;
+  if(v==='have'){ if(!H.have.includes(id)) H.have.push(id); toast('Taken off this week’s list'); }
+  if(v==='need'){ if(!H.need.includes(id)) H.need.push(id); }
+  if(v==='undo'){ H.have=H.have.filter(x=>x!==id); H.need.push(id); toast('Back on your list'); }
+  const y=window.scrollY; render(); window.scrollTo(0,y); });
 
 /* ================= Analytics, simplified: Overview · Money · Food & health ================= */
 const FOOD_GROUPS=[['Fruits and vegetables',c=>c==='Produce'],['Protein and dairy',c=>/^(Meat and seafood|Meat|Seafood|Dairy and eggs|Dairy|Protein)$/.test(c)],['Grains',c=>/^(Bread and grains|Grains|Bakery)$/.test(c)],['Snacks, sweets and drinks',c=>/^(Snacks and sweets|Beverages|Snacks|Sweets)$/.test(c)],['Everything else',()=>true]];
