@@ -629,6 +629,11 @@ function planFor(store){
   const pool=R.filter(okAt).map(rec=>({rec,s:rec.items.reduce((s,[id,q])=>s+unitPrice(itemAt(store,id))*q,0)-(rec.items.some(([id])=>byId[id].prefer)?.4:0)-(liked(rec)?3:0)+r1()*1.5})).sort((a,b)=>a.s-b.s).map(x=>x.rec);
   return DAYS.map((d,i)=>pool.length?pool[i%pool.length]:null);
 }
+/* Build meals from what we already buy: how many of a dinner's main ingredients the household already buys */
+const OWN_SKIP=['onions','lemons','limes','cilantro'];
+function ownShare(rec){ try{ const main=rec.items.map(([id])=>id).filter(id=>!OWN_SKIP.includes(id)); if(!main.length) return null;
+  const have=main.filter(id=>usualFor(id,byId[id].name)); return {have:have.length,total:main.length}; }catch(e){ return null; } }
+function ownPill(r){ if(!S.cookOwn||!r) return ''; const o=ownShare(r); if(!o||!o.have) return ''; return `<span class="pill">You buy ${o.have} of ${o.total} ingredients</span>`; }
 function buildPlan(){ S.plan=planFor(S.store); }
 /* ---------- Choosing a store by what matters this week ---------- */
 function storeSummaries(){ return myStores().map(k=>{ const plan=planFor(k), rows=list(k,plan);
@@ -1141,7 +1146,7 @@ function planFor(store){
   let seed=S.seed; const r1=()=>{ seed=(seed*9301+49297)%233280; return seed/233280; };
   const okAt=rec=>!avoided(rec)&&rec.items.every(([id])=>usable(itemAt(store,id)))&&!allergyBlock(rec,store)&&!healthBlock(rec);
   const gout=hasCond('gout');
-  const pool=R.filter(okAt).map(rec=>({rec,s:rec.items.reduce((s,[id,q])=>s+unitPrice(itemAt(store,id))*q,0)-(rec.items.some(([id])=>byId[id].prefer)?.4:0)-(liked(rec)?3:0)-(S.cuisines&&S.cuisines.length&&rec.cu&&rec.cu.some(c=>S.cuisines.includes(c))?3:0)+(gout&&rec.items.some(([id])=>PURINE.includes(id))?4:0)+r1()*1.5})).sort((a,b)=>a.s-b.s).map(x=>x.rec);
+  const pool=R.filter(okAt).map(rec=>({rec,s:rec.items.reduce((s,[id,q])=>s+unitPrice(itemAt(store,id))*q,0)-(rec.items.some(([id])=>byId[id].prefer)?.4:0)-(liked(rec)?3:0)-(S.cookOwn?(o=>o?o.have/o.total*4:0)(ownShare(rec)):0)-(S.cuisines&&S.cuisines.length&&rec.cu&&rec.cu.some(c=>S.cuisines.includes(c))?3:0)+(gout&&rec.items.some(([id])=>PURINE.includes(id))?4:0)+r1()*1.5})).sort((a,b)=>a.s-b.s).map(x=>x.rec);
   if(S.cuisines&&S.cuisines.length>1){ // several food cultures: take turns so the week mixes them, and vary the protein
     const want=S.cuisines, home=r=>(r.cu||[]).find(c=>want.includes(c)), match=pool.filter(home), rest=pool.filter(r=>!home(r));
     const prot=r=>{ const p=r.items.find(([id])=>GROUP[id]==='protein'||GROUP[id]==='beans'); return p?(GROUP[p[0]]==='beans'?'beans':p[0]):'x'; };
@@ -1816,7 +1821,7 @@ function vWeek(){
   ${r?`<section class="card">
     <div class="eyebrow">${i===todayIdx&&sameWeek?'Tonight':FULL[DAYS[i]]}</div>
     <h2 style="font-size:24px">${r.name}</h2>
-    <div class="meta">${timePill(r,i)}<span class="pill">${h.base} at dinner${h.extra?` + ${h.extra} lunch`:''}</span><span class="pill">about ${money(servingCost(r))} a plate</span>${i<3?`<span class="pill">${r.stretch}</span>`:''}</div>${timeNote(r,i)}
+    <div class="meta">${timePill(r,i)}${ownPill(r)}<span class="pill">${h.base} at dinner${h.extra?` + ${h.extra} lunch`:''}</span><span class="pill">about ${money(servingCost(r))} a plate</span>${i<3?`<span class="pill">${r.stretch}</span>`:''}</div>${timeNote(r,i)}
     ${lf?`<div class="small"><b style="color:var(--warm)">Lunch:</b> leftover ${lf.name.toLowerCase()}</div>`:''}
     ${platesBox(r,i)}
     <div class="row2"><button class="btn pri" data-recipe="${i}">${ICON.book}Recipe</button><button class="btn sec" data-swap="${i}">${ICON.shuffle}Change</button></div>
@@ -1943,7 +1948,7 @@ function vMe(){ const x=snapshot();
     <button class="btn sec" id="addMem">Add a person</button></section>
   <section class="card" id="cultureCard"><h2>How we plan your meals</h2>
     <label class="sw" for="o-cookown">Build meals from what we already buy<input type="checkbox" id="o-cookown" data-opt="cookown" ${S.cookOwn?'checked':''}></label>
-    <p class="small" style="margin:0">${S.cookOwn?'Plan suggests meals from your own groceries and this week’s sales, checked against everyone’s health needs.':'Turn this on and Plan suggests meals made from the groceries you already buy.'}</p>
+    <p class="small" style="margin:0">${S.cookOwn?'Your weekly plan favors dinners made from groceries you already buy, still checked against everyone’s health needs and your time.':'Turn this on and your weekly plan favors dinners made from the groceries you already buy.'}</p>
     ${timeCard()}
     <div class="lbl" style="margin-top:6px">Your food culture<small style="display:block;margin-top:2px">The cooking you grew up with or love. These meals come first.</small></div>
     <div class="opts" style="margin:0">${CUISINES.map(c=>`<button class="tog" data-cu="${esc(c)}" aria-pressed="${S.cuisines.includes(c)}" style="padding:6px 12px;font-size:14px">${c}</button>`).join('')}</div></section>
@@ -3195,7 +3200,7 @@ document.addEventListener('change',e=>{
     const ex=S.extra.find(e=>e.id===d.done), mm=ex&&ex.mineId&&S.mine.find(m=>m.id===ex.mineId); if(mm&&mm.type==='staple') mm.status=el.checked?'have':'low'; const x=snapshot(); if(x.inCart===x.rows.length) toast('Everything is in your cart. Time to check out!'); render(); return; }
   if(d.rule){ S.rules[d.rule]=el.checked; if(S.mode!=='custom') applyMode(); else buildPlan(); render(); return; }
   if(d.opt==='cal'){ S.cal=el.checked; render(); return; }
-  if(d.opt==='cookown'){ S.cookOwn=el.checked; const y=window.scrollY; render(); window.scrollTo(0,y); toast(S.cookOwn?'Plan will suggest meals from what you buy':'Meals from what you buy turned off'); return; }
+  if(d.opt==='cookown'){ S.cookOwn=el.checked; if(S.mode!=='custom') applyMode(); else buildPlan(); const y=window.scrollY; render(); window.scrollTo(0,y); toast(S.cookOwn?'Your plan now favors dinners from what you buy':'Turned off'); return; }
   if(d.f){ const m=memOf(el); if(!m) return; m[d.f]=el.value; if(d.f==='age'&&m.age==='teen') m.goal='maintain';
     if(d.f==='goal'&&m.goal==='lose'){ m.start=TODAY_ISO; m.weeks=Math.max(m.weeks,Math.ceil(m.lbs/2)); } render(); }
 });
