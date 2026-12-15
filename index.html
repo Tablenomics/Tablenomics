@@ -1608,7 +1608,6 @@ function vWeek(){
     <button class="btn ${cooked?'done':'sec'}" data-cook="${i}">${ICON.check}${cooked?'Cooked!':'Mark as cooked'}</button>
     ${starBtn(r)}
   </section>`:'<div class="card"><h2>Nothing fits this day</h2><p class="sub">Remove a food you avoid in Profile.</p></div>'}
-  ${cuCard()}
   <section class="card"><h2>All 7 dinners</h2><div class="week">${S.plan.map((p,k)=>`<button class="wrow${k===todayIdx&&sameWeek?' today':''}" data-day="${k}"><span class="d">${DAYS[k]}<small>${fmt(dayDate(k))}</small></span><span class="t">${p?(inRot(p.id)?'★ ':'')+p.name:'Nothing fits'}</span><span class="ck">${S.cooked[iso(k)]?ICON.check.replace('<svg','<svg width="22" height="22"'):''}</span></button>`).join('')}</div>
   <button class="btn sec" id="regen">${ICON.shuffle}Show me different dinners</button>${healthDisc()}</section>`;
 }
@@ -1726,7 +1725,7 @@ function vMe(){ const x=snapshot();
     ${S.members.map(memberHtml).join('')}
     ${healthDisc()}
     <button class="btn sec" id="addMem">Add a person</button></section>
-  <section class="card" id="cultureCard"><h2>Your food culture</h2><p class="small" style="margin:0">Pick the cooking you grew up with or love. "Cook from what you buy" in Meals suggests these first.</p>
+  <section class="card" id="cultureCard"><h2>Your food culture</h2><p class="small" style="margin:0">Pick the cooking you grew up with or love. "Cook from what you buy" in Plan suggests these first.</p>
     <div class="chips" style="margin:0">${CUISINES.map(c=>`<button class="tog" data-cu="${esc(c)}" aria-pressed="${S.cuisines.includes(c)}" style="padding:6px 12px;font-size:14px">${c}</button>`).join('')}</div></section>
   <section class="card"><h2>Foods to avoid</h2><p class="small">Dinners with these come off your plan. Try "shellfish", "pork" or "dairy".</p>
     <div class="chips">${S.avoid.map((w,i)=>`<button data-rm="avoid" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')||'<span class="small">Nothing yet.</span>'}</div>
@@ -1880,6 +1879,7 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
     <div class="row2"><button class="btn sec" id="regen">${ICON.shuffle}New ideas</button><button class="btn pri" data-loop="sales">${ICON.check}Approve meals</button></div>${healthDisc()}</section>`);
   else out.push(doneRow(`${nD} dinners planned`,'meals'));
   // 2 Sales
+  if(st==='start'||st==='meals') out.push(cuCard());
   if(cur>=1){ if(st==='sales'){ const o=saleOpts();
       out.push(`<section class="card"><div class="stepk">Step 2 of 6 · Sales</div><h2 style="margin:0">Pick where to buy</h2>${lens('sales')}<p class="small" style="margin:0">We checked this week's sales at ${o.sums.length} store${o.sums.length===1?'':'s'} for your dinners. Order online for pickup or delivery, or shop in person.</p>
       ${o.opts.map(({m,w})=>`<button class="pick" data-pick="${m}" aria-pressed="${S.mode===m}"><span class="t">${MODE_LAB[m]}</span><span class="s"><span>${STORES[w.k].name}</span><span>${money(w.total)}</span></span><span class="small">${w.deals?w.deals+' on sale this week':'No sales on your items, regular prices'} · about ${w.mins} min away</span></button>`).join('')}
@@ -1915,6 +1915,7 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
     <button class="tile" data-why="plan"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>Store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>
     </div></details>`);
   out.splice(out.length-1,0,salesCard(x));
+  if(!(st==='start'||st==='meals')) out.splice(out.length-2,0,cuCard());
   return out.join('\n'); }
 function vMeals(x){ return vWeek(); }
 function vPantry(){ const ym=weekKey().slice(0,7), w=S.waste[ym]||0;
