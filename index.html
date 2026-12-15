@@ -544,7 +544,7 @@ const S={mode:'both',maxMin:10,split:null,store:'ss',budget:150,cal:false,member
 const TODAY_ISO=new Date().toISOString().slice(0,10);
 const DEF_MEMBERS=[
  {id:1,name:'Me',age:'adult',wk:true,we:true,lunch:false,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}];
-try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
+try{ const s=JSON.parse(localStorage.getItem('platewell1')||'null'); if(s) for(const k of ['mode','maxMin','split','store','budget','cal','members','done','rules','avoid','like','cooked','log','extra','mine','rot','bulk','onboarded','stores','otherStore','zip','tipN','spend','hlog','snz','goal','loop','vault','goalName','goalTarget','saveTarget','verified','waste','useFirst','expHist','vaultLog','radius','tier','ledger','sources','snap','checks','since','ledgerDel','_syncHash','hhLines','hhTags','hhSample','cuisines','cookOwn']) if(s[k]!==undefined) S[k]=s[k]; }catch(e){}
 if(!Array.isArray(S.members)||!S.members.length) S.members=JSON.parse(JSON.stringify(DEF_MEMBERS));
 function save(){ try{ localStorage.setItem('platewell1',JSON.stringify(S)) }catch(e){} }
 
@@ -1725,8 +1725,11 @@ function vMe(){ const x=snapshot();
     ${S.members.map(memberHtml).join('')}
     ${healthDisc()}
     <button class="btn sec" id="addMem">Add a person</button></section>
-  <section class="card" id="cultureCard"><h2>Your food culture</h2><p class="small" style="margin:0">Pick the cooking you grew up with or love. "Cook from what you buy" in Plan suggests these first.</p>
-    <div class="chips" style="margin:0">${CUISINES.map(c=>`<button class="tog" data-cu="${esc(c)}" aria-pressed="${S.cuisines.includes(c)}" style="padding:6px 12px;font-size:14px">${c}</button>`).join('')}</div></section>
+  <section class="card" id="cultureCard"><h2>How we plan your meals</h2>
+    <label class="sw" for="o-cookown">Build meals from what we already buy<input type="checkbox" id="o-cookown" data-opt="cookown" ${S.cookOwn?'checked':''}></label>
+    <p class="small" style="margin:0">${S.cookOwn?'Plan suggests meals from your own groceries and this week’s sales, checked against everyone’s health needs.':'Turn this on and Plan suggests meals made from the groceries you already buy.'}</p>
+    <div class="lbl" style="margin-top:6px">Your food culture<small style="display:block;margin-top:2px">The cooking you grew up with or love. These meals come first.</small></div>
+    <div class="opts" style="margin:0">${CUISINES.map(c=>`<button class="tog" data-cu="${esc(c)}" aria-pressed="${S.cuisines.includes(c)}" style="padding:6px 12px;font-size:14px">${c}</button>`).join('')}</div></section>
   <section class="card"><h2>Foods to avoid</h2><p class="small">Dinners with these come off your plan. Try "shellfish", "pork" or "dairy".</p>
     <div class="chips">${S.avoid.map((w,i)=>`<button data-rm="avoid" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')||'<span class="small">Nothing yet.</span>'}</div>
     <form class="add" data-add="avoid"><input placeholder="Add a food to avoid" aria-label="Food to avoid"><button>Add</button></form></section>
@@ -1879,7 +1882,7 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
     <div class="row2"><button class="btn sec" id="regen">${ICON.shuffle}New ideas</button><button class="btn pri" data-loop="sales">${ICON.check}Approve meals</button></div>${healthDisc()}</section>`);
   else out.push(doneRow(`${nD} dinners planned`,'meals'));
   // 2 Sales
-  if(st==='start'||st==='meals') out.push(cuCard());
+  if(S.cookOwn&&(st==='start'||st==='meals')) out.push(cuCard());
   if(cur>=1){ if(st==='sales'){ const o=saleOpts();
       out.push(`<section class="card"><div class="stepk">Step 2 of 6 · Sales</div><h2 style="margin:0">Pick where to buy</h2>${lens('sales')}<p class="small" style="margin:0">We checked this week's sales at ${o.sums.length} store${o.sums.length===1?'':'s'} for your dinners. Order online for pickup or delivery, or shop in person.</p>
       ${o.opts.map(({m,w})=>`<button class="pick" data-pick="${m}" aria-pressed="${S.mode===m}"><span class="t">${MODE_LAB[m]}</span><span class="s"><span>${STORES[w.k].name}</span><span>${money(w.total)}</span></span><span class="small">${w.deals?w.deals+' on sale this week':'No sales on your items, regular prices'} · about ${w.mins} min away</span></button>`).join('')}
@@ -1915,7 +1918,7 @@ function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]|
     <button class="tile" data-why="plan"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>Store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>
     </div></details>`);
   out.splice(out.length-1,0,salesCard(x));
-  if(!(st==='start'||st==='meals')) out.splice(out.length-2,0,cuCard());
+  if(S.cookOwn&&!(st==='start'||st==='meals')) out.splice(out.length-2,0,cuCard());
   return out.join('\n'); }
 function vMeals(x){ return vWeek(); }
 function vPantry(){ const ym=weekKey().slice(0,7), w=S.waste[ym]||0;
@@ -2118,9 +2121,9 @@ let CU_MORE=false, CU_CHIPS=false;
 function cuCard(){ const L=cuMeals(), ok=L.filter(m=>!m.blocks.length&&m.fit), show=(ok.length?ok:L.filter(m=>!m.blocks.length)).slice(0,CU_MORE?8:3), blocked=L.filter(m=>m.blocks.length&&m.fit);
   const anyBought=Object.keys(cuBought()).length;
   const chips=`<div class="chips" style="margin:0">${CUISINES.map(c=>`<button class="tog" data-cu="${esc(c)}" aria-pressed="${S.cuisines.includes(c)}" style="padding:6px 12px;font-size:14px">${c}</button>`).join('')}</div>`;
-  return `<section class="card" id="cuCard"><h2>Cook from what you buy</h2>
-    <p class="small" style="margin:0">Meals built from the groceries your household already buys${S.cuisines.length?`, in ${S.cuisines.join(', ')} cooking`:''}, with what’s on sale this week.${S.hhSample?' (Sample data.)':''}</p>
-    <details class="more" id="cuChips"${S.cuisines.length&&!CU_CHIPS?'':' open'}><summary>Your food culture${S.cuisines.length?`: ${S.cuisines.length} picked`:''}</summary><div class="in">${chips}<p class="small" style="margin:0">Pick the cooking you grew up with or love. Also in Profile → Household.</p></div></details>
+  return `<section class="card" id="cuCard"><h2>Meals from what you buy</h2>
+    <p class="small" style="margin:0">Built from the groceries your household already buys, with what’s on sale this week.${S.hhSample?' (Sample data.)':''}</p>
+    <p class="small" style="margin:0">${S.cuisines.length?`Your food culture: ${S.cuisines.map(esc).join(', ')}. `:''}<button class="addbtn" data-go="me" data-prof="household" style="padding:4px 10px">Change in Profile</button></p>
     ${anyBought?'':'<p class="small" style="margin:0">Import a store export in Analytics → Money, or add your usual items in Pantry, and these get matched to what you really buy.</p>'}
     ${show.map(m=>`<div class="cum"><div class="cuh"><b>${esc(m.r.name)}</b><span class="small">${m.r.cu.slice(0,2).join(' · ')} · ${m.r.mins} min</span></div>
       <div class="cubar" aria-label="You buy ${m.hc} of ${m.core.length} main ingredients"><i style="width:${m.hc/m.core.length*100}%"></i></div>
@@ -2923,6 +2926,7 @@ document.addEventListener('change',e=>{
     const ex=S.extra.find(e=>e.id===d.done), mm=ex&&ex.mineId&&S.mine.find(m=>m.id===ex.mineId); if(mm&&mm.type==='staple') mm.status=el.checked?'have':'low'; const x=snapshot(); if(x.inCart===x.rows.length) toast('Everything is in your cart. Time to check out!'); render(); return; }
   if(d.rule){ S.rules[d.rule]=el.checked; if(S.mode!=='custom') applyMode(); else buildPlan(); render(); return; }
   if(d.opt==='cal'){ S.cal=el.checked; render(); return; }
+  if(d.opt==='cookown'){ S.cookOwn=el.checked; const y=window.scrollY; render(); window.scrollTo(0,y); toast(S.cookOwn?'Plan will suggest meals from what you buy':'Meals from what you buy turned off'); return; }
   if(d.f){ const m=memOf(el); if(!m) return; m[d.f]=el.value; if(d.f==='age'&&m.age==='teen') m.goal='maintain';
     if(d.f==='goal'&&m.goal==='lose'){ m.start=TODAY_ISO; m.weeks=Math.max(m.weeks,Math.ceil(m.lbs/2)); } render(); }
 });
