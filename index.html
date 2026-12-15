@@ -450,6 +450,8 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .pcg{border-radius:16px;padding:12px;background:var(--bg);display:flex;flex-direction:column;gap:6px;border-left:4px solid var(--line)}.pcg.bad{border-left-color:var(--bad);background:var(--bad-bg)}.pcg.warm{border-left-color:#d9822b}
 .pch{display:flex;justify-content:space-between;gap:8px;align-items:baseline}.pch b{font-size:17px}.pcr{display:flex;gap:10px;padding:8px 0;border-top:1px solid var(--line)}.pcr b{font-size:15px}.pcv{white-space:nowrap;font-variant-numeric:tabular-nums}
 .pcg .addbtn{align-self:flex-start}
+.walert{background:var(--card);border-radius:20px;padding:14px;box-shadow:var(--shadow);display:flex;flex-direction:column;gap:10px}.wah{display:flex;justify-content:space-between;align-items:center;gap:8px}.wah b{font-size:17px}
+.war{border-left:4px solid #d9822b;padding:2px 0 2px 10px;display:flex;flex-direction:column;gap:2px}.war.bad{border-left-color:var(--bad)}.war b{font-size:16px}.wtag{font-size:12px;font-weight:800;color:var(--muted)}.war.bad .wtag{color:var(--bad)}
 /* plans, dashboard, monthly review */
 #snapForm input,#snapForm textarea,#buyForm input{width:100%;box-sizing:border-box;min-width:0}
 #snapForm label,#buyForm label{min-width:0}
@@ -1126,6 +1128,7 @@ function obChips(list,key){ return list.length?`<div class="chips">${list.map((w
 function obStepper(key,label,sub,min,max,val){ return `<div class="ctl"><div class="lbl">${label}${sub?`<small>${sub}</small>`:''}</div><div class="stepper"><button data-obn="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Fewer ${label.toLowerCase()}">−</button><output>${val}</output><button data-obn="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`; }
 function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&&((k==='plan'&&['start','meals','sales'].includes(st))||(k==='shop'&&st==='list')||(k==='rec'&&['receipt','close','review'].includes(st)))?'<i class="here">You\u2019re here</i>':'';
   return `<div class="welcome"><div style="border-left:4px solid var(--accent);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:14px"><div><div style="font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.2">Connecting Economics to Food Decisions</div><div class="small" style="margin-top:2px">Run your groceries using economic principles. Plan meals, shop the best prices, and keep what you save.</div></div>${welcomeSavings()}</div>
+    ${onb?welcomeAlerts():''}
     <div><p class="sub" style="color:var(--accent);font-weight:700">${onb?'Welcome back':'Let\u2019s get started'}</p><h1>Where are you this week?</h1><p class="small" style="margin:6px 0 0">Pick one. You can change it anytime.</p></div>
     <div class="wgrid">
       <button data-welcome="setup">${SVG.home}<b>Profile</b><span>${onb?'Household, stores, budget and preferences':'Set up your household and stores'}</span></button>
@@ -1134,6 +1137,15 @@ function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&
       <button data-welcome="rec" class="fast">${here('rec')||'<i>Fastest start</i>'}${SVG.rec}<b>Receipt</b><span>Check what you paid and what you saved</span></button>
     </div>
     ${onb?'<button class="btn pri" data-welcome="resume">Continue where I left off</button>':''}</div>`; }
+function welcomeAlerts(){ let R=null; const keep=[HHP,HHSTORE];
+  try{ HHP='3m'; HHSTORE=''; const M=hhModel(); if(!hasData(M)) return ''; R=purchaseCheck(M); }catch(e){ return ''; } finally{ HHP=keep[0]; HHSTORE=keep[1]; }
+  if(!R||!R.flagged.length) return '';
+  const rank=g=>g==='allergy'?3:['diabetes','chol','bp','ckd'].includes(g)?2:1;
+  const top=R.flagged.map(o=>{ const f=[...o.flags].sort((a,b)=>rank(b.g)-rank(a.g)||b.sev-a.sev)[0]; return {o,f,r:rank(f.g)}; }).sort((a,b)=>b.r-a.r||b.f.sev-a.f.sev||b.o.v-a.o.v).filter((x,i,arr)=>arr.findIndex(y=>y.f.g===x.f.g)===i).slice(0,2);
+  return `<section class="walert" aria-label="Purchase alerts"><div class="wah"><b>Heads up on what you bought</b>${S.hhSample?'<span class="chip">Sample</span>':''}</div>
+    ${top.map(({o,f})=>`<div class="war ${f.g==='allergy'?'bad':'warm'}"><span class="wtag">${CHECK_HEAD[f.g]}${f.for?` · for ${f.for.join(' and ')}`:''}</span><b>${esc(o.item)}</b><span class="small">${f.why}${f.swap?` Try: ${f.swap}.`:''} ${$0(o.v)} in 3 months.</span></div>`).join('')}
+    <button class="btn sec" data-walert="1">Review all ${R.flagged.length} flagged product${R.flagged.length===1?'':'s'}</button></section>`; }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-walert]'); if(!b) return; WELCOME_DONE=true; AVIEW='health'; go('analytics'); });
 function econGraphic(){ return `<div class="econ" role="img" aria-label="Your weekly buying cycle: Meals, plan demand. Sales, compare suppliers. List, purchase list. Receipt, verify. Close, keep the savings. Review, your analytics."><ol>${[['Meals','Plan demand'],['Sales','Compare suppliers'],['List','Purchase list'],['Receipt','Verify'],['Close','Keep the savings'],['Review','Your analytics']].map((x,i)=>`<li><i>${i+1}</i><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol></div>`; }
 function welcomeSavings(){ let M=null, keep=null;
   const incAll=Object.values(S.verified||{}).reduce((t,v)=>t+(+v||0),0), incD=S.since?new Date(S.since):null;
