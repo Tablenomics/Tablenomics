@@ -1,5 +1,5 @@
 <!doctype html><html><head><meta charset=utf-8><title>Tablenomics</title><meta name="description" content="Healthy family dinners planned around this week's grocery sales and your budget."><meta name="theme-color" content="#1c6a42"><link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icons/icon-192.png"><link rel="apple-touch-icon" href="icons/icon-192.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}/* Redesign Dec 2026 */
-.loop{display:flex;justify-content:space-between}.loop button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px var(--f-body);color:var(--muted);cursor:pointer;padding:0}.loop .dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--line);color:var(--muted)}.loop .done .dot{background:var(--accent);color:var(--accent-ink)}.loop .now .dot{background:var(--warm);color:#fff;box-shadow:0 0 0 4px var(--warm-soft)}.loop .now{color:var(--ink)}
+.loop{display:flex;justify-content:space-between}.loop button{flex:1;border:0;background:none;display:flex;flex-direction:column;align-items:center;gap:4px;font:700 12px var(--f-body);color:var(--muted);cursor:pointer;padding:0}.loop .dot{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:15px;background:var(--line);color:var(--muted)}.loop .done .dot{background:var(--accent);color:var(--accent-ink)}.loop .now .dot{background:var(--warm);color:#fff;box-shadow:0 0 0 4px var(--warm-soft)}.loop .now{color:var(--ink)}.loop small{font-weight:400;font-size:11px;line-height:1.2;text-align:center;color:var(--muted)}
 .stat3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}.stat3 small{display:block;font-size:13px;color:var(--muted)}.stat3 b{font-family:var(--f-display);font-size:24px}
 .nudge{border-radius:24px;padding:18px;color:#fff;display:flex;flex-direction:column;gap:12px;box-shadow:var(--shadow)}.nudge .k{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;opacity:.85}.nudge h2{margin:0;font-size:21px;color:#fff;line-height:1.2}.nudge .row2 .btn{min-width:0}.nudge .btn.w{background:#fff;color:var(--accent)}.nudge .btn.o{background:rgba(255,255,255,.16);color:#fff;border:1px solid rgba(255,255,255,.55)}
 .tiles3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.tiles3 button{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:10px 12px;text-align:left;display:flex;flex-direction:column;gap:2px;cursor:pointer;color:var(--ink);font:inherit;min-height:60px}.tiles3 small{font-size:12px;color:var(--muted)}.tiles3 b{font-size:15px}.tiles3 .warn{background:var(--warm-soft)}.tiles3 .badt{background:var(--bad-bg)}
@@ -441,6 +441,10 @@ nav.tabs .badge{position:absolute;top:8px;left:calc(50% + 8px);min-width:20px;he
 .hhbig2{font-size:17px;margin:0}.hhg{position:relative;height:124px;margin:30px 4px 0}.hhgb{position:absolute;top:0;left:0;right:0;height:16px}.hhgb i{position:absolute;top:0;height:16px;background:var(--accent);border-radius:3px}
 .hhgt{position:absolute;top:-4px;transform:translateX(-50%);font-size:11px;color:var(--muted);text-align:center;padding-top:30px;white-space:nowrap}.hhgt.lo{padding-top:62px}.hhgt.lo s{height:56px}.hhgt s{position:absolute;top:0;left:50%;height:24px;border-left:1px solid var(--ink);text-decoration:none}
 .hhgy{position:absolute;top:-28px;transform:translateX(-50%);font-size:13px;font-weight:800;background:var(--ink);color:var(--bg);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.proftiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.proftiles button{font:inherit;text-align:left;background:var(--card);color:var(--ink);border:2px solid var(--line);border-radius:18px;padding:12px 14px;cursor:pointer;display:flex;flex-direction:column;gap:2px;min-height:72px;box-shadow:var(--shadow)}
+.proftiles button b{font-size:17px}.proftiles button span{font-size:13px;color:var(--muted);line-height:1.3}
+.proftiles button[aria-pressed="true"]{border-color:var(--accent);background:var(--soft)}.proftiles button:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
 /* plans, dashboard, monthly review */
 #snapForm input,#snapForm textarea,#buyForm input{width:100%;box-sizing:border-box;min-width:0}
 #snapForm label,#buyForm label{min-width:0}
@@ -1116,7 +1120,7 @@ let OB=obFresh();
 function obChips(list,key){ return list.length?`<div class="chips">${list.map((w,i)=>`<button data-obrm="${key}" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')}</div>`:''; }
 function obStepper(key,label,sub,min,max,val){ return `<div class="ctl"><div class="lbl">${label}${sub?`<small>${sub}</small>`:''}</div><div class="stepper"><button data-obn="${key}" data-d="-1" data-min="${min}" data-max="${max}" aria-label="Fewer ${label.toLowerCase()}">−</button><output>${val}</output><button data-obn="${key}" data-d="1" data-min="${min}" data-max="${max}" aria-label="More ${label.toLowerCase()}">+</button></div></div>`; }
 function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&&((k==='plan'&&['start','meals','sales'].includes(st))||(k==='shop'&&st==='list')||(k==='rec'&&['receipt','close','review'].includes(st)))?'<i class="here">You\u2019re here</i>':'';
-  return `<div class="welcome"><div style="border-left:4px solid var(--accent);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:14px"><div><div style="font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.2">Connecting Economics to Food Decisions</div><div class="small" style="margin-top:2px">Run your groceries using economic principles. Plan meals, shop the best prices, and keep what you save.</div></div>${econGraphic()}</div>
+  return `<div class="welcome"><div style="border-left:4px solid var(--accent);padding:2px 0 2px 12px;display:flex;flex-direction:column;gap:14px"><div><div style="font-family:var(--f-display);font-weight:800;font-size:20px;line-height:1.2">Connecting Economics to Food Decisions</div><div class="small" style="margin-top:2px">Run your groceries using economic principles. Plan meals, shop the best prices, and keep what you save.</div></div>${welcomeSavings()}</div>
     <div><p class="sub" style="color:var(--accent);font-weight:700">${onb?'Welcome back':'Let\u2019s get started'}</p><h1>Where are you this week?</h1><p class="small" style="margin:6px 0 0">Pick one. You can change it anytime.</p></div>
     <div class="wgrid">
       <button data-welcome="setup">${SVG.home}<b>Profile</b><span>${onb?'Household, stores, budget and preferences':'Set up your household and stores'}</span></button>
@@ -1126,6 +1130,22 @@ function vWelcome(){ const onb=!!S.onboarded, st=onb?loopStep():'', here=k=>onb&
     </div>
     ${onb?'<button class="btn pri" data-welcome="resume">Continue where I left off</button>':''}</div>`; }
 function econGraphic(){ return `<div class="econ" role="img" aria-label="Your weekly buying cycle: Meals, plan demand. Sales, compare suppliers. List, purchase list. Receipt, verify. Close, keep the savings. Review, your analytics."><ol>${[['Meals','Plan demand'],['Sales','Compare suppliers'],['List','Purchase list'],['Receipt','Verify'],['Close','Keep the savings'],['Review','Your analytics']].map((x,i)=>`<li><i>${i+1}</i><b>${x[0]}</b><span>${x[1]}</span></li>`).join('')}</ol></div>`; }
+function welcomeSavings(){ let M=null, keep=null;
+  const incAll=Object.values(S.verified||{}).reduce((t,v)=>t+(+v||0),0), incD=S.since?new Date(S.since):null;
+  const inc=`<div><small style="display:block;font-size:13px;color:var(--muted)">Savings since inception</small><b style="font-family:var(--f-display);font-size:28px;color:var(--accent)">${money(incAll)}</b><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">${incD&&!isNaN(incD)?'Since '+incD.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+', confirmed by your receipts':'Counting starts with your first receipt'}</span></div>`;
+  try{ keep=[HHP,HHSTORE]; HHP='3m'; HHSTORE=''; M=hhModel(); }catch(e){ M=null; } finally{ if(keep){ HHP=keep[0]; HHSTORE=keep[1]; } }
+  if(!M||(!M.trips.length&&!M.gap)) return `${inc}<p class="small" style="margin:0">Your spending over the last 3 months, the stores you used and your top items show here once you import a store export, load a receipt or add a card total in <b>Analytics → Household</b>.</p>`;
+  const range=`${monName(M.months[0],'short')}–${monName(M.months[M.months.length-1],'short')}`;
+  const st={}; M.trips.forEach(t=>{ st[t.store]=(st[t.store]||0)+t.tot; }); const stores=Object.entries(st).sort((a,b)=>b[1]-a[1]);
+  const it={}; M.lines.filter(x=>!/\(from receipt\)$/.test(x.item)).forEach(x=>{ const o=it[x.item]=it[x.item]||{v:0,t:new Set()}; o.v+=x.amt; o.t.add(x.t.rid); }); const top=Object.entries(it).sort((a,b)=>b[1].v-a[1].v).slice(0,3);
+  const row=(l,r,s)=>`<div style="display:flex;justify-content:space-between;gap:8px;font-size:14px;line-height:1.35"><span style="min-width:0">${l}${s?`<span style="display:block;font-size:12px;color:var(--muted)">${s}</span>`:''}</span><b style="font-size:14px;font-family:inherit;white-space:nowrap">${r}</b></div>`;
+  const head=t=>`<small style="display:block;font-size:13px;color:var(--muted);margin-bottom:4px">${t}</small>`;
+  return `<div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px"><div><small style="display:block;font-size:13px;color:var(--muted)">Spent in the last 3 months (${range})</small><b style="font-family:var(--f-display);font-size:28px;color:var(--accent)">${money(M.paid)}</b><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">${M.trips.length} trip${M.trips.length===1?'':'s'}${M.gap>0?`, including ${$0(M.gap)} of card spending without receipts`:''}</span></div>${inc}</div>
+  <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px"><div>${head('Stores used')}${stores.map(([s,v])=>row(esc(s),$0(v))).join('')}</div>
+  <div>${head('Top 3 items')}${top.length?top.map(([k,o],i)=>row(`${i+1}. ${esc(k)}`,money(o.v),`${o.t.size} trip${o.t.size===1?'':'s'}`)).join(''):'<p class="small" style="margin:0">Import an itemized store export to see items.</p>'}</div></div>`; }
+function welcomeSavingsOld(){ const V=S.verified||{}, wk=weekKey(), sum=a=>a.reduce((t,v)=>t+(+v||0),0);
+  const all=sum(Object.values(V)), mon=sum(Object.entries(V).filter(([k])=>k.slice(0,7)===wk.slice(0,7)).map(e=>e[1])); let exp=0; try{ exp=expSave(snapshot()); }catch(e){}
+  return `<div class="stat3" style="text-align:left"><div><small>Savings since inception</small><b style="color:var(--accent)">${money(all)}</b></div><div><small>Saved in ${new Date().toLocaleDateString('en-US',{month:'long'})}</small><b>${money(mon)}</b><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">Confirmed by your receipts</span></div><div><small>Expected this week</small><b>${money(exp)}</b><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">of your ${money(+S.saveTarget||0)} weekly savings goal</span><div class="bar" style="margin:4px 0" role="img" aria-label="${Math.round(S.saveTarget?Math.min(100,exp/S.saveTarget*100):0)}% of your weekly savings goal"><i style="width:${S.saveTarget?Math.min(100,exp/S.saveTarget*100):0}%"></i></div><span style="display:block;font-size:12px;color:var(--muted);line-height:1.3">Estimate from sale prices in this week’s plan</span></div></div><p class="small" style="margin:0">${(()=>{ const d=S.since?new Date(S.since):null; return d&&!isNaN(d)?'Counting since '+d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'})+'. ':'Counting starts with your first receipt. '; })()}An expected saving becomes real once your receipt confirms it.</p>`; }
 let WELCOME_DONE=false;
 function vSetup(){
   const s=OB.step, prog=`<div class="prog" aria-hidden="true">${Array.from({length:OB_STEPS+1},(_,i)=>`<i class="${i<=s?'on':''}"></i>`).join('')}</div>`;
@@ -1541,7 +1561,7 @@ function vToday(x){
   <button class="tile" data-go="week"><div class="ic warm">${ICON.lunch}</div><div><b>${lf?'Lunch: leftover '+lf.name.toLowerCase():'No packed lunch today'}</b><span>${lf?'Packed from last night\'s dinner':'Turn on "Packs lunch" in Profile to plan leftovers'}</span></div><span class="chev">${ICON.chev}</span></button>
   ${tmr?`<button class="tile" data-day="${(i+1)%7}"><div class="ic">${ICON.clock}</div><div><b>Tomorrow: ${tmr.name}</b><span>${tmr.mins} minutes</span></div><span class="chev">${ICON.chev}</span></button>`:''}
   <button class="tile" data-go="shop"><div class="ic">${ICON.bag}</div><div style="flex:1;min-width:0"><b>${x.inCart===x.rows.length?'Shopping done':'Shopping at '+STORES[S.store].name}</b><span>${x.inCart} of ${x.rows.length} items in your cart</span><div class="bar" style="margin-top:6px"><i style="width:${x.rows.length?x.inCart/x.rows.length*100:0}%"></i></div></div><span class="chev">${ICON.chev}</span></button>
-  ${loser?`<button class="tile" data-go="me"><div class="ic warm">${ICON.target}</div><div style="flex:1;min-width:0"><b>${esc(loser.name==='Me'?'Your':loser.name+"'s")} goal: ${loser.lbs} lbs in ${loser.weeks} weeks</b><span>${goalLine(loser)}</span>${goalBar(loser)}</div><span class="chev">${ICON.chev}</span></button>`:''}
+  ${loser?`<button class="tile" data-go="me" data-prof="household"><div class="ic warm">${ICON.target}</div><div style="flex:1;min-width:0"><b>${esc(loser.name==='Me'?'Your':loser.name+"'s")} goal: ${loser.lbs} lbs in ${loser.weeks} weeks</b><span>${goalLine(loser)}</span>${goalBar(loser)}</div><span class="chev">${ICON.chev}</span></button>`:''}
   <p class="disc" style="text-align:center">${PRICE_DISC} Updated ${fmtD(TN.updated)}.</p>
   <button class="tile" data-go="insights"><div class="ic warm">${ICON.clock}</div><div><b>${timingHeadline()}</b><span>Sale days and today's tip</span></div><span class="chev">${ICON.chev}</span></button>
   <button class="tile" data-go="insights"><div class="ic">${ICON.bulb}</div><div><b>Why this plan?</b><span>Store, dinners and portions</span></div><span class="chev">${ICON.chev}</span></button>`;
@@ -1665,36 +1685,42 @@ function storesCard(){ const mine=myStores(), r=S.radius||10;
     <div class="lbl">Stores we compare for you</div>
     <div class="opts">${Object.entries(STORES).map(([k,v])=>`<button class="tog" data-mystore="${k}" aria-pressed="${mine.includes(k)}">${v.name}<small style="display:block;font-weight:400">about ${v.mins} min</small></button>`).join('')}</div>
     <p class="small" style="margin:0">Today we have weekly prices for these 3 stores in northern Rhode Island. As we add stores, the ones within ${r} miles of your zip code will show up here for you to pick.</p></section>`; }
+/* Profile: four areas, one open at a time */
+let PROF='household';
+const PROF_AREAS=[['household','Household','Who eats, health and food rules'],['stores','Stores','Where you shop and where data comes from'],['money','Money','Budget and savings goals'],['plan','Plan & account','Your plan, sign-in and privacy']];
+function profSummary(k){ const A=S.members.filter(x=>x.age==='adult').length, K=S.members.length-A, al=new Set(S.members.flatMap(x=>x.allergies||[])).size;
+  if(k==='household') return `${S.members.length} ${S.members.length===1?'person':'people'}${al?` · ${al} allerg${al===1?'y':'ies'}`:''}`;
+  if(k==='stores') return `${myStores().length} compared · ${srcStores().length} tracked`;
+  if(k==='money') return `$${S.budget}/week${S.goalName?` · ${esc(S.goalName)}`:''}`;
+  return `${TIER_LAB[S.tier]}${ACCT().state==='in'?' · signed in':''}`; }
 function vMe(){ const x=snapshot();
-  return `<div><p class="sub">Your personal plan</p><h1>Profile</h1></div>
-  ${yourPlanCard()}
-  ${accountCard()}
-  ${sourcesCard()}
-  <button class="btn sec" data-redo="1">Answer questions to set up your profile</button>
-  ${planCard()}
-  ${goalsCard()}
-  <details class="more" id="meSettings"${ME_SET_OPEN?' open':''}><summary>Other preferences: stores, household, health, budget, foods</summary><div class="in">
-  ${storesCard()}
-  ${vRot()}
+  const tiles=`<div class="proftiles" role="tablist" aria-label="Profile areas">${PROF_AREAS.map(([k,l,h])=>`<button role="tab" data-prof="${k}" aria-selected="${PROF===k}" aria-pressed="${PROF===k}"><b>${l}</b><span>${profSummary(k)}</span></button>`).join('')}</div>`;
+  const help=PROF_AREAS.find(a=>a[0]===PROF)[2];
+  let body='';
+  if(PROF==='household') body=`
   <section class="card"><h2>Who's eating</h2><p class="small">Everyone eats the same dinner, with portions sized for each person.</p>
     ${S.members.map(memberHtml).join('')}
     ${healthDisc()}
     <button class="btn sec" id="addMem">Add a person</button></section>
-  <section class="card"><div class="ctl"><div class="lbl">Weekly budget</div><div class="stepper"><button data-k="budget" data-d="-10" aria-label="Lower budget">−</button><output>$${S.budget}</output><button data-k="budget" data-d="10" aria-label="Raise budget">+</button></div></div></section>
-  <section class="card"><h2>My food standards</h2>
-    <div class="ctl"><div class="lbl">Most sodium<small>per serving</small></div><div class="stepper"><button data-k="na" data-d="-50" aria-label="Lower sodium limit">−</button><output>${S.rules.na} mg</output><button data-k="na" data-d="50" aria-label="Raise sodium limit">+</button></div></div>
-    <div class="ctl"><div class="lbl">Most added sugar<small>per serving</small></div><div class="stepper"><button data-k="sug" data-d="-1" aria-label="Lower sugar limit">−</button><output>${S.rules.sug} g</output><button data-k="sug" data-d="1" aria-label="Raise sugar limit">+</button></div></div>
-    ${[['pm','Skip bacon, hot dogs and deli meats'],['flour','Skip breads and pasta made mostly with white flour'],['sug3','Skip foods with sugar near the top of the ingredients'],['hfcs','Skip high-fructose corn syrup'],['trans','Skip trans fats']].map(([k,t])=>`<label class="sw" for="r-${k}">${t}<input type="checkbox" id="r-${k}" data-rule="${k}" ${S.rules[k]!==false?'checked':''}></label>`).join('')}
-    <label class="sw" for="o-cal">Show calories on each plate<input type="checkbox" id="o-cal" data-opt="cal" ${S.cal?'checked':''}></label></section>
   <section class="card"><h2>Foods to avoid</h2><p class="small">Dinners with these come off your plan. Try "shellfish", "pork" or "dairy".</p>
     <div class="chips">${S.avoid.map((w,i)=>`<button data-rm="avoid" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')||'<span class="small">Nothing yet.</span>'}</div>
     <form class="add" data-add="avoid"><input placeholder="Add a food to avoid" aria-label="Food to avoid"><button>Add</button></form></section>
   <section class="card"><h2>Foods I like</h2><p class="small">We'll pick dinners with these more often.</p>
     <div class="chips">${S.like.map((w,i)=>`<button data-rm="like" data-i="${i}" aria-label="Remove ${esc(w)}">${esc(w)}</button>`).join('')||'<span class="small">Nothing yet.</span>'}</div>
     <form class="add" data-add="like"><input placeholder="Add a food you like" aria-label="Food you like"><button>Add</button></form></section>
-  </div></details>
-  <p class="small" style="text-align:center">${ACCT().state==='in'?'Health, allergy and household details stay on this device. Your spending, receipts, stores and savings are saved to your account. Delete them anytime above.':'Everything you enter is saved on this device. If you sign in, your spending, receipts, stores and savings are saved to your account; health and allergy details never leave this device.'}</p><p class="small" style="text-align:center">${HEALTH_DISC} Follow your doctor's or dietitian's guidance.</p><p class="small" style="text-align:center"><a href="privacy.html" style="color:var(--accent)">Privacy policy</a> · <a href="mailto:hello@tablenomics.app" style="color:var(--accent)">hello@tablenomics.app</a></p>`;
+  <details class="more"><summary>My food standards</summary><div class="in"><section class="card"><h2>My food standards</h2>
+    <div class="ctl"><div class="lbl">Most sodium<small>per serving</small></div><div class="stepper"><button data-k="na" data-d="-50" aria-label="Lower sodium limit">−</button><output>${S.rules.na} mg</output><button data-k="na" data-d="50" aria-label="Raise sodium limit">+</button></div></div>
+    <div class="ctl"><div class="lbl">Most added sugar<small>per serving</small></div><div class="stepper"><button data-k="sug" data-d="-1" aria-label="Lower sugar limit">−</button><output>${S.rules.sug} g</output><button data-k="sug" data-d="1" aria-label="Raise sugar limit">+</button></div></div>
+    ${[['pm','Skip bacon, hot dogs and deli meats'],['flour','Skip breads and pasta made mostly with white flour'],['sug3','Skip foods with sugar near the top of the ingredients'],['hfcs','Skip high-fructose corn syrup'],['trans','Skip trans fats']].map(([k,t])=>`<label class="sw" for="r-${k}">${t}<input type="checkbox" id="r-${k}" data-rule="${k}" ${S.rules[k]!==false?'checked':''}></label>`).join('')}
+    <label class="sw" for="o-cal">Show calories on each plate<input type="checkbox" id="o-cal" data-opt="cal" ${S.cal?'checked':''}></label></section></div></details>
+  ${vRot()}
+  <button class="btn sec" data-redo="1">Answer the setup questions again</button>`;
+  if(PROF==='stores') body=`${storesCard()}${sourcesCard()}`;
+  if(PROF==='money') body=`<section class="card"><div class="ctl"><div class="lbl">Weekly budget</div><div class="stepper"><button data-k="budget" data-d="-10" aria-label="Lower budget">−</button><output>$${S.budget}</output><button data-k="budget" data-d="10" aria-label="Raise budget">+</button></div></div></section>${goalsCard()}`;
+  if(PROF==='plan') body=`${yourPlanCard()}${accountCard()}<p class="small" style="text-align:center">${ACCT().state==='in'?'Health, allergy and household details stay on this device. Your spending, receipts, stores and savings are saved to your account. Delete them anytime above.':'Everything you enter is saved on this device. If you sign in, your spending, receipts, stores and savings are saved to your account; health and allergy details never leave this device.'}</p>`;
+  return `<div><p class="sub">Your personal plan</p><h1>Profile</h1></div>${tiles}<p class="small" style="margin:-4px 0 0">${help}</p>${body}`;
 }
+document.addEventListener('click',e=>{ const b=e.target.closest('[data-prof]'); if(!b||!S.onboarded) return; PROF=b.dataset.prof; render(); });
 function avatarHtml(m,size){ const ini=(m.name||'?').trim().split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase(), ok=typeof m.photo==='string'&&m.photo.startsWith('data:image/');
   return `<label class="avatar" style="${size?`width:${size}px;height:${size}px`:''}" aria-label="${ok?'Change':'Add'} photo for ${esc(m.name)}">${ok?`<img src="${m.photo}" alt="">`:esc(ini)}<span class="cam"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></span><input type="file" accept="image/*" data-photo="${m.id}" hidden></label>`; }
 function memberHtml(m){ const pace=m.lbs/m.weeks;
@@ -1764,6 +1790,7 @@ window.addEventListener('hashchange',()=>{ let t=location.hash.slice(1); t=TAB_A
 
 /* ================= Redesign (Dec 2026): weekly loop, welcome, Plan / Meals / Pantry / Me ================= */
 const LOOP=[['meals','Meals'],['sales','Sales'],['list','List'],['receipt','Receipt'],['close','Close'],['review','Review']];
+const ECON_LAB={meals:'Plan demand',sales:'Compare suppliers',list:'Purchase list',receipt:'Verify',close:'Keep the savings',review:'Your analytics'};
 const LIDX={start:0,meals:0,sales:1,list:2,receipt:3,close:4,review:5,done:6};
 const MODE_LAB={price:'Lowest price',time:'Closest store',both:'Best of both',custom:'Your store'};
 const SVG={
@@ -1818,7 +1845,7 @@ function doneRow(txt,key){ const lab=(LOOP.find(s=>s[0]===key)||[])[1]||''; retu
 function saleOpts(){ const sums=myStores().map(k=>{ const rows=list(k,S.plan); return {k,rows,total:rows.reduce((a,r)=>a+r.cost,0),mins:STORES[k].mins,deals:rows.filter(r=>r.p.deal).length}; });
   return {sums,opts:['price','time','both'].map(m=>({m,w:pick(sums,m)}))}; }
 function vPlan(x){ const st=loopStep(), cur=LIDX[st], ver=S.verified[weekKey()]||0, store=STORES[S.store].name, nD=S.plan.filter(Boolean).length;
-  const dots=LOOP.map(([k,l],n)=>`<button class="${n<cur?'done':n===cur?'now':''}" ${n<=cur?`data-loop="${k}"`:'disabled'}${n===cur?' aria-current="step"':''}><span class="dot">${n<cur?'✓':n+1}</span>${l}</button>`).join('');
+  const dots=LOOP.map(([k,l],n)=>`<button class="${n<cur?'done':n===cur?'now':''}" ${n<=cur?`data-loop="${k}"`:'disabled'}${n===cur?' aria-current="step"':''}><span class="dot">${n<cur?'✓':n+1}</span>${l}<small>${ECON_LAB[k]}</small></button>`).join('');
   const out=[`<div><p class="sub">Week of ${fmt(dayDate(0))}</p><h1>Your Weekly Plan</h1></div>`, sameWeek?'':`<div class="banner">These prices are from the ${adRange()} sale. New deals arrive every Friday.</div>`, budgetCard(x), `<div class="loop" role="group" aria-label="This week's steps">${dots}</div>`];
   // 1 Meals
   if(st==='start') out.push(`<section class="nudge" style="background:#24466f"><div class="k">This week</div><h2>Build this week's list?</h2><p style="margin:0;opacity:.92">We'll plan ${nD} dinners from your profile and usual meals, then check this week's sales.</p><div class="row2"><button class="btn w" data-loop="meals">Build my week</button></div></section>`);
@@ -1930,8 +1957,6 @@ function vAnalytics(x){ const sw=`<div class="seg" role="group" aria-label="Anal
   ${hhTeaser()}
   ${savingsCard(x)}
   ${valueCard(x)}
-  ${checkinCard()}
-  ${spendCard()}
   ${S.tier==='none'&&!Object.keys(S.verified).length?reviewCard():''}
   ${healthCard()}
   <details class="more"><summary>Insights: sale days, tips, why this plan</summary><div class="in">${vInsights(x)}</div></details>`; }
@@ -2018,7 +2043,7 @@ document.addEventListener('click',e=>{
   const t=e.target.closest('button,a'); if(!t||!S.onboarded) return; const d=t.dataset;
   if(d.welcome){ WELCOME_DONE=true; const w=d.welcome; window.scrollTo(0,0);
     if(w==='resume'){ render(); return; }
-    if(w==='setup'){ go('me'); window.scrollTo(0,0); return; }
+    if(w==='setup'){ PROF='household'; go('me'); window.scrollTo(0,0); return; }
     setLoop(w==='rec'?'receipt':w==='shop'?'list':(['start','meals','sales'].includes(loopStep())?loopStep():'start')); TAB='plan'; render(); if(w==='rec') openReceipt(); return; }
   if(d.loop){ setLoop(d.loop); render(); return; }
   if(d.why){ const x=snapshot(); openSheet(`<h2 id="sheetTitle">${d.why==='timing'?'Sale days and tips':'Why this plan?'}</h2><div class="ins">${d.why==='timing'?insightsTiming()+insightsTip():insights(x.planRows,x.planTotal)}</div><button class="btn pri" id="closeSheet">Got it</button>`); return; }
@@ -2045,7 +2070,7 @@ document.addEventListener('click',e=>{
   if(d.mystore){ const k=d.mystore; let st=myStores().slice(); st=st.includes(k)?st.filter(x=>x!==k):[...st,k]; if(!st.length){ toast('Keep at least one store'); return; } S.stores=st; if(!st.includes(S.store)) S.store=st[0]; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if(d.rad){ S.radius=Math.max(5,Math.min(50,(S.radius||10)+(+d.rad))); const y=window.scrollY; render(); window.scrollTo(0,y); return; }
   if(d.savp){ SAVP=d.savp; const y=window.scrollY; render(); window.scrollTo(0,y); return; }
-  if(d.goaledit){ go('me'); setTimeout(()=>{ const g=$('goalsCard'); g&&g.scrollIntoView({block:'start'}); },60); return; }
+  if(d.goaledit){ PROF='money'; go('me'); setTimeout(()=>{ const g=$('goalsCard'); g&&g.scrollIntoView({block:'start'}); },60); return; }
   if(d.uplan){ const u=S.useFirst.find(x=>x.id===d.uplan); S.useFirst=S.useFirst.filter(x=>x.id!==d.uplan); render(); toast((u?u.name:'It')+' goes into this week’s meals'); return; }
   if(d.utoss){ const u=S.useFirst.find(x=>x.id===d.utoss); if(!u) return; const ym=weekKey().slice(0,7); S.waste[ym]=+((S.waste[ym]||0)+u.cost).toFixed(2); S.useFirst=S.useFirst.filter(x=>x.id!==d.utoss); render(); toast(money(u.cost)+' added to tossed this month'); return; }
   if(d.mic){ e.preventDefault(); startMic(t,d.mic==='pantry'?'pantry':'list'); return; }
