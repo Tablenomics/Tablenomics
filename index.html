@@ -2908,7 +2908,7 @@ document.addEventListener('click',e=>{
   if(d.recipe!==undefined){ openRecipe(+d.recipe); return; }
   if(t.id==='closeSheet'){ closeSheet(); return; }
   if(d.cook!==undefined){ const k=iso(+d.cook); if(S.cooked[k]) delete S.cooked[k]; else { S.cooked[k]=1; const n=cookedCount(); toast(n===1?'First home-cooked dinner this week!':`Nice! ${n} home-cooked dinners this week`); } render(); const b=document.querySelector(`[data-cook="${d.cook}"]`); b&&b.classList.add('pop'); return; }
-  if(d.swap!==undefined){ const i=+d.swap, all=R.filter(okHere), used=S.plan.filter((p,k)=>p&&k!==i).map(p=>p.id), pool=all.filter(r=>!used.includes(r.id)||r===S.plan[i]); const src=pool.length>1?pool:all; if(!src.length) return; S.plan[i]=src[(src.indexOf(S.plan[i])+1)%src.length]; render(); return; }
+  if(d.swap!==undefined){ const i=+d.swap, cuFit=r=>S.cuisines&&S.cuisines.length&&r.cu&&r.cu.some(c=>S.cuisines.includes(c))?0:1, all=R.filter(okHere).map((r,k)=>[r,k]).sort((x,y)=>cuFit(x[0])-cuFit(y[0])||x[1]-y[1]).map(x=>x[0]), used=S.plan.filter((p,k)=>p&&k!==i).map(p=>p.id), pool=all.filter(r=>!used.includes(r.id)||r===S.plan[i]); const src=pool.length>1?pool:all; if(!src.length) return; S.plan[i]=src[(src.indexOf(S.plan[i])+1)%src.length]; render(); return; }
   if(t.id==='regen'){ S.seed=Math.floor(Math.random()*9999)+1; buildPlan(); render(); toast('Here are some new dinners'); return; }
   if(d.mode){ S.mode=d.mode; applyMode(); render(); toast('Shopping at '+STORES[S.store].name); return; }
   if(d.store){ S.store=d.store; S.mode='custom'; S.split=null; buildPlan(); render(); toast('Shopping at '+STORES[S.store].name); return; }
