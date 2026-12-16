@@ -1451,13 +1451,13 @@ function vSetup(){
     <div class="nav2"><button class="btn sec" data-obgo="-1">Back</button><button class="btn pri" data-obfinish="1">Show my plan</button></div>`; }
   return `<div class="setup">${prog}${body}${s<6?'<button class="skip" data-obskip="1">Skip setup for now</button>':''}</div>`;
 }
-function finishSetup(){
+function finishSetup(auto){
   const base={wk:true,we:true,goal:'maintain',lbs:10,weeks:12,start:TODAY_ISO,startW:'',curW:''}, mem=[]; let id=1;
   for(let i=0;i<OB.adults;i++) mem.push({...base,id:id++,name:i?'Adult '+(i+1):'Me',age:'adult',lunch:i<OB.lunch});
   for(let i=0;i<OB.kids;i++) mem.push({...base,id:id++,name:'Kid '+(i+1),age:'teen',lunch:false});
   mem[0].allergies=[...OB.alg]; mem[0].allergyOther=[...OB.algOther]; mem[0].conds=[...OB.conds];
   Object.assign(S,{members:mem,budget:OB.budget,avoid:[...OB.avoid],stores:[...OB.stores],mode:OB.mode,otherStore:OB.otherStore.trim(),zip:OB.zip,split:null,done:{},onboarded:true});
-  applyMode(); TAB='home'; WELCOME_DONE=true; if(!S.sampleOff&&!realData()){ S.hhSample=true; seedSample(); } S.loop={wk:weekKey(),step:'plan'}; window.scrollTo(0,0); render(); toast('Here\u2019s your plan for the week');
+  applyMode(); TAB='home'; WELCOME_DONE=true; if(!S.sampleOff&&!realData()){ S.hhSample=true; seedSample(); } S.loop={wk:weekKey(),step:'plan'}; window.scrollTo(0,0); render(); toast(auto?'Using a starter household. Change it anytime in Profile.':'Here\u2019s your plan for the week');
 }
 function obRedraw(){ render(); window.scrollTo(0,0); }
 document.addEventListener('click',e=>{
@@ -2036,6 +2036,7 @@ function render(){
   save();
   document.querySelector('nav.tabs').hidden=!S.onboarded; $('fab').hidden=!S.onboarded;
   $('wkChip').hidden=!S.onboarded;
+  if(!S.onboarded&&OB.step===0){ finishSetup(true); return; } /* first open: go straight to the new Home with a starter household (editable in Profile) */
   if(!S.onboarded){ $('view').innerHTML=`<div class="view">${vSetup()}</div>`; return; }
   if(!WELCOME_DONE){ document.querySelector('nav.tabs').hidden=true; $('fab').hidden=true; $('wkChip').hidden=true; $('view').innerHTML=`<div class="view">${vWelcome()}</div>`; return; }
   $('wkChip').textContent=`${fmt(dayDate(0))} – ${fmt(dayDate(6))}`;
@@ -2366,7 +2367,7 @@ function cuCard(){ const L=cuMeals(), ok=L.filter(m=>!m.blocks.length&&m.fit), s
   return `<section class="card" id="cuCard"><h2>Meals from what you buy</h2>
     <p class="small" style="margin:0">Built from the groceries your household already buys, with what’s on sale this week.${S.hhSample?' (Sample data.)':''}</p>
     <p class="small" style="margin:0">${S.cuisines.length?`Your food culture: ${S.cuisines.map(esc).join(', ')}. `:''}<button class="addbtn" data-go="me" data-prof="household" style="padding:4px 10px">Change in Profile</button></p>
-    ${anyBought?'':'<p class="small" style="margin:0">Import a store export in Analytics → Money, or add your usual items in Pantry, and these get matched to what you really buy.</p>'}
+    ${anyBought?'':'<p class="small" style="margin:0">Import a store export in Spending, or add your usual items in Pantry, and these get matched to what you really buy.</p>'}
     ${show.map(m=>`<div class="cum"><div class="cuh"><b>${esc(m.r.name)}</b><span class="small">${m.r.cu.slice(0,2).join(' · ')} · ${m.r.mins} min</span></div>
       <div class="cubar" aria-label="You buy ${m.hc} of ${m.core.length} main ingredients"><i style="width:${m.hc/m.core.length*100}%"></i></div>
       <span class="small"><b style="color:var(--ink)">You buy ${m.hc} of ${m.core.length}</b> main ingredients${m.have.length?`: ${m.have.filter(g=>g.r!=='f').map(g=>g.n.toLowerCase()).join(', ')}`:''}.</span>
@@ -3530,7 +3531,7 @@ document.addEventListener('submit',e=>{ if(e.target.id==='mineForm'){ e.preventD
 if(S.mode!=='custom') applyMode(); else buildPlan(); render();
 /* Always show the latest version: the app checks for a new one when it comes back on screen (and every 30 minutes),
    and reloads into it. APP_VERSION must match VERSION in sw.js: tools/bump-version.sh sets both. */
-const APP_VERSION='tn-2026-12-light-colors';
+const APP_VERSION='tn-2026-12-15-home-first';
 if('serviceWorker' in navigator && location.protocol!=='file:'){
   const hadController=!!navigator.serviceWorker.controller; let reloading=false;
   window.addEventListener('load',()=>navigator.serviceWorker.register('sw.js',{updateViaCache:'none'}).then(r=>{ window._swReg=r; }).catch(()=>{}));
