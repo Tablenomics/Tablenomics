@@ -1,6 +1,6 @@
 /* Tablenomics prices. Everything after "window.TN_PRICES=" is plain JSON. Updated weekly. */
 window.TN_PRICES={
- "updated": "2026-12-11",
+ "updated": "2026-12-18",
  "P": [
   {
    "id": "chicken",
@@ -16,44 +16,47 @@ window.TN_PRICES={
   {
    "id": "shrimpRaw",
    "name": "Stop & Shop Large Raw Shrimp",
-   "src": "staple",
-   "price": 6.99,
+   "src": "ad",
+   "price": 4.49,
    "unit": "lb",
    "whole": true,
    "cat": "Seafood",
-   "est": true
+   "deal": "$4.49/lb ($10 off a 2 lb bag)",
+   "reg": 9.49
   },
   {
    "id": "shrimpCooked",
-   "name": "Stop & Shop Extra Jumbo Cooked Shrimp",
-   "src": "staple",
-   "price": 9.99,
+   "name": "Stop & Shop Extra Large Cooked Shrimp",
+   "src": "ad",
+   "price": 5.99,
    "unit": "lb",
    "whole": true,
    "cat": "Seafood",
-   "est": true
+   "deal": "$5.99/lb ($10 off a 2 lb bag)",
+   "reg": 10.99
   },
   {
    "id": "broccoli",
-   "reg": 2.16,
    "name": "Broccoli Crowns",
-   "src": "staple",
-   "price": 2.16,
+   "src": "ad",
+   "price": 1.29,
    "unit": "lb",
    "whole": true,
    "prefer": true,
-   "cat": "Produce"
+   "cat": "Produce",
+   "deal": "$1.29/lb",
+   "reg": 1.99
   },
   {
    "id": "sweetPot",
-   "reg": 1.4,
    "name": "Sweet potatoes",
    "src": "ad",
    "price": 0.99,
    "unit": "lb",
    "deal": "99¢/lb",
    "whole": true,
-   "cat": "Produce"
+   "cat": "Produce",
+   "reg": 1.27
   },
   {
    "id": "salad",
@@ -68,49 +71,50 @@ window.TN_PRICES={
   },
   {
    "id": "lemons",
-   "reg": 0.69,
    "name": "Lemons",
    "src": "ad",
    "price": 0.5,
    "unit": "ea",
    "deal": "4/$2",
    "whole": true,
-   "cat": "Produce"
+   "cat": "Produce",
+   "reg": 0.66
   },
   {
    "id": "collards",
-   "reg": 3.29,
    "name": "Stop & Shop Pre-Washed Cooking Greens (collards or kale)",
    "src": "ad",
-   "price": 1.65,
+   "price": 2.5,
    "unit": "ea",
-   "deal": "Buy 1 get 1 free",
+   "deal": "2/$5",
    "whole": true,
    "prefer": true,
-   "cat": "Produce"
+   "cat": "Produce",
+   "reg": 2.99
   },
   {
    "id": "berries",
    "name": "Blueberries or Driscoll's Berries",
    "src": "ad",
-   "price": 3.49,
+   "price": 3.99,
    "unit": "ea",
-   "deal": "$3.49",
+   "deal": "Buy 2 get 1 free",
    "whole": true,
    "prefer": true,
    "cat": "Produce",
-   "reg": 3.99
+   "b2g1": true
   },
   {
    "id": "grapes",
-   "reg": 5.36,
-   "name": "Red Seedless Grapes",
-   "src": "ad",
-   "price": 1.99,
+   "name": "Autumn Crisp Green Seedless Grapes",
+   "src": "coupon",
+   "price": 2.88,
    "unit": "lb",
-   "deal": "$1.99/lb",
+   "deal": "$2.88/lb with digital coupon (limit 1)",
    "whole": true,
-   "cat": "Produce"
+   "cat": "Produce",
+   "exp": "12/24",
+   "reg": 3.99
   },
   {
    "id": "pom",
@@ -146,12 +150,14 @@ window.TN_PRICES={
   {
    "id": "progresso",
    "name": "Progresso Soup",
-   "src": "staple",
-   "price": 1.67,
+   "src": "coupon",
+   "price": 1.5,
    "unit": "ea",
    "label": null,
    "cat": "Canned & Beans",
-   "est": true
+   "deal": "2/$3 when you buy 2, digital coupon (limit 2)",
+   "exp": "12/24",
+   "reg": 3.49
   },
   {
    "id": "oliveOil",
@@ -166,13 +172,12 @@ window.TN_PRICES={
   {
    "id": "salmon",
    "name": "Nature's Promise Fresh Salmon Fillets",
-   "src": "ad",
-   "price": 8.99,
+   "src": "staple",
+   "price": 10.99,
    "unit": "lb",
    "whole": true,
    "prefer": true,
    "cat": "Seafood",
-   "deal": "$8.99/lb",
    "reg": 10.99
   },
   {
@@ -222,12 +227,11 @@ window.TN_PRICES={
   {
    "id": "avocado",
    "name": "Hass Avocados",
-   "src": "ad",
-   "price": 0.99,
+   "src": "staple",
+   "price": 1.79,
    "unit": "ea",
    "whole": true,
    "cat": "Produce",
-   "deal": "99¢",
    "reg": 1.79
   },
   {
@@ -243,12 +247,13 @@ window.TN_PRICES={
   {
    "id": "onions",
    "name": "Yellow onions, 3 lb bag",
-   "src": "staple",
-   "price": 3.49,
+   "src": "ad",
+   "price": 1.75,
    "unit": "ea",
-   "est": true,
    "whole": true,
-   "cat": "Produce"
+   "cat": "Produce",
+   "deal": "Buy 1 get 1 free",
+   "reg": 3.49
   },
   {
    "id": "bananas",
@@ -263,8 +268,8 @@ window.TN_PRICES={
   {
    "id": "steamBroc",
    "name": "Birds Eye Steamfresh Broccoli Florets",
-   "src": "ad",
-   "price": 2.5,
+   "src": "staple",
+   "price": 3.99,
    "unit": "ea",
    "cat": "Frozen",
    "label": {
@@ -274,27 +279,24 @@ window.TN_PRICES={
     "trans": 0,
     "fiber": 2
    },
-   "deal": "2/$5",
    "reg": 3.99
   },
   {
    "id": "steamSauced",
    "name": "Birds Eye Steamfresh Sauced Cheesy Broccoli",
-   "src": "ad",
-   "price": 2.5,
+   "src": "staple",
+   "price": 3.99,
    "unit": "ea",
    "label": null,
    "cat": "Frozen",
-   "deal": "2/$5",
    "reg": 3.99
   },
   {
    "id": "wgPasta",
    "name": "Barilla Whole Grain Rotini, 16 oz",
-   "src": "staple",
-   "price": 2.29,
+   "src": "ad",
+   "price": 1.33,
    "unit": "ea",
-   "est": true,
    "grain": true,
    "prefer": true,
    "cat": "Pasta & Grains",
@@ -304,7 +306,9 @@ window.TN_PRICES={
     "sug": 0,
     "trans": 0,
     "fiber": 7
-   }
+   },
+   "deal": "3/$4",
+   "reg": 1.99
   },
   {
    "id": "whitePasta",
@@ -431,8 +435,8 @@ window.TN_PRICES={
   {
    "id": "dkb",
    "name": "Dave's Killer Bread 21 Whole Grains & Seeds",
-   "src": "ad",
-   "price": 5.79,
+   "src": "staple",
+   "price": 7.49,
    "unit": "ea",
    "grain": true,
    "cat": "Bread",
@@ -443,18 +447,18 @@ window.TN_PRICES={
     "trans": 0,
     "fiber": 4
    },
-   "deal": "$5.79",
    "reg": 7.49
   },
   {
    "id": "muffins",
    "name": "Stop & Shop Original English Muffins, 6 ct",
-   "src": "staple",
+   "src": "ad",
    "price": 1.99,
    "unit": "ea",
    "label": null,
    "grain": true,
-   "cat": "Bread"
+   "cat": "Bread",
+   "deal": "$1.99"
   },
   {
    "id": "teddie",
@@ -468,13 +472,12 @@ window.TN_PRICES={
   {
    "id": "friedChicken",
    "name": "8-Piece Dark Meat Fried Chicken",
-   "src": "ad",
-   "price": 5.99,
+   "src": "staple",
+   "price": 7.99,
    "unit": "ea",
    "label": null,
    "fried": true,
    "cat": "Deli",
-   "deal": "$5.99",
    "reg": 7.99
   },
   {
@@ -496,6 +499,176 @@ window.TN_PRICES={
    "processedMeat": true,
    "cat": "Meat",
    "est": true
+  },
+  {
+   "id": "lentils",
+   "name": "Goya Dried Lentils, 1 lb",
+   "src": "staple",
+   "price": 2.19,
+   "unit": "ea",
+   "whole": true,
+   "latin": true,
+   "cat": "Canned & Beans"
+  },
+  {
+   "id": "potatoes",
+   "name": "Russet potatoes",
+   "src": "ad",
+   "price": 0.99,
+   "unit": "lb",
+   "whole": true,
+   "latin": true,
+   "cat": "Produce",
+   "deal": "99¢/lb",
+   "reg": 1.27
+  },
+  {
+   "id": "greenPepper",
+   "name": "Green bell peppers",
+   "src": "staple",
+   "price": 1.99,
+   "unit": "ea",
+   "whole": true,
+   "latin": true,
+   "cat": "Produce"
+  },
+  {
+   "id": "plantain",
+   "name": "Green plantains",
+   "src": "staple",
+   "price": 0.66,
+   "unit": "ea",
+   "whole": true,
+   "latin": true,
+   "cat": "Produce"
+  },
+  {
+   "id": "carrots",
+   "name": "Stop & Shop Whole Carrots, 2 lb bag",
+   "src": "staple",
+   "price": 2.49,
+   "unit": "ea",
+   "whole": true,
+   "latin": true,
+   "cat": "Produce"
+  },
+  {
+   "id": "cilantro",
+   "name": "Cilantro, bunch",
+   "src": "staple",
+   "price": 1.69,
+   "unit": "ea",
+   "whole": true,
+   "latin": true,
+   "cat": "Produce"
+  },
+  {
+   "id": "limes",
+   "name": "Limes",
+   "src": "ad",
+   "price": 0.5,
+   "unit": "ea",
+   "whole": true,
+   "latin": true,
+   "cat": "Produce",
+   "deal": "4/$2",
+   "reg": 0.69
+  },
+  {
+   "id": "groundTurkey",
+   "name": "Nature's Promise 93% Lean Ground Turkey",
+   "src": "ad",
+   "price": 5.49,
+   "unit": "lb",
+   "whole": true,
+   "latin": true,
+   "cat": "Meat",
+   "deal": "$5.49",
+   "reg": 6.49
+  },
+  {
+   "id": "cod",
+   "name": "Wild Caught Cod Fillets",
+   "src": "ad",
+   "price": 10.99,
+   "unit": "lb",
+   "whole": true,
+   "latin": true,
+   "cat": "Seafood",
+   "deal": "$10.99/lb",
+   "reg": 13.49
+  },
+  {
+   "id": "pinkBeans",
+   "name": "Goya Dry Pink Beans, 1 lb",
+   "src": "staple",
+   "price": 1.99,
+   "unit": "ea",
+   "whole": true,
+   "latin": true,
+   "cat": "Canned & Beans",
+   "est": true,
+   "note": "Estimated price. Not confirmed on the Stop & Shop site."
+  },
+  {
+   "id": "yuca",
+   "name": "Yuca (cassava)",
+   "src": "staple",
+   "price": 1.99,
+   "unit": "lb",
+   "whole": true,
+   "latin": true,
+   "cat": "Produce",
+   "est": true,
+   "note": "Estimated price. Not confirmed on the Stop & Shop site."
+  },
+  {
+   "id": "calabaza",
+   "name": "Calabaza (West Indian pumpkin)",
+   "src": "staple",
+   "price": 1.49,
+   "unit": "lb",
+   "whole": true,
+   "latin": true,
+   "cat": "Produce",
+   "est": true,
+   "note": "Estimated price. Not confirmed on the Stop & Shop site."
+  },
+  {
+   "id": "bistec",
+   "name": "Thin-sliced top round (bistec)",
+   "src": "staple",
+   "price": 6.99,
+   "unit": "lb",
+   "whole": true,
+   "latin": true,
+   "cat": "Meat",
+   "est": true,
+   "note": "Estimated price. Not confirmed on the Stop & Shop site."
+  },
+  {
+   "id": "hominy",
+   "name": "Dried white hominy (maíz pozolero), 1 lb",
+   "src": "staple",
+   "price": 2.49,
+   "unit": "ea",
+   "whole": true,
+   "latin": true,
+   "cat": "Pasta & Grains",
+   "est": true,
+   "note": "Estimated price. Not confirmed on the Stop & Shop site."
+  },
+  {
+   "id": "cabbage",
+   "name": "Green cabbage",
+   "src": "staple",
+   "price": 0.79,
+   "unit": "lb",
+   "whole": true,
+   "latin": true,
+   "cat": "Produce",
+   "est": true,
+   "note": "Estimated price. Not confirmed on the Stop & Shop site."
   }
  ],
  "OV": {
@@ -764,41 +937,35 @@ window.TN_PRICES={
  },
  "STAMP": {
   "ss": {
-   "checked": "2026-12-11",
+   "checked": "2026-12-18",
    "ad": [
-    "2026-12-11",
-    "2026-12-17"
+    "2026-12-18",
+    "2026-12-24"
    ]
   },
   "aldi": {
    "checked": "2026-12-09"
   },
   "target": {
-   "checked": "2026-12-11"
+   "checked": "2026-12-18"
   },
   "bj": {
    "checked": "2026-11-23"
   }
  },
  "WHEN": {
-  "ss": "Weekly ad Dec 11–17",
+  "ss": "Weekly ad Dec 18–24",
   "aldi": "Prices read from aldi.us on Dec 9 (weekly ad Dec 9–15)",
-  "target": "Everyday prices read from target.com on Nov 13 (weekly ad Dec 13–19 starts Sunday)"
+  "target": "Everyday prices read from target.com on Nov 13 (weekly ad Dec 20–26 starts Sunday)"
  },
  "DEALS": {
   "ss": {
-   "dates": "Dec 11–17",
+   "dates": "Dec 18–24",
    "items": [
-    [
-     "Stop & Shop Cooking Greens",
-     "Buy 1 get 1 free",
-     "",
-     0
-    ],
     [
      "Stop & Shop Bone-In Rib Roast",
      "$9.99/lb",
-     "",
+     "$135.00",
      0
     ],
     [
@@ -808,57 +975,63 @@ window.TN_PRICES={
      0
     ],
     [
-     "Entenmann's Little Bites, Donuts, Mini Snack Cakes or Cookies",
-     "Buy 1 get 1 free",
-     "",
-     0
-    ],
-    [
-     "Red Seedless Grapes",
-     "$1.99/lb",
-     "$3.37",
-     0
-    ],
-    [
-     "Russet, Sweet, Red Yellow or Purple Sweet Potatoes or Sweet Onions",
-     "$0.99/lb",
-     "$0.41",
-     0
-    ],
-    [
-     "Hass Avocados or Mangoes",
-     "$0.99 ea",
-     "$0.80",
-     0
-    ],
-    [
      "Stop & Shop Ham Shank or Butt Portion",
      "$0.99/lb",
      "$18.90",
      0
     ],
     [
-     "General Mills Large Size Cereal, Nature Valley, Fiber One or Treat Bars",
-     "Buy 1 get 1 free",
+     "Strawberries, Blueberries, Blackberries or Raspberries",
+     "Buy 2 get 1 free",
      "",
-     1
-    ],
-    [
-     "Little Leaf Farms Salad Blends",
-     "2/$6",
-     "$0.49",
      0
     ],
     [
-     "Stop & Shop Peeled Baby-Cut Carrots or Celery Sticks",
-     "2/$4",
+     "Stop & Shop Russet, Yellow or Mini Potatoes or Yellow Onions",
+     "Buy 1 get 1 free",
+     "",
+     0
+    ],
+    [
+     "Stop & Shop Green Beans, Broccoli Florets, Brussels Sprouts, Vegetable Medley or Butternut Squash",
+     "$4.99",
+     "$2.00",
+     0
+    ],
+    [
+     "Frozen Whole Turkey Breast",
+     "$1.99/lb",
+     "",
+     0
+    ],
+    [
+     "Broccoli Crowns",
+     "$1.29/lb",
+     "$1.09",
+     0
+    ],
+    [
+     "Stop & Shop Stuffing Mushrooms",
+     "2/$6",
      "$0.99",
      0
     ],
     [
-     "Stop & Shop Fat Free Chicken Breasts",
-     "$3.99/lb",
-     "$2.30",
+     "Heinz Gravy or Stove Top Stuffing",
+     "2/$4",
+     "$1.29",
+     0
+    ],
+    [
+     "Cabot Butter",
+     "2/$5",
+     "$2.49",
+     0
+    ],
+    [
+     "Carando Spiral Sliced Half Ham",
+     "$2.99/lb",
+     "$18.00",
      0
     ],
     [
@@ -868,14 +1041,116 @@ window.TN_PRICES={
      0
     ],
     [
-     "Thomas' Bagels, Swirl Bread or Muffin Tops",
+     "Swanson Broth or Stock",
+     "2/$4",
+     "$1.49",
+     0
+    ],
+    [
+     "The Bakery Traditional Pie",
+     "$4.99",
+     "$4.00",
+     0
+    ],
+    [
+     "Friendly's Ice Cream or Frozen Dairy Dessert",
+     "$2.99",
+     "$2.00",
+     0
+    ],
+    [
+     "Häagen-Dazs Ice Cream or Bars",
+     "2/$7",
+     "$1.89",
+     0
+    ],
+    [
+     "Holiday feast for 8",
+     "Under $40",
+     "",
+     0
+    ],
+    [
+     "Stop & Shop Dinner Rolls",
+     "$1.99",
+     "$1.30",
+     0
+    ],
+    [
+     "Stop & Shop Cooked or Raw Shrimp",
+     "$10 off",
+     "$10.00",
+     0
+    ],
+    [
+     "Barilla Pasta",
+     "3/$4",
+     "$0.66",
+     0
+    ],
+    [
+     "Del Monte Vegetables",
+     "$0.99",
+     "$1.00",
+     0
+    ],
+    [
+     "Green Giant Vegetables",
+     "5/$5",
+     "$0.89",
+     0
+    ],
+    [
+     "Kraft Shredded or Cabot Chunk Cheese",
+     "2/$4",
+     "$3.49",
+     0
+    ],
+    [
+     "Tuttorosso Tomatoes",
+     "2/$3",
+     "$0.99",
+     0
+    ],
+    [
+     "Rao's Pasta or Alfredo Sauce or Filippo Berio Olive Oil",
+     "$5.99",
+     "$4.50",
+     0
+    ],
+    [
+     "Dole Pineapple or Tropical Gold Pineapple",
+     "2/$4",
+     "$0.99",
+     0
+    ],
+    [
+     "Nabisco Wheat Thins, Triscuit, Ritz or Toasted Chips",
+     "Buy 2 get 1 free",
+     "",
+     0
+    ],
+    [
+     "Ghirardelli Chocolate Squares",
+     "$5.99",
+     "$2.00",
+     0
+    ],
+    [
+     "Lay's, Lay's Kettle Potato Chips or Smartfood",
+     "Buy 2 get 2 free",
+     "",
+     0
+    ],
+    [
+     "Cape Cod Potato Chips or Snyder's of Hanover Pretzels",
      "Buy 1 get 1 free",
      "",
      0
     ],
     [
-     "Heinz Gravy or Stove Top Stuffing",
-     "2/$4",
+     "Ocean Spray Cocktail Blend",
+     "2/$5",
      "$1.29",
      0
     ],
@@ -886,237 +1161,117 @@ window.TN_PRICES={
      0
     ],
     [
-     "Carando Spiral Sliced Half Ham",
-     "$2.99/lb",
-     "$18.00",
+     "Polar Seltzer or Soda 1 Liter",
+     "4/$5",
+     "$0.25",
      0
     ],
     [
-     "Town House, Club, Toasteds or Carr's Crackers",
-     "Buy 1 get 1 free",
-     "",
-     0
-    ],
-    [
-     "Nature's Promise Fresh Salmon Fillets",
+     "Stop & Shop Maple Honey or Hickory Smoked Turkey Breast",
      "$8.99/lb",
-     "$2.00",
+     "$1.00",
      0
     ],
     [
-     "Sea Scallops",
-     "$19.99/lb",
+     "Pepperidge Farm Farmhouse Bread, Buns or Dinner Rolls",
+     "Buy 1 get 1 free",
      "",
      0
     ],
     [
-     "Perdue Chicken Short Cuts",
+     "Lean Cuisine Classic or Signature Meal",
      "2/$6",
-     "$1.49",
+     "",
      0
     ],
     [
-     "Prince Pasta",
-     "$0.99",
-     "$0.60",
+     "Dannon Greek Yogurt Multipack or Danimals Pouch",
+     "$3.99",
+     "$1.50",
      0
     ],
     [
-     "Rao's Pasta Sauce or Pompeian Olive Oil",
-     "$6.99",
-     "$4.00",
-     0
-    ],
-    [
-     "Sargento Shredded or Stop & Shop Chunk Cheese",
-     "$1.88",
-     "$2.11",
-     0
-    ],
-    [
-     "Mission Soft Taco Tortillas",
+     "Smithfield Sliced Bacon",
      "Buy 1 get 1 free",
      "",
      0
     ],
     [
-     "Birds Eye Steamfresh Vegetables, Riced Cauliflower, Microwave Roasters or Power Blends",
-     "2/$5",
-     "$1.49",
-     0
-    ],
-    [
-     "Nabisco Family Size Oreo, Chips Ahoy! or Crackers",
-     "Buy 2 get 1 free",
-     "",
-     0
-    ],
-    [
-     "Lay's or Lay's Kettle",
-     "Buy 2 get 2 free",
-     "",
-     0
-    ],
-    [
-     "Del Monte Vegetables",
-     "$0.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Barilla Baking Pasta",
-     "2/$5",
-     "$0.49",
-     0
-    ],
-    [
-     "Swanson Broth or Stock",
-     "2/$4",
-     "$1.49",
-     0
-    ],
-    [
-     "Hershey's Chocolate Share Pack",
-     "$5.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Betty Crocker Favorites Cake Mix",
-     "$1.00",
-     "$1.29",
-     0
-    ],
-    [
-     "Starbucks Coffee Singles",
+     "Thomas' English Muffins",
      "Buy 1 get 1 free",
      "",
      0
     ],
     [
-     "Locatelli Grated Pecorino Romano or Veroni Sliced Meat",
-     "$2 off",
-     "$2.00",
+     "Simply Orange Juice",
+     "2/$7",
+     "$1.89",
      0
     ],
     [
-     "Oscar Mayer Sliced Bacon",
-     "$4.99 ea",
-     "$4.30",
-     0
-    ],
-    [
-     "Stop & Shop Cooked Ham",
-     "$4.99/lb",
-     "$0.40",
-     0
-    ],
-    [
-     "Polar Seltzer or Soda",
-     "$0.67",
-     "$0.83",
-     0
-    ],
-    [
-     "Snapple",
-     "Buy 2 get 1 free",
+     "Stop & Shop Soda 2 Liter",
+     "$1.00",
      "",
      0
     ],
     [
-     "DiGiorno Thin or Rising Crust, Hand-Tossed, Wood-Fired or Tombstone Pizza",
+     "Newman's Own Pizza",
      "$4.99",
      "$3.50",
      0
     ],
     [
-     "Smart Ones Entrée",
-     "3/$6",
-     "$0.79",
+     "Skippy Peanut Butter",
+     "$1.99",
+     "$2.30",
      0
     ],
     [
-     "Green Mountain, Keurig or Lavazza Coffee K-Cups",
-     "$5.99",
-     "$6.00",
+     "Post Cereal",
+     "2/$5",
+     "$2.29",
      0
     ],
     [
-     "International Delight Creamer or Cold Foam or Dunkin Cold Foam",
-     "$2.99",
-     "$3.50",
-     0
-    ],
-    [
-     "Stop & Shop Waffles",
-     "2/$4",
-     "$0.89",
-     0
-    ],
-    [
-     "Florida's Natural Orange Juice",
-     "$6.00",
-     "$1.79",
-     0
-    ],
-    [
-     "Dannon Greek, Too Good, Yo Crunch or Yoplait Protein Yogurt",
-     "5/$5",
-     "$0.79",
-     0
-    ],
-    [
-     "Holiday feast for 8",
-     "Under $40",
+     "Stop & Shop Potato Chips",
+     "2/$5",
      "",
      0
     ],
     [
-     "Frenched Rack of Lamb",
-     "$18.99/lb",
-     "$7.00",
-     0
-    ],
-    [
-     "Frozen Whole Turkey Breast",
-     "$1.99/lb",
-     "",
-     0
-    ],
-    [
-     "Maple Leaf Farms Duck",
-     "$1 off/lb",
-     "",
-     0
-    ],
-    [
-     "Boar's Head Sweet Slice Dinner Ham",
-     "$1 off/lb",
-     "$3.51",
-     0
-    ],
-    [
-     "Stop & Shop 93% Lean Ground Beef",
-     "$1 off/lb",
-     "$1.10",
-     0
-    ],
-    [
-     "Nature's Promise Shrimp Ring",
-     "$10.99 ea",
-     "$2.00",
-     0
-    ],
-    [
-     "Stouffer's Party Size Meal",
-     "$14.99",
+     "Maxwell House Coffee",
+     "$10.99",
      "$5.00",
      0
     ],
     [
-     "Stop & Shop Side Dish",
-     "2/$6",
-     "$0.79",
+     "Café Bustelo Coffee",
+     "$5.99",
+     "$1.00",
+     0
+    ],
+    [
+     "Coffee Mate Creamer or Cold Foam",
+     "$3.49",
+     "$2.30",
+     0
+    ],
+    [
+     "Starbucks Coffee or Refreshers",
+     "$7.99",
+     "$6.00",
+     0
+    ],
+    [
+     "Nature's Promise Tenderloin Roast",
+     "$22.99/lb",
+     "$8.76",
+     0
+    ],
+    [
+     "Boar's Head Sweet Slice Dinner Ham",
+     "$9.99/lb",
+     "$3.51",
      0
     ],
     [
@@ -1126,76 +1281,46 @@ window.TN_PRICES={
      0
     ],
     [
-     "Rana Filled Pasta",
-     "$6.99 ea",
-     "$3.00",
+     "Boar's Head Dinner Turkey Breast",
+     "$1 off/lb",
+     "",
      0
     ],
     [
-     "Ocean Spray Cranberry Sauce",
-     "$5.00",
-     "$0.79",
+     "Stop & Shop Shrimp Ring",
+     "$15.99",
+     "$5.50",
      0
     ],
     [
-     "Stop & Shop White Potatoes",
-     "Save up to $0.99",
-     "$0.99",
+     "Nature's Promise Shrimp Ring",
+     "$10.99",
+     "$2.00",
      0
     ],
     [
-     "Dole Pineapple or Tropical Gold Pineapple",
-     "2/$5",
-     "$0.49",
+     "Echo Falls Party Pack Smoked Salmon Slices",
+     "$12.99",
+     "$2.00",
      0
     ],
     [
-     "Taste of Inspirations Mini Quiche or Spanakopita",
-     "$6.99",
+     "Yankee Trader Appetizers",
+     "$1 off",
      "$1.00",
      0
     ],
     [
-     "Idahoan Family Size Potatoes",
-     "2/$5",
-     "$1.09",
+     "McCormick Brown Gravy Mix",
+     "$1.00",
+     "$0.30",
      0
     ],
     [
-     "Reser's Side Dish",
-     "2/$7.99",
-     "$0.99",
+     "Rana Lasagna",
+     "$12.99",
+     "$2.00",
      0
-    ],
-    [
-     "Lipton Recipe Secrets",
-     "2/$4",
-     "$0.59",
-     0
-    ],
-    [
-     "The Bakery Traditional Hawaiian Style Rolls",
-     "Free when you buy 1 lb",
-     "",
-     0
-    ],
-    [
-     "Kellogg's Large Size Cereal",
-     "$3.99",
-     "$2.80",
-     0
-    ],
-    [
-     "Stop & Shop Raisin Bread",
-     "$3.29",
-     "",
-     0
-    ],
-    [
-     "Chex Cereal",
-     "$2.49 final price",
-     "$2.20",
-     1
     ],
     [
      "Stop & Shop Rotisserie Chicken Salad",
@@ -1204,9 +1329,39 @@ window.TN_PRICES={
      0
     ],
     [
-     "Stove Top Stuffing",
-     "Save up to $1.29",
-     "$1.29",
+     "Ocean Spray Cranberry Sauce",
+     "2/$5",
+     "$0.79",
+     0
+    ],
+    [
+     "Bruce's Yams",
+     "$3.99",
+     "$0.50",
+     0
+    ],
+    [
+     "French's Fried Onions",
+     "$4.49",
+     "$1.00",
+     0
+    ],
+    [
+     "Stop & Shop Fully Cooked Sliced Bacon",
+     "$3.99",
+     "$0.50",
+     0
+    ],
+    [
+     "Johnsonville Smoked Sausage",
+     "$4.49",
+     "$2.00",
+     0
+    ],
+    [
+     "Stop & Shop Bagels or Mini Bagels",
+     "2/$5",
+     "$0.49",
      0
     ],
     [
@@ -1216,45 +1371,15 @@ window.TN_PRICES={
      0
     ],
     [
-     "Ocean Spray Cocktail Blend",
-     "2/$5",
-     "$1.29",
+     "Dunkin' Coffee K-Cups",
+     "$25.49",
+     "$4.50",
      0
     ],
     [
-     "Welch's Sparkling Cider",
+     "Welch's Sparkling Juice",
      "2/$7",
      "$0.49",
-     0
-    ],
-    [
-     "Coca-Cola Mini 10 Pack",
-     "$6.99 ea when you buy 2",
-     "",
-     0
-    ],
-    [
-     "Nature's Promise Flavored Water",
-     "$0.99",
-     "",
-     0
-    ],
-    [
-     "Heinz Gravy",
-     "Save up to $1.29",
-     "$1.29",
-     0
-    ],
-    [
-     "Lipton Iced Tea 12 Pack",
-     "$7.29",
-     "$7.80",
-     0
-    ],
-    [
-     "Hawaiian Punch or Mott's Juice",
-     "2/$6",
-     "$1.29",
      0
     ],
     [
@@ -1264,116 +1389,104 @@ window.TN_PRICES={
      0
     ],
     [
-     "Café Pilon Coffee",
-     "$5.29",
-     "$3.20",
-     0
-    ],
-    [
-     "Stop & Shop Sliced Pepperoni",
-     "$2.29 ea",
-     "$0.70",
-     0
-    ],
-    [
-     "Stop & Shop Cracker Cuts",
-     "$2.29",
-     "$0.50",
-     0
-    ],
-    [
-     "Echo Falls Party Pack Smoked Salmon Slices",
-     "$12.99 ea",
-     "$2.00",
-     0
-    ],
-    [
-     "Emerald Nuts",
-     "$3.99",
-     "$1.30",
-     0
-    ],
-    [
-     "Boulder Canyon Tortilla Chips",
-     "$3.99",
-     "$2.00",
-     0
-    ],
-    [
-     "Nature's Promise Organic Hummus",
-     "2/$6",
-     "$0.49",
-     0
-    ],
-    [
-     "Boar's Head Sandwich Pepperoni",
-     "$1 off/lb",
-     "$0.50",
-     0
-    ],
-    [
-     "Stop & Shop Guacamole",
-     "$5.00 ea",
+     "Nature's Promise Flavored Water",
      "$0.99",
+     "",
      0
     ],
     [
-     "Beck's Seafood Dip or Spread",
+     "Dole Fruit Juice Multipack",
+     "$4.99",
+     "$0.80",
+     0
+    ],
+    [
+     "Nature's Promise Artesian Water",
+     "$1.79",
+     "",
+     0
+    ],
+    [
+     "Chobani Creamer",
+     "$4.49",
+     "$1.50",
+     0
+    ],
+    [
+     "Dunkin' Iced Coffee",
+     "2/$7 when you buy 2",
+     "",
+     0
+    ],
+    [
+     "Gorilla Mind Energy Drink or La Colombe",
+     "2/$5",
+     "$0.79",
+     0
+    ],
+    [
+     "Nature's Promise Organic Tortilla Chips",
      "2/$6",
      "",
      0
     ],
     [
-     "Bachman Jax",
-     "2/$7",
-     "$0.99",
+     "Stop & Shop Party Size Potato Chips",
+     "$3.99",
+     "",
      0
     ],
     [
-     "Kerrygold Butter",
-     "Part of holiday feast for 8 under $40",
-     "$1.80",
+     "Hippeas Chickpea Puffs",
+     "2/$6",
+     "$1.79",
+     0
+    ],
+    [
+     "Jackson's Sweet Potato Chips or Veggie Straws",
+     "2/$7",
+     "$0.49",
+     0
+    ],
+    [
+     "Hormel Sliced Pepperoni",
+     "$4.79",
+     "$1.00",
      0
     ],
     [
      "Président Brie or Camembert",
-     "$7.99 ea",
+     "$7.99",
      "$2.00",
      0
     ],
     [
      "Vermont Creamery Goat Cheese",
-     "$5.99 ea",
+     "$5.99",
      "",
      0
     ],
     [
      "Snack Factory Pretzel Crisps",
-     "$6.49 ea",
+     "$6.49",
      "$1.00",
      0
     ],
     [
      "DeLallo Cornichons, Tomato Bruschetta or Balsamic Glaze",
-     "$1.00 ea",
+     "$1 off",
      "$1.00",
      0
     ],
     [
-     "The Bakery Traditional Pie",
-     "Save up to $4.00",
-     "$4.00",
-     0
-    ],
-    [
      "Boursin Gourmet Cheese",
-     "$6.49 ea",
+     "$6.49",
      "$1.50",
      0
     ],
     [
      "Firehook Crackers",
-     "$7.99 ea",
+     "$7.99",
      "$1.00",
      0
     ],
@@ -1385,25 +1498,25 @@ window.TN_PRICES={
     ],
     [
      "BelGioioso Parmesan Wedge",
-     "$9.99 ea",
+     "$9.99",
      "$2.00",
      0
     ],
     [
      "Sartori Cheddar Cheese",
-     "$4.99 ea",
+     "$3.99 final price",
      "$2.50",
-     0
+     1
     ],
     [
      "Mike's Hot Honey",
-     "$2.99 ea",
-     "$0.50",
+     "$2.99",
+     "",
      0
     ],
     [
      "Alouette Cheese Spread",
-     "$4.99 ea",
+     "$4.99",
      "$1.00",
      0
     ],
@@ -1414,21 +1527,15 @@ window.TN_PRICES={
      0
     ],
     [
-     "Jarlsberg Cheese, Cubed or Sliced",
-     "$8.99/lb",
-     "$3.00",
-     0
-    ],
-    [
-     "Nature's Promise Tenderloin Roast",
-     "$22.99/lb",
-     "$8.76",
-     0
-    ],
-    [
      "Stop & Shop Boneless Leg of Lamb",
      "$8.99/lb",
      "$12.00",
+     0
+    ],
+    [
+     "The Bakery Freshly Baked Gourmet Cookies",
+     "$16.99",
+     "",
      0
     ],
     [
@@ -1438,105 +1545,105 @@ window.TN_PRICES={
      0
     ],
     [
-     "Stop & Shop Shrimp Ring",
-     "$15.99 ea",
-     "$5.50",
+     "Stop & Shop Frenched Rack of Lamb",
+     "$18.99/lb",
+     "$7.00",
      0
     ],
     [
-     "Stop & Shop Octagon Fruit or Vegetable Tray",
-     "$8.99 ea",
+     "Maple Leaf Farms Duck",
+     "$1 off/lb",
      "",
      0
     ],
     [
-     "Lemons or Limes",
-     "4/$2",
-     "$0.19",
+     "Stop & Shop Large Fruit or Vegetable Platter",
+     "$19.99",
+     "",
+     0
+    ],
+    [
+     "Russet, Sweet, Yellow or Red Potatoes",
+     "$0.99/lb",
+     "$0.28",
      0
     ],
     [
      "Broccoli Rabe",
-     "$2.49/lb",
-     "$1.50",
-     0
-    ],
-    [
-     "The Bakery Freshly Baked Gourmet Cookies",
-     "$5.00 ea",
-     "$0.99",
-     0
-    ],
-    [
-     "Hoboken Farms Pasta Sauce",
-     "$5.99",
-     "$3.00",
-     0
-    ],
-    [
-     "Bell's Stuffing",
-     "$3.49",
-     "$0.50",
-     0
-    ],
-    [
-     "Stop & Shop Brown & Serve Rolls",
-     "$1.99",
-     "",
-     0
-    ],
-    [
-     "Stop & Shop Texas Toast",
-     "$3.29",
-     "",
-     0
-    ],
-    [
-     "Pillsbury Cookie Dough",
-     "$3.49 final price",
-     "",
-     1
-    ],
-    [
-     "Gingerbread House or Activity Kit",
-     "$2 off",
+     "$1.99/lb",
      "$2.00",
      0
     ],
     [
-     "Prince Baking Pasta",
+     "Smithfield Boneless Ham Steak or Diced or Cubed Ham or Eckrich Smoked Sausage",
+     "Free when you buy a Carando sliced ham",
+     "$1.69",
+     0
+    ],
+    [
+     "Daisy Sour Cream",
      "2/$5",
-     "$0.49",
+     "$1.09",
      0
     ],
     [
-     "Green Giant Vegetables",
-     "4/$5",
-     "$0.24",
+     "Stop & Shop Cooking Greens or Spinach",
+     "2/$5",
+     "$1.49",
      0
     ],
     [
-     "French's Fried Onions",
-     "$4.49",
-     "$1.00",
-     0
-    ],
-    [
-     "Hunt's Tomatoes",
-     "$2.49",
-     "$0.50",
-     0
-    ],
-    [
-     "Stop & Shop Peeled Baby-Cut Carrots",
+     "Wish-Bone Salad Dressing",
      "2/$4",
      "$0.99",
      0
     ],
     [
-     "Kerrygold Butter",
+     "Ocean Spray Craisins",
+     "2/$5",
+     "$0.79",
+     0
+    ],
+    [
+     "Stouffer's Large Family Size Meal",
+     "$12.99",
+     "$2.00",
+     0
+    ],
+    [
+     "Taste of Inspirations Mini Quiche or Spanakopita",
+     "$6.99",
+     "$1.00",
+     0
+    ],
+    [
+     "Stop & Shop Finger Rolls",
+     "$3.49",
+     "",
+     0
+    ],
+    [
+     "Martin's Sweet Party Potato Rolls",
+     "2/$4",
+     "$0.99",
+     0
+    ],
+    [
+     "Stop & Shop Quiche",
+     "$8.99",
+     "$1.00",
+     0
+    ],
+    [
+     "Krusteaz Pancake or Waffle Mix",
+     "2/$6",
+     "$0.99",
+     0
+    ],
+    [
+     "Kellogg's Large Size Cereal",
      "$3.99",
-     "$1.80",
+     "$3.30",
      0
     ],
     [
@@ -1546,39 +1653,39 @@ window.TN_PRICES={
      0
     ],
     [
-     "Stop & Shop Cream Cheese Spread",
-     "$2.79",
+     "Smithfield Marinated Pork or Carando Meatballs",
+     "$5.99",
+     "$3.00",
+     0
+    ],
+    [
+     "Gingerbread House or Activity Kit",
+     "$2 off",
+     "$2.00",
+     0
+    ],
+    [
+     "The Bakery Lemon Meringue Pie",
+     "$10.99",
      "",
      0
     ],
     [
-     "Eastern Apples",
-     "$1.49/lb",
-     "$0.09",
-     0
-    ],
-    [
-     "The Bakery Traditional Brownie or Dessert Bars",
-     "$7.49 ea",
+     "The Bakery Traditional Brownie Tray",
+     "$12.99",
      "",
      0
     ],
     [
-     "The Bakery Freshly Baked Gourmet Cookies",
-     "$16.99 ea",
-     "",
+     "The Bakery Hand-Decorated Cupcakes",
+     "$4.79",
+     "$0.60",
      0
     ],
     [
-     "The Bakery Hand Decorated Single Layer Cake",
-     "$12.99 ea",
-     "",
-     0
-    ],
-    [
-     "Taste of Inspirations Crème Puffs or Eclairs",
-     "$6.99",
-     "$1.00",
+     "Bauducco Mini Panettone",
+     "5/$5",
+     "$0.49",
      0
     ],
     [
@@ -1588,105 +1695,21 @@ window.TN_PRICES={
      0
     ],
     [
-     "Spangler Red & White Candy Canes",
-     "2/$4",
-     "$0.49",
-     0
-    ],
-    [
-     "Ferrero Chocolates",
-     "$14.99",
-     "$4.00",
-     1
-    ],
-    [
-     "Edwards Pie",
-     "$6.99",
-     "$2.00",
+     "Sara Lee Dessert",
+     "20% off",
+     "$2.10",
      0
     ],
     [
      "Marie Callender's Pie",
-     "$5.99 final price",
-     "$2.50",
-     1
+     "$5.99",
+     "$3.50",
+     0
     ],
     [
-     "Mrs. Smith's Pie",
-     "$5.99",
+     "Edwards Pie or Taste of Inspirations Crème Puffs or Eclairs",
+     "$6.99",
      "$2.00",
-     0
-    ],
-    [
-     "Stop & Shop Dairy Whipped Topping",
-     "$2.79",
-     "",
-     0
-    ],
-    [
-     "M&M's Holiday Blend",
-     "$5.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Ghirardelli Melting Wafers",
-     "$5.99",
-     "$0.70",
-     0
-    ],
-    [
-     "Stop & Shop Cinnamon or Crescent Rolls, Jumbo Biscuits or Pizza Dough",
-     "2/$5",
-     "$0.29",
-     0
-    ],
-    [
-     "Betty Crocker Cookie Mix",
-     "$3.49",
-     "$1.00",
-     0
-    ],
-    [
-     "Archway Cookies",
-     "$4.29",
-     "$0.50",
-     0
-    ],
-    [
-     "Ghirardelli Holiday Chocolates",
-     "2/$3",
-     "$0.49",
-     0
-    ],
-    [
-     "Russell Stover or Whitman's Chocolates",
-     "Buy 1 get 1 free",
-     "",
-     0
-    ],
-    [
-     "Ghirardelli Baking Bar or Nestlé Morsels",
-     "$4.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Diamond Shelled Chopped Pecans",
-     "$7.49",
-     "$1.50",
-     0
-    ],
-    [
-     "Nonni's Biscotti",
-     "2/$8",
-     "$1.29",
-     0
-    ],
-    [
-     "Taste of Inspirations Puff Pastry Sheets",
-     "$3.99",
-     "$1.50",
      0
     ],
     [
@@ -1702,321 +1725,9 @@ window.TN_PRICES={
      0
     ],
     [
-     "Rotisserie Chicken",
-     "$4.00",
-     "",
-     0
-    ],
-    [
-     "Ithaca Hummus",
-     "$2 off",
-     "$2.00",
-     0
-    ],
-    [
-     "Président Pub Cheese, BelGioioso Cheese Wedge or Shaved Italian Cheese",
-     "$5.49 ea",
-     "$1.50",
-     0
-    ],
-    [
-     "Parmigiano Reggiano Cheese",
-     "$19.99/lb",
-     "",
-     0
-    ],
-    [
-     "Boar's Head Deluxe Roast Beef",
-     "$1 off/lb",
-     "$0.50",
-     0
-    ],
-    [
-     "Boar's Head Lower Sodium Turkey",
-     "$1.00/lb",
-     "$0.50",
-     0
-    ],
-    [
-     "8-Piece Dark Meat Fried Chicken",
-     "$5.99 ea",
-     "$2.00",
-     0
-    ],
-    [
-     "Panera Soup",
-     "$8.99 ea",
-     "$2.00",
-     0
-    ],
-    [
-     "Stop & Shop Oven Roasted Chicken Breast or Cooper Sharp American Cheese",
-     "$1 off/lb",
-     "$0.50",
-     0
-    ],
-    [
-     "BelGioioso Mild Provolone or Low-Moisture Mozzarella Cheese",
-     "$6.49/lb",
-     "$1.25",
-     0
-    ],
-    [
-     "Stop & Shop Pepperjack or Cheddar Cheese",
-     "$1 off/lb",
-     "$0.50",
-     0
-    ],
-    [
-     "Breyer's Ice Cream or Frozen Dairy Dessert",
-     "2/$8",
-     "$1.39",
-     1
-    ],
-    [
-     "Friendly's Novelties",
-     "$4.49",
-     "$1.30",
-     0
-    ],
-    [
-     "Jones Breakfast Sausage",
-     "$3.29",
-     "$0.70",
-     0
-    ],
-    [
-     "Boston Market Entrée",
+     "Brigham's or Stop & Shop Deluxe Ice Cream",
      "2/$7",
-     "$0.99",
-     0
-    ],
-    [
-     "Celentano Pasta",
-     "2/$7",
-     "$2.09",
-     0
-    ],
-    [
-     "Banquet Mega Breakfast Bowl",
-     "$3.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Pictsweet Vegetables",
-     "$3.49",
-     "$1.50",
-     0
-    ],
-    [
-     "Stop & Shop Appetizers",
-     "2/$7",
-     "$0.99",
-     0
-    ],
-    [
-     "White Castle Sliders",
-     "$4.99",
-     "$2.00",
-     0
-    ],
-    [
-     "Dolly Parton's Dessert Cups or Marie Callender's Hand Pies",
-     "$6.99",
-     "$2.50",
-     1
-    ],
-    [
-     "Nature's Path Waffles",
-     "$6.00",
-     "$1.29",
-     0
-    ],
-    [
-     "Marie Callender's Meal to Share",
-     "$6.49",
-     "$2.00",
-     0
-    ],
-    [
-     "Stop & Shop Pizza",
-     "$4.49",
-     "$2.00",
-     0
-    ],
-    [
-     "Dr. Oetker Virtuoso Pizza",
-     "$4.49",
-     "$1.50",
-     0
-    ],
-    [
-     "Bigelow Tea",
-     "$3.59",
-     "$0.70",
-     0
-    ],
-    [
-     "Stop & Shop Sweet Potatoes",
-     "$2.99 ea",
-     "$0.70",
-     0
-    ],
-    [
-     "Nature's Promise Shrimp",
-     "$8.99 ea",
-     "$3.00",
-     0
-    ],
-    [
-     "Stop & Shop Spinach",
-     "2/$6",
-     "$0.99",
-     0
-    ],
-    [
-     "Stop & Shop Almonds",
-     "$5.99 ea",
-     "$2.00",
-     0
-    ],
-    [
-     "Stop & Shop Walnuts",
-     "$5.99 ea",
-     "$2.00",
-     0
-    ],
-    [
-     "Stop & Shop Pulled Chicken",
-     "$9.99/lb",
-     "",
-     0
-    ],
-    [
-     "Stop & Shop Bread Flour",
-     "$3.49",
-     "$0.50",
-     0
-    ],
-    [
-     "Stop & Shop Olive Oil",
-     "$3.99",
-     "",
-     0
-    ],
-    [
-     "The Bakery Freshly Baked Italian Bread",
-     "$1.79 ea",
-     "",
-     0
-    ],
-    [
-     "Cool Whip",
-     "2/$5",
-     "$0.49",
-     0
-    ],
-    [
-     "Ore-Ida Fries, Hash Browns or Tater Tots",
-     "$3.99",
-     "$1.50",
-     0
-    ],
-    [
-     "Bagel Bites",
-     "$5.99",
-     "$1.50",
-     0
-    ],
-    [
-     "Stove Top Stuffing Twin Pack or Heinz Gravy",
-     "$3.99",
-     "$2.00",
-     0
-    ],
-    [
-     "Kraft Deluxe or Velveeta Mac & Cheese",
-     "2/$5",
-     "$1.29",
-     0
-    ],
-    [
-     "Jet-Puffed Mini Marshmallows or Jell-O",
-     "3/$5",
-     "$0.63",
-     0
-    ],
-    [
-     "Classico Pasta or Alfredo Sauce",
-     "2/$5",
-     "$0.99",
-     0
-    ],
-    [
-     "Philadelphia Cream Cheese",
-     "$5.49",
-     "$0.80",
-     0
-    ],
-    [
-     "Doritos",
-     "2/$7",
-     "$0.80",
-     1
-    ],
-    [
-     "Frito Lay Party Size Snacks",
-     "$4.49 when you buy 2 final price",
-     "",
-     0
-    ],
-    [
-     "Cape Cod, Snyder's of Hanover, Late July or Kettle Brand Party Size",
-     "$4.99",
-     "$2.00",
-     0
-    ],
-    [
-     "Frito Lay Minis",
-     "2/$4",
-     "$0.99",
-     0
-    ],
-    [
-     "Pepperidge Farm Goldfish Family Size or Lance Sandwich Crackers",
-     "$3.99",
-     "$2.00",
-     0
-    ],
-    [
-     "Nabisco Mallomars",
-     "$2.99 ea when you buy 2",
-     "",
-     0
-    ],
-    [
-     "Chock Full O'Nuts Coffee",
-     "$14.99",
-     "$2.00",
-     0
-    ],
-    [
-     "Stop & Shop Soda 2 Liter",
-     "$1.00",
-     "",
-     0
-    ],
-    [
-     "Pringles",
-     "2/$4",
-     "$0.50",
-     0
-    ],
-    [
-     "Nature's Promise Spring Water Multipack",
-     "$3.99",
-     "",
+     "$2.49",
      0
     ],
     [
@@ -2026,261 +1737,369 @@ window.TN_PRICES={
      0
     ],
     [
-     "Trü Frü Freeze-Dried Fruit",
+     "Cool Whip",
+     "2/$5",
+     "$0.49",
+     0
+    ],
+    [
+     "Stop & Shop Dairy Whipped Topping",
+     "2/$5",
+     "$0.29",
+     0
+    ],
+    [
+     "Domino Sugar",
+     "$2.99",
+     "$2.00",
+     0
+    ],
+    [
+     "Pillsbury Quick Bread",
+     "2/$5",
+     "$1.29",
+     0
+    ],
+    [
+     "Nestlé Morsels",
      "$4.99",
      "$1.00",
      0
     ],
     [
-     "Eight O'Clock Coffee",
-     "$6.99",
-     "$5.80",
-     0
+     "Pillsbury Cookie Dough",
+     "$3.99",
+     "$1.00",
+     1
     ],
     [
-     "Amos Peelerz",
-     "3/$5",
-     "",
-     0
-    ],
-    [
-     "4C Grated Cheese",
-     "$4.99",
-     "$0.50",
-     0
-    ],
-    [
-     "Campbell's Tomato or Chicken Noodle Soup or Gravy",
-     "4/$5",
-     "$0.54",
-     0
-    ],
-    [
-     "B&M Baked Beans",
-     "$2.99",
-     "$0.50",
-     0
-    ],
-    [
-     "Jif Peanut Butter",
-     "2/$5",
-     "$1.99",
-     0
-    ],
-    [
-     "Welch's Fruit Snacks",
-     "2/$6",
-     "$0.49",
-     0
-    ],
-    [
-     "Minute or Success Rice",
-     "$5.00",
+     "Duncan Hines Brownie Mix or Frosting",
+     "2/$4",
      "$0.79",
      0
     ],
     [
-     "Maruchan Yakisoba or Ramen Bowl",
+     "Philadelphia Cream Cheese",
+     "2/$6",
      "$0.99",
-     "$0.40",
      0
     ],
     [
-     "Grey Poupon Mustard",
-     "$4.49",
-     "$0.80",
-     0
+     "King Arthur Flour",
+     "$3.99",
+     "$2.30",
+     1
     ],
     [
-     "Hellmann's Mayonnaise",
+     "Taste of Inspirations Puff Pastry Sheets",
      "$3.99",
      "$1.50",
      0
     ],
     [
-     "Pace Salsa or Picante Sauce",
+     "Hershey's Filled Canes",
      "2/$7",
      "$0.49",
      0
     ],
     [
-     "Aleia's Gluten Free Coat & Crunch Bread Crumbs",
-     "$4.99",
-     "$0.80",
-     0
-    ],
-    [
-     "Heinz Dipping Sauce",
-     "$2.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Dave's Killer Bread, Rolls, Bagels or English Muffins",
-     "$5.79",
-     "$1.70",
-     0
-    ],
-    [
-     "Rxbar Protein Bars",
-     "$8.99",
-     "$3.00",
-     0
-    ],
-    [
-     "Taco Bell Sauce",
-     "$1.99",
-     "$0.50",
-     0
-    ],
-    [
-     "Gold Medal Flour",
-     "$3.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Sun-Maid Raisins",
-     "$5.29",
-     "$1.70",
-     0
-    ],
-    [
-     "Nature's Own Bread",
-     "$3.99",
-     "$0.60",
-     0
-    ],
-    [
-     "King Arthur Baking Mix",
-     "$5.49",
-     "$1.30",
-     0
-    ],
-    [
-     "Betty Crocker Brownie Mix or Frosting",
+     "Brach's Candy Canes",
      "2/$4",
-     "$0.99",
-     0
-    ],
-    [
-     "Snow's All Natural Clam Juice",
-     "$2.49",
-     "$0.50",
-     0
-    ],
-    [
-     "Pop-Tarts or Rice Krispies Treats",
-     "2/$5",
-     "$0.29",
-     1
-    ],
-    [
-     "Carolina Basmati Rice",
-     "$8.99",
-     "$4.50",
-     0
-    ],
-    [
-     "Sazón Goya Seasoning Packet",
-     "$2.79",
-     "$0.70",
-     0
-    ],
-    [
-     "Café Bustelo Coffee K-Cups",
-     "$18.49",
-     "$6.50",
-     0
-    ],
-    [
-     "Nongshim Shin Ramyun Noodles",
-     "$6.29",
-     "$0.70",
-     0
-    ],
-    [
-     "Panda Express Sauce",
-     "$3.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Halos or Stop & Shop Mandarins",
-     "$3.99 final price",
-     "$0.70",
-     1
-    ],
-    [
-     "Driscoll's Raspberries or Blackberries",
-     "$3.49 ea",
-     "$0.50",
-     0
-    ],
-    [
-     "Grapefruit",
-     "$0.99 ea",
-     "$0.50",
-     0
-    ],
-    [
-     "Envy Apples or Anjou Pears",
-     "$1.79/lb",
-     "$0.43",
-     0
-    ],
-    [
-     "Ruby Frost or Snap Dragon Apples",
-     "$3.49 ea",
-     "",
-     0
-    ],
-    [
-     "Olipop Prebiotic Soda",
-     "3/$6",
      "$0.49",
      0
     ],
     [
-     "Stop & Shop Mini Potatoes",
-     "$2.99 ea",
+     "Butterfinger or Crunch Jingles",
+     "$5.99",
+     "$2.00",
+     0
+    ],
+    [
+     "M&M's Holiday Blend",
+     "$5.99",
      "$1.00",
      0
     ],
     [
-     "Fresh Cut Mixed Fruit",
-     "$4.49/lb",
-     "$1.25",
+     "Ferrero Rocher 5-Piece Gift Box",
+     "2/$8",
+     "$0.49",
      0
     ],
     [
-     "Health-Ade Kombucha",
-     "3/$10",
-     "$0.66",
+     "Lesser Evil Cheezmos",
+     "$4.49",
+     "$0.50",
      0
     ],
     [
-     "Hard Squash",
-     "$0.99/lb",
-     "$1.77",
+     "Paw Patrol Organic Fruit Pouch",
+     "$1.99",
+     "$0.20",
      0
     ],
     [
-     "Taste of Inspirations Apple Cider",
-     "$3.99 ea",
-     "$1.00",
-     0
-    ],
-    [
-     "Stop & Shop Baby Bella Mushrooms",
-     "2/$5",
+     "Nature's Promise Organic Smoothie Melts",
+     "5/$5",
      "$0.29",
      0
     ],
     [
-     "Stop & Shop Old Fashioned Oats",
+     "Gerber Grain Puffs or Crunchies",
+     "2/$5",
+     "$0.99",
+     0
+    ],
+    [
+     "BelGioioso Italian Cheese or Fresh Mozzarella",
      "$4.99",
+     "$3.00",
+     1
+    ],
+    [
+     "Boar's Head Hummus",
+     "$8.00",
+     "$1.49",
+     0
+    ],
+    [
+     "Hormel Gatherings Party Tray",
+     "$12.99",
+     "$3.50",
+     0
+    ],
+    [
+     "Boar's Head Fryer's Deep Fried Turkey Breast",
+     "$1 off/lb",
+     "$0.50",
+     0
+    ],
+    [
+     "Stop & Shop Virginia or Lower Sodium Ham",
+     "$5.99/lb",
+     "$0.50",
+     0
+    ],
+    [
+     "Rana Filled Pasta",
+     "$6.99",
+     "$3.00",
+     0
+    ],
+    [
+     "Panera Bread Mac & Cheese",
+     "$9.99",
      "",
+     0
+    ],
+    [
+     "Stop & Shop Genoa, Hard Salami or Pepperoni",
+     "$6.99/lb",
+     "",
+     0
+    ],
+    [
+     "Finlandia Swiss or Lacey Swiss Cheese",
+     "$2.00/lb",
+     "$0.50",
+     1
+    ],
+    [
+     "Land O Lakes American Cheese",
+     "$5.99/lb",
+     "$0.75",
+     0
+    ],
+    [
+     "Blue Bunny Mini Swirls or Soft Serve",
+     "2/$7",
+     "$2.49",
+     0
+    ],
+    [
+     "Stop & Shop Ice Cream Sandwiches",
+     "2/$7",
+     "$1.99",
+     0
+    ],
+    [
+     "Banquet Brown 'N Serve Sausage",
+     "$1.79",
+     "$0.40",
+     0
+    ],
+    [
+     "Jones Sausage Links",
+     "$8.99",
+     "$1.00",
+     0
+    ],
+    [
+     "McCain Fries or Onion Rings",
+     "$3.99",
+     "$0.80",
+     0
+    ],
+    [
+     "Tru Fru Chocolate Covered Fruit",
+     "$6.49",
+     "$1.50",
+     0
+    ],
+    [
+     "Stop & Shop Breakfast Sandwiches",
+     "$4.99",
+     "$2.00",
+     0
+    ],
+    [
+     "Mama Rosie's Pasta",
+     "$4.99",
+     "$3.50",
+     0
+    ],
+    [
+     "Ellio's 9-Slice Pizza",
+     "2/$7",
+     "$0.99",
+     0
+    ],
+    [
+     "Frollies Fruity Ice Pops",
+     "$3.99",
+     "$1.00",
+     0
+    ],
+    [
+     "Gardein Ultimate Chick'n or Birds Eye Voila! Family Size Skillet Meal",
+     "$6.99",
+     "$3.00",
+     0
+    ],
+    [
+     "Auntie Anne's Pretzel Nuggets or Super Pretzel Bavarian Sticks",
+     "$4.99",
+     "$2.80",
+     0
+    ],
+    [
+     "José Olé Tacos or Taquitos",
+     "$6.49",
+     "$2.00",
+     0
+    ],
+    [
+     "DiGiorno Stuffed Crust Pizza",
+     "$7.99",
+     "$2.40",
+     0
+    ],
+    [
+     "Nature's Promise Organic Tea",
+     "$3.79",
+     "",
+     0
+    ],
+    [
+     "Nature's Promise 93% Lean Ground Turkey",
+     "$5.49",
+     "$1.00",
+     0
+    ],
+    [
+     "Johnsonville Breakfast Sausage Patties or Links",
+     "$4.99",
+     "$1.80",
+     0
+    ],
+    [
+     "The Bakery Freshly Baked Croissants",
+     "$5.00",
+     "$0.79",
+     0
+    ],
+    [
+     "Stop & Shop Original English Muffins",
+     "$1.99",
+     "",
+     0
+    ],
+    [
+     "Smucker's Grape Jelly",
+     "$3.49",
+     "$0.50",
+     0
+    ],
+    [
+     "Stop & Shop French Toast Sticks",
+     "2/$6",
+     "$0.49",
+     0
+    ],
+    [
+     "Stop & Shop Cold Brew",
+     "$3.99",
+     "",
+     0
+    ],
+    [
+     "Stop & Shop Non-Dairy Creamer",
+     "$3.39",
+     "",
+     0
+    ],
+    [
+     "Stop & Shop Greek Yogurt",
+     "$4.49",
+     "",
+     0
+    ],
+    [
+     "Golden Blossom Maple Syrup",
+     "$5.99",
+     "$1.50",
+     0
+    ],
+    [
+     "Hungry Jack Pancake Mix",
+     "$2.49",
+     "$1.00",
+     0
+    ],
+    [
+     "The Rustik Oven Bread",
+     "$5.29",
+     "$0.50",
+     0
+    ],
+    [
+     "Pam Cooking Spray",
+     "$3.79",
+     "$2.20",
+     0
+    ],
+    [
+     "Clam Shack Soup",
+     "Buy 1 get 1 free",
+     "",
+     0
+    ],
+    [
+     "Cooked Perfect Meatballs",
+     "$8.99",
+     "$2.00",
+     0
+    ],
+    [
+     "Campbell's Cream of Chicken or Mushroom Soup",
+     "3/$4",
+     "$0.86",
+     0
+    ],
+    [
+     "Swanson Broth",
+     "4/$5",
+     "$0.54",
      0
     ],
     [
@@ -2290,27 +2109,327 @@ window.TN_PRICES={
      0
     ],
     [
-     "Stonyfield Yogurt",
-     "$4.99",
-     "$1.30",
-     0
-    ],
-    [
-     "Borden Singles, Snack Sticks, Slices or Dips",
-     "2/$5",
+     "Light 'n Fluffy or Pennsylvania Dutch Egg Noodles",
      "$1.99",
+     "$0.90",
      0
     ],
     [
-     "Stop & Shop Cubed Cheese",
+     "Tostitos or Ruffles",
+     "$3.99 ea when you buy 2",
+     "$0.80",
+     1
+    ],
+    [
+     "Pepperidge Farm Cookies",
+     "$2.99",
+     "$0.90",
+     1
+    ],
+    [
+     "Pringles",
+     "2/$4",
+     "$0.50",
+     0
+    ],
+    [
+     "Stop & Shop Soda",
+     "$1.00",
+     "",
+     0
+    ],
+    [
+     "Wise Cheez Doodles, Popcorn or Onion Rings",
+     "2/$6",
+     "$1.79",
+     0
+    ],
+    [
+     "Poland Spring or Pure Life Water",
+     "3/$11.88 when you buy 3",
+     "",
+     1
+    ],
+    [
+     "Vermont Coffee Company Organic Coffee",
+     "$9.99",
+     "$7.50",
+     0
+    ],
+    [
+     "Nabisco Nilla Wafers or Graham Crackers",
+     "$3.99 ea when you buy 2",
+     "",
+     0
+    ],
+    [
+     "Lindt XL Chocolate Bar",
+     "2/$9",
+     "$0.99",
+     0
+    ],
+    [
+     "Russell Stover or Whitman's Chocolates",
+     "Buy 1 get 1 free",
+     "",
+     0
+    ],
+    [
+     "Baby Star Crunchy Ramen Snack",
+     "$4.00",
+     "$0.99",
+     0
+    ],
+    [
+     "Stop & Shop Beans",
+     "$0.88",
+     "$0.11",
+     0
+    ],
+    [
+     "Mission Fajita Tortillas",
+     "$2.99",
+     "$1.00",
+     0
+    ],
+    [
+     "Stop & Shop Long Grain Rice",
+     "$3.99",
+     "$1.50",
+     0
+    ],
+    [
+     "Goya Maria or Palmerita Cookies",
+     "4/$5",
+     "$0.24",
+     0
+    ],
+    [
+     "Progresso Soup",
+     "2/$3 when you buy 2",
+     "$1.99",
+     1
+    ],
+    [
+     "Hellmann's Mayonnaise",
+     "$3.99 final price",
+     "$1.00",
+     1
+    ],
+    [
+     "Stop & Shop Fruit & Grain Bars",
      "$2.99",
      "",
      0
     ],
     [
-     "Velveeta",
-     "$5.99",
+     "Bertolli Pasta or Alfredo Sauce",
+     "$2.79",
+     "$1.50",
+     0
+    ],
+    [
+     "Hormel Spam",
+     "$3.99",
+     "$0.80",
+     0
+    ],
+    [
+     "Dinty Moore Beef Stew",
+     "$3.49",
      "$1.00",
+     0
+    ],
+    [
+     "Filippo Berio Olive Oil",
+     "$24.99",
+     "$20.00",
+     0
+    ],
+    [
+     "Frank's Hot Sauce or Wing Sauce",
+     "2/$7",
+     "$1.49",
+     0
+    ],
+    [
+     "Kodiak Oatmeal or Flapjack Cup",
+     "$1.99",
+     "$0.80",
+     0
+    ],
+    [
+     "Pillsbury Funfetti or Cake Mix",
+     "2/$3",
+     "$0.99",
+     0
+    ],
+    [
+     "Jell-O Pudding or Gelatin",
+     "2/$3",
+     "$0.29",
+     0
+    ],
+    [
+     "Snow's Wild Caught Chopped Clams",
+     "2/$5",
+     "$0.69",
+     0
+    ],
+    [
+     "Nature's Own Bread, Perfectly Crafted Rolls or Tastykake Multipack",
+     "Buy 1 get 1 free",
+     "",
+     0
+    ],
+    [
+     "Pillsbury Flour",
+     "2/$5",
+     "$2.99",
+     0
+    ],
+    [
+     "Del Monte Fruit",
+     "2/$4",
+     "$0.99",
+     0
+    ],
+    [
+     "General Mills Cereal",
+     "$2.99",
+     "$2.00",
+     0
+    ],
+    [
+     "Autumn Crisp Green Seedless Grapes",
+     "$2.88/lb",
+     "$1.13",
+     1
+    ],
+    [
+     "Lemons or Limes",
+     "4/$2",
+     "$0.19",
+     0
+    ],
+    [
+     "Granny Smith Apples",
+     "$1.49/lb",
+     "$0.28",
+     0
+    ],
+    [
+     "Sumo Mandarins",
+     "$3.88/lb",
+     "$0.50",
+     0
+    ],
+    [
+     "Stop & Shop Peeled Baby-Cut Carrots",
+     "4/$5",
+     "$0.54",
+     0
+    ],
+    [
+     "Stop & Shop Celery Sticks",
+     "2/$5",
+     "$0.49",
+     0
+    ],
+    [
+     "Jumbo Cantaloupe Melon",
+     "$2.88",
+     "$1.11",
+     0
+    ],
+    [
+     "Stop & Shop Luau Fruit Bowl or Gourmet Luau Bowl",
+     "$3.99/lb",
+     "$2.00",
+     0
+    ],
+    [
+     "Nature Sweet Glory Tomatoes",
+     "2/$6",
+     "$0.99",
+     0
+    ],
+    [
+     "Golden Pineapple",
+     "2/$5",
+     "$1.49",
+     0
+    ],
+    [
+     "Live Shellfish",
+     "50% off",
+     "$2.00",
+     0
+    ],
+    [
+     "Marzetti Veggie Dip",
+     "2/$7",
+     "$1.49",
+     0
+    ],
+    [
+     "Nature's Promise Organic Salad Blend",
+     "$4.88",
+     "$1.11",
+     0
+    ],
+    [
+     "Pillsbury Dough or Pie Crust",
+     "$2.99",
+     "$2.80",
+     1
+    ],
+    [
+     "Stop & Shop Cracker Cuts",
+     "$2.29",
+     "$0.50",
+     0
+    ],
+    [
+     "Galbani Ricotta or Mozzarella",
+     "$3.99",
+     "$3.00",
+     0
+    ],
+    [
+     "Stop & Shop Shredded Cheese",
+     "$6.99",
+     "$0.80",
+     0
+    ],
+    [
+     "Stop & Shop Cheese Party Tray",
+     "$5.49",
+     "$0.90",
+     0
+    ],
+    [
+     "Dockside Mini Seafood Bites",
+     "$8.99",
+     "",
+     0
+    ],
+    [
+     "Bays English Muffins",
+     "$3.49",
+     "$1.00",
+     0
+    ],
+    [
+     "Stop & Shop Chunk Cheese",
+     "$4.49",
+     "",
+     0
+    ],
+    [
+     "Kerrygold Butter",
+     "$3.99",
+     "$1.80",
      0
     ],
     [
@@ -2320,33 +2439,21 @@ window.TN_PRICES={
      0
     ],
     [
-     "Nutpods Creamer or Half & Half",
-     "$3.99",
-     "$2.60",
+     "Stonyfield Organic Pouch",
+     "$6.49",
+     "$2.10",
      0
     ],
     [
-     "Stop & Shop Cranberry Sauce",
-     "$1.79",
-     "",
-     0
-    ],
-    [
-     "Nature's Promise Organic Cold Brew",
-     "$4.99",
-     "",
-     0
-    ],
-    [
-     "Nature's Promise Organic Creamer",
+     "Velveeta",
      "$5.99",
-     "$3.00",
+     "$1.00",
      0
     ],
     [
-     "Nature's Promise Soymilk",
-     "$2.99",
-     "",
+     "Whipt Dole Topping",
+     "$3.99",
+     "$1.00",
      0
     ],
     [
@@ -2356,327 +2463,129 @@ window.TN_PRICES={
      0
     ],
     [
-     "Stop & Shop Sour Cream",
-     "$2.29",
+     "Beck's Seafood Dip or Spread",
+     "2/$6",
      "",
      0
     ],
     [
-     "Stop & Shop Cream Cheese",
-     "$2.79",
-     "",
-     0
-    ],
-    [
-     "Nature's Promise or Old Neighborhood Chicken Breasts",
-     "$4.99/lb",
-     "$1.75",
-     0
-    ],
-    [
-     "Hillshire Farm Smoked Sausages",
-     "2/$7",
-     "$3.29",
-     0
-    ],
-    [
-     "Hatfield Recipe Essentials Ground Sausage",
-     "2/$7",
-     "$1.49",
-     0
-    ],
-    [
-     "Hatfield Boneless Ham Steak, Diced or Cubed Ham",
-     "2/$5",
-     "$0.79",
-     0
-    ],
-    [
-     "Al Fresco Chicken Sausage or Breakfast Chicken Sausage",
-     "2/$8",
-     "$1.99",
-     0
-    ],
-    [
-     "Perdue Chicken Nuggets, Patties or Tenders",
-     "$5.99 ea",
-     "$2.80",
-     0
-    ],
-    [
-     "Perdue Air Fryer Crispy Chicken Wings",
-     "$8.99 ea",
+     "Perdue Ground Chicken",
+     "$4.49",
      "$1.50",
      0
     ],
     [
-     "Heritage Ribeye Beef Shaved Steak",
-     "$6.99 ea",
-     "$3.50",
-     0
-    ],
-    [
-     "Stop & Shop Whipped Topping",
-     "$2.99",
-     "",
-     0
-    ],
-    [
-     "Oscar Mayer Fully Cooked Bacon",
-     "$4.99 ea",
+     "Perdue Chicken Short Cuts",
+     "$6.49",
      "$2.00",
      0
     ],
     [
-     "Stop & Shop Potato Chips",
-     "2/$5",
+     "Johnsonville Fresh Breakfast Sausage",
+     "2/$9",
+     "$1.49",
+     0
+    ],
+    [
+     "Premio Italian Sausage",
+     "$4.79",
+     "$1.00",
+     0
+    ],
+    [
+     "Bay Scallops",
+     "$9.99",
      "",
      0
     ],
     [
-     "Stop & Shop Fish Fillets",
-     "$5 off",
-     "",
-     1
+     "Bob Evans Side Dish",
+     "2/$8",
+     "$0.79",
+     0
     ],
     [
-     "Ocean Innovations Shrimp",
-     "$8.99 ea",
+     "Stop & Shop Side Dish",
+     "2/$6",
+     "$0.79",
+     0
+    ],
+    [
+     "Smelts",
+     "$7.99/lb",
      "",
      0
     ],
     [
-     "Sea Cuisine Entrée",
-     "$7.99 ea",
-     "$4.00",
+     "Crimson Bay Jumbo Lump Crab Meat",
+     "$10 off",
+     "",
+     0
+    ],
+    [
+     "Stuffed Shrimp",
+     "2/$4",
+     "",
+     0
+    ],
+    [
+     "Snow Crab Clusters",
+     "$11.99/lb",
+     "$5.00",
+     0
+    ],
+    [
+     "Margaritaville Shrimp",
+     "$5.99",
+     "$3.00",
      0
     ],
     [
      "St. James Smoked Salmon",
-     "$5.99 ea",
-     "",
-     0
-    ],
-    [
-     "Red Lobster Entrée",
      "$5.99",
-     "$3.50",
-     0
-    ],
-    [
-     "Stop & Shop Gravy",
-     "$1.99",
-     "$0.20",
-     0
-    ],
-    [
-     "The Bakery Lemon Meringue Pie",
-     "$10.99 ea",
      "",
      0
     ],
     [
-     "The Bakery Premium Iced Sliced Cake",
+     "Johnny Seafood Breaded Shrimp",
+     "$5.99",
+     "$2.00",
+     0
+    ],
+    [
+     "King's Hawaiian Dinner Rolls",
+     "2/$7",
+     "$1.79",
+     0
+    ],
+    [
+     "Panapesca Seafood",
      "$1 off",
      "$1.00",
      0
     ],
     [
-     "The Bakery Traditional Cheesecake",
-     "$3 off",
-     "",
-     1
-    ],
-    [
-     "Just Bare Breaded Chicken Nuggets",
-     "$10.99 ea",
-     "$2.00",
-     0
-    ],
-    [
-     "Smithfield Marinated Pork or Carando Meatballs",
-     "$5.99 ea",
-     "$3.00",
-     0
-    ],
-    [
-     "Planet Oat Oatmilk or Creamer",
-     "$2.99",
-     "$2.00",
-     0
-    ],
-    [
-     "Martin's Sweet Party Potato Rolls",
-     "2/$4",
-     "$0.99",
-     0
-    ],
-    [
-     "Rao's Brick Oven Pizza",
-     "$7.99",
-     "$2.00",
-     0
-    ],
-    [
-     "Campbell's Chunky Bowl",
-     "$3.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Delimex Entrée or Devour Big Bowl",
-     "$3.99",
-     "$1.00",
-     0
-    ],
-    [
-     "InnovAsian Meal",
-     "$6.99",
-     "$1.50",
-     0
-    ],
-    [
-     "Pepperidge Farm Pastry Sheets",
-     "$5.99",
-     "$2.00",
-     0
-    ],
-    [
-     "Olipop Soda 4 Pack",
-     "$8.49",
-     "$1.00",
-     0
-    ],
-    [
-     "Sparkling Ice",
-     "$1.00",
+     "The Bakery Premium Rolls",
+     "2/$7",
      "$0.69",
      0
     ],
     [
-     "Barilla Al Bronzo Organic Pasta",
-     "2/$4",
-     "$1.49",
+     "Freshly Baked Jumbo Gourmet Cookies",
+     "2/$3",
+     "",
      0
     ],
     [
-     "Skippy Peanut Butter",
-     "$5.49",
+     "Jessica's Brick Oven Bread",
+     "$1 off",
      "$1.00",
      0
     ],
     [
-     "Drake's Cakes",
-     "2/$7",
-     "$0.89",
-     0
-    ],
-    [
-     "Wise Potato Chips or Dip",
-     "2/$6",
-     "$1.79",
-     0
-    ],
-    [
-     "Orville Redenbacher's Microwave Popcorn or Oil",
-     "$3.99",
-     "$1.30",
-     0
-    ],
-    [
-     "Diamond Shelled Walnuts",
-     "$6.99",
-     "$2.80",
-     0
-    ],
-    [
-     "Wilton Cookie Icing",
-     "$3.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Oikos Yogurt",
-     "$5.99",
-     "$1.50",
-     0
-    ],
-    [
-     "Silk High Protein Soy Milk",
-     "$4.49",
-     "$1.50",
-     0
-    ],
-    [
-     "Dunkin' or Silk Creamer",
-     "$4.49",
-     "$3.15",
-     0
-    ],
-    [
-     "International Delight Creamer",
-     "$2.99",
-     "$3.50",
-     0
-    ],
-    [
-     "Häagen-Dazs Bars or Ice Cream",
-     "$3.99",
-     "$1.40",
-     0
-    ],
-    [
-     "Häagen-Dazs Ice Cream or Bars",
-     "$6.99",
-     "$3.30",
-     0
-    ],
-    [
-     "Pacific Soup",
-     "2/$6",
-     "$2.99",
-     0
-    ],
-    [
-     "Pacific Creamy Soup",
-     "$3.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Pacific Condensed Soup",
-     "2/$5",
-     "$0.49",
-     0
-    ],
-    [
-     "Pacific Organic Bone Broth",
-     "$5.99",
-     "$2.30",
-     0
-    ],
-    [
-     "Planters Peanuts",
-     "2/$6",
-     "$1.29",
-     0
-    ],
-    [
-     "Planters Flavored Cashews",
-     "$3.99",
-     "$1.00",
-     0
-    ],
-    [
-     "Planters Cashews Halves & Pieces",
-     "$5.99",
-     "$2.80",
-     0
-    ],
-    [
-     "Planters Mixed Nuts",
-     "$5.99",
-     "$2.80",
+     "Alaskan Cod Fillets",
+     "$10.99/lb",
+     "$2.50",
      0
     ]
    ]
@@ -3092,248 +3001,220 @@ window.TN_PRICES={
    ]
   },
   "target": {
-   "dates": "Dec 13–19",
+   "dates": "Dec 20–26",
    "note": "starts Sunday",
    "items": [
     [
      "Holiday appetizers & more (Good & Gather cheese bites, brie, fig spread; Croccantini crackers; bacon-wrapped scallops)",
-     "$5.99"
+     "From $5.99"
     ],
     [
-     "Select Ferrero Rocher & Lindt boxed chocolate gifts",
-     "From $3.99"
-    ],
-    [
-     "Select Favorite Day candy canes",
-     "2/$6"
-    ],
-    [
-     "Hershey's, Reese's & more multipack chocolate bars",
+     "Kit Kat or Hershey's 6-ct. chocolate candy",
      "$8.29"
     ],
     [
+     "Favorite Day 24-ct. candy canes",
+     "$3.50"
+    ],
+    [
+     "Select Ghirardelli & Lindt premium chocolate pouches",
+     "$6.99"
+    ],
+    [
+     "Unreal 10-oz. milk chocolate candy gems",
+     "$13.99"
+    ],
+    [
+     "Ghirardelli 4.8-oz. Dubai chocolate gift box",
+     "$14.59"
+    ],
+    [
      "Select candy-filled canes",
-     "From $2.69"
-    ],
-    [
-     "Select Favorite Day gingerbread house kits",
-     "$12"
-    ],
-    [
-     "Ghirardelli & Lindt premium chocolate pouches",
-     "Buy 1 get 1 50% off"
+     "$2.69"
     ],
     [
      "Select novelty holiday chocolate & candy",
      "Under $3, $4 or $5"
     ],
     [
-     "Select Marks & Spencer holiday snacks",
-     "15% off"
-    ],
-    [
-     "Pillsbury, Sweet Loren's & Doughy ready-to-bake dough & Favorite Day holiday milk",
+     "Select Pillsbury ready-to-bake dough",
      "Buy 1 get 1 25% off"
     ],
     [
-     "Favorite Day & Good & Gather cold foam, egg nog & whipped topping",
-     "Buy 1 get 1 50% off"
+     "Tropicana 46-oz. orange juice",
+     "2/$6"
     ],
     [
-     "Ghirardelli 8-ct. hot cocoa mix",
-     "$6.49"
-    ],
-    [
-     "Select Ruffles, Doritos, PopCorners & more snacks",
-     "3/$9"
-    ],
-    [
-     "Select Hickory Farms meat",
-     "15% off"
-    ],
-    [
-     "Hormel Gatherings 14-oz. charcuterie snack tray",
-     "$7.79"
-    ],
-    [
-     "Select Ritz, Triscuit & Wheat Thins snacks",
-     "2/$7"
-    ],
-    [
-     "Stellar Snacks 12-oz. pretzels",
+     "Select Starbucks chilled coffee",
      "2/$11"
     ],
     [
-     "Select Mitica, Loacker & Galvanina snacks, cookies & drinks",
-     "Buy 1 get 1 25% off"
+     "Horizon Organic 64-oz. whole milk",
+     "$5.99"
     ],
     [
-     "Select Frito-Lay multipack snacks",
-     "$9.99"
-    ],
-    [
-     "Favorite Day & Good & Gather trail mix",
-     "Buy 1 get 1 25% off"
-    ],
-    [
-     "Select Good & Gather uncured ham",
-     "$1.49/lb"
-    ],
-    [
-     "Good & Gather uncured turkey bacon",
-     "$3.99"
-    ],
-    [
-     "Select California Pizza Kitchen frozen pizza",
-     "2/$12"
-    ],
-    [
-     "Good & Gather frozen snacks & appetizers",
-     "$5"
-    ],
-    [
-     "Select Good & Gather & ButcherBox steaks & roasts",
-     "Buy 1 get 1 25% off"
-    ],
-    [
-     "Select BelGioioso parmesan & mozzarella",
-     "2/$8"
-    ],
-    [
-     "Select Birds Eye frozen vegetables",
-     "3/$5"
-    ],
-    [
-     "Good & Gather organic 1-lb. carrots",
-     "$1.39"
-    ],
-    [
-     "Organic 3-lb. russet potatoes",
-     "$2.49"
-    ],
-    [
-     "Vital Farms 12-ct. pasture-raised eggs",
-     "20% off"
-    ],
-    [
-     "Select Tillamook 8-oz. cheese",
-     "2/$7"
-    ],
-    [
-     "Select Jimmy Dean sausage links, rolls or patties",
-     "2/$7"
-    ],
-    [
-     "Select Eggo frozen waffles",
-     "$2.99"
-    ],
-    [
-     "Select Chobani single-serve yogurt",
-     "6/$6"
-    ],
-    [
-     "Philadelphia 8-oz. cream cheese",
-     "2/$5"
-    ],
-    [
-     "Fairlife 52-oz. milk",
+     "Chobani 24-oz. creamer",
      "2/$10"
     ],
     [
-     "Select Oikos 4-pk. Greek yogurt",
+     "Select refrigerated juice (produce dept.)",
      "Buy 1 get 1 25% off"
     ],
     [
-     "Kraft Original 5-ct. macaroni & cheese",
+     "Good & Gather 4-ct. yogurt pouches",
+     "$3.89"
+    ],
+    [
+     "Jesse & Ben's 14-oz. frozen fries",
+     "$6.99"
+    ],
+    [
+     "Good & Gather 22-oz. frozen fettuccine Alfredo",
+     "$5.99"
+    ],
+    [
+     "Select Good & Gather cheese",
+     "$1.99"
+    ],
+    [
+     "Halo Top 16-oz. ice cream",
      "$4.99"
     ],
     [
-     "Select Rao's frozen family meals",
-     "$10.99"
+     "Good & Gather 8-oz. cream cheese",
+     "$1.69"
     ],
     [
-     "Wow Bao 6-ct. soup dumplings",
-     "$4.29"
+     "Good & Gather 1-lb. butter",
+     "$3.19"
     ],
     [
-     "Select Kinder's seasoning",
-     "$4.69"
+     "Favorite Day 48-oz. ice cream",
+     "$3.99"
     ],
     [
-     "Select Nature Valley bars",
-     "$5.49"
+     "Select Favorite Day seasonal treats",
+     "Buy 1 get 1 50% off"
     ],
     [
-     "Select Progresso soup",
-     "3/$5"
+     "Swiss Miss 8-ct. hot cocoa mix",
+     "$2.79"
+    ],
+    [
+     "Select Cheetos, Lay's, Tostitos & more snacks",
+     "2/$5"
+    ],
+    [
+     "Select Frito-Lay Minis",
+     "2/$4"
+    ],
+    [
+     "Select Bauducco wafer cookies",
+     "$7"
+    ],
+    [
+     "Select Frito-Lay party-size snacks & dips",
+     "2/$9"
     ],
     [
      "Select Cheez-It crackers",
      "2/$7"
     ],
     [
-     "Select TGI Fridays & Bagel Bites frozen snacks",
-     "2/$12"
+     "Select Good & Gather nuts",
+     "10% off"
     ],
     [
-     "Select Land O Lakes 1-lb. butter",
-     "2/$6"
-    ],
-    [
-     "Select Hellmann's or Best Foods mayonnaise",
-     "$6.49"
-    ],
-    [
-     "Good & Gather 16-oz. sour cream",
-     "$1.99"
-    ],
-    [
-     "Breyers 48-oz. ice cream",
-     "2/$8"
-    ],
-    [
-     "Select Black Forest & Welch's fruit snacks",
-     "Buy 1 get 1 25% off"
-    ],
-    [
-     "Select fresh tropical fruit",
-     "Buy 1 get 1 20% off"
-    ],
-    [
-     "Select Built Puff & Stars+Honey protein bars",
+     "Select Betty Crocker cookie & brownie mix",
      "Buy 1 get 1 50% off"
     ],
     [
-     "Select General Mills Chex cereal",
-     "$2.99"
+     "Select Good & Gather bone-in uncured ham",
+     "$1.49/lb"
     ],
     [
-     "Select General Mills family-size cereal",
-     "2/$9"
+     "Select Good & Gather deli sides",
+     "2/$7"
     ],
     [
-     "Yasso 4-ct. frozen Greek yogurt bars",
-     "$5.59"
+     "Betty Crocker 4-oz. boxed au gratin potatoes",
+     "$1.89"
     ],
     [
-     "Select Jif peanut butter",
+     "Heinz HomeStyle 12-oz. gravy",
+     "$1.99"
+    ],
+    [
+     "Select Campbell's soup & Del Monte canned vegetables",
+     "4/$4"
+    ],
+    [
+     "King's Hawaiian 12-ct. rolls",
+     "$3.99"
+    ],
+    [
+     "Stove Top 6-oz. stuffing mix",
+     "$1.99"
+    ],
+    [
+     "Swanson 32-oz. broth",
+     "$1.99"
+    ],
+    [
+     "Select Rao's pasta sauce",
+     "$7.59"
+    ],
+    [
+     "Select Good & Gather frozen meatballs",
+     "2/$10"
+    ],
+    [
+     "Select Good & Gather specialty meat & cheese",
+     "Buy 1 get 1 25% off"
+    ],
+    [
+     "Select Good & Gather frozen shrimp",
+     "Buy 1 get 1 50% off"
+    ],
+    [
+     "Hormel Gatherings 28-oz. charcuterie party tray",
+     "$12.99"
+    ],
+    [
+     "Favorite Day 2-ct. take-and-bake baguettes",
+     "$2.59"
+    ],
+    [
+     "Select Starbucks bagged coffee",
+     "$10.99 ea when you buy 2"
+    ],
+    [
+     "Starbucks 22-ct. K-Cup coffee pods",
+     "$15.49 ea when you buy 2"
+    ],
+    [
+     "Select Dunkin' bagged coffee",
+     "$9.99 ea when you buy 2"
+    ],
+    [
+     "Select Kodiak flapjack & waffle mix, oatmeal & granola",
+     "10% off"
+    ],
+    [
+     "Select Jimmy Dean sausage links, rolls & patties",
+     "2/$7"
+    ],
+    [
+     "Select Oscar Mayer bacon",
      "$5.49"
     ],
     [
-     "Select Kraft Jet-Puffed mini marshmallows",
-     "$1.49"
-    ],
-    [
-     "Select GoNanas banana bread mixes",
+     "Select Favorite Day cinnamon rolls",
      "$5.99"
     ],
     [
-     "IceNova 7.95-oz. ice cream treats",
-     "$9.99"
-    ],
-    [
-     "Select Nestlé baking morsels",
-     "$3.99"
+     "Select Kellogg's family-size cereal",
+     "2/$9"
     ]
    ]
   }
